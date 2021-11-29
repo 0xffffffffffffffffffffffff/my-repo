@@ -1,0 +1,10 @@
+const Koa = require('koa')
+const app = new Koa()
+const log = console.log.bind(console)
+const router = require('./routers/index')
+
+app.use(router.routes())
+app.use(router.allowedMethods())
+
+app.listen(3000)
+log('server is started.')

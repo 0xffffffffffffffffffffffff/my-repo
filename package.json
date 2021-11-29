@@ -1,0 +1,22 @@
+{
+  "name": "sfm-server",
+  "version": "1.0.0",
+  "description": "",
+  "author": "yt",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "lint": "eslint src",
+    "lint:fix": "eslint --fix src"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "koa": "2.13.4",
+    "koa-router": "10.1.1",
+    "sequelize": "6.12.0-alpha.1"
+  },
+  "devDependencies": {
+    "eslint": "^8.3.0",
+    "sequelize-auto": "^0.8.5"
+  }
+}
