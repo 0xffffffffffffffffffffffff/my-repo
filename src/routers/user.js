@@ -1,20 +1,19 @@
 const Router = require('koa-router')
 const router = new Router()
+
+const { Sequelize, DataTypes } = require('sequelize')
 const path = require('path')
-const sqlite3 = require('sqlite3').verbose()
 let userDbPath = path.resolve(__dirname, '../../db/user.db')
-let db = new sqlite3.Database(userDbPath)
+const sequelize = new Sequelize({
+    dialect: 'sqlite',
+    storage: userDbPath
+})
+var _user = require('../models/user')
+var User = _user(sequelize, DataTypes)
+
 
 async function userAll() {
-    return new Promise((resolve) => {
-        db.all(`select * from user`, (err, row) => {
-            if (err) {
-                throw err
-            } else {
-                resolve(row)
-            }
-        })
-    })
+    return await User.findAll()
 }
 
 router.get('/all', async (ctx) => {
