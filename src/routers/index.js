@@ -6,6 +6,6 @@ const user = require('./user')
 router.get('/',  (ctx) => {
     ctx.body = "index"
 })
-router.use('/user', user.routes(), user.allowedMethods())
+router.use('/sfm/user', user.routes(), user.allowedMethods())
 
 module.exports = router
