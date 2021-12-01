@@ -3,10 +3,11 @@ const User = require('../models/user')
 const {
     getUserAll,
     getUser,
+    getUserInfo,
 } = require('../service/user')
 
 const userAll = async function(ctx) {
-    ctx.body =  await getUserAll()
+    ctx.body = ctx.state.useraccount
 }
 
 const userLogin = async function(ctx) {
@@ -22,7 +23,14 @@ const userLogin = async function(ctx) {
     }
 }
 
+const userInfo = async function(ctx) {
+    let useraccount = ctx.state.useraccount
+    const { username } = await getUserInfo(useraccount)
+    ctx.body = username 
+}
+
 module.exports = {
     userAll,
     userLogin,
+    userInfo,
 }

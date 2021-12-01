@@ -8,7 +8,12 @@ const getUser = async function(useraccount, userpassword) {
     return  await User.findOne({where: {useraccount, userpassword}})
 }
 
+const getUserInfo = async function(useraccount) {
+    return  await User.findOne({where: {useraccount}})
+}
+
 module.exports = {
     getUserAll,
     getUser,
+    getUserInfo,
 }
