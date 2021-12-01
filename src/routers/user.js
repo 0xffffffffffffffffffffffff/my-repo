@@ -1,24 +1,15 @@
 const Router = require('koa-router')
 const router = new Router()
+const {
+    userAll,
+    userLogin,
+    userInfo,
+} = require('../controller/user')
+const { authToken } = require('../middleware/jwt')
 
-const { Sequelize, DataTypes } = require('sequelize')
-const path = require('path')
-let userDbPath = path.resolve(__dirname, '../../db/user.db')
-const sequelize = new Sequelize({
-    dialect: 'sqlite',
-    storage: userDbPath
-})
-var _user = require('../models/user')
-var User = _user(sequelize, DataTypes)
+router.get('/all', userAll)
+router.get('/info', authToken, userInfo)
+router.post('/login', userLogin)
 
-
-async function userAll() {
-    return await User.findAll()
-}
-
-router.get('/all', async (ctx) => {
-    let users = await userAll()
-    ctx.body = users
-})
 
 module.exports = router
