@@ -1,5 +1,4 @@
 const jwt = require('../middleware/jwt')
-const User = require('../models/user')
 const {
     getUserAll,
     getUser,
@@ -7,7 +6,7 @@ const {
 } = require('../service/user')
 
 const userAll = async function(ctx) {
-    ctx.body = ctx.state.useraccount
+    ctx.body = await getUserAll()
 }
 
 const userLogin = async function(ctx) {
