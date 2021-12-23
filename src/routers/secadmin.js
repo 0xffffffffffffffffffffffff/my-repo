@@ -6,5 +6,4 @@ const {
 } = require('../controller/secadmin')
 
 router.post('/updatepassword',updatePassword)
-router.post('/selectByCondition',selectByCondition)
 module.exports = router

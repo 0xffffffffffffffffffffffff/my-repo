@@ -3,6 +3,7 @@ const {
     getUserAll,
     getUser,
     getUserInfo,
+    getUserInfobycondition
 } = require('../service/user')
 
 const userAll = async function(ctx) {
@@ -27,9 +28,20 @@ const userInfo = async function(ctx) {
     const { username } = await getUserInfo(useraccount)
     ctx.body = username 
 }
-
+const selectbycondition = async function(ctx) {
+    let {index,size,searchname,searchdepart,searchaccount} = ctx.request.body
+    //筛选条件
+    let type=0
+    var message=["",searchname,searchdepart,searchaccount];
+    if(searchname!=""){type=1}
+    if(searchdepart!=""){type=2}
+    if(searchaccount!=""){type=3}
+    console.log(index,size,searchname,searchdepart,searchaccount)
+    ctx.body = await getUserInfobycondition(index,size,type,message[type])
+}
 module.exports = {
     userAll,
     userLogin,
     userInfo,
+    selectbycondition
 }
