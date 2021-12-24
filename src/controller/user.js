@@ -3,7 +3,8 @@ const {
     getUserAll,
     getUser,
     getUserInfo,
-    getUserInfobycondition
+    getUserInfobycondition,
+    getDepartAll
 } = require('../service/user')
 
 const userAll = async function(ctx) {
@@ -39,9 +40,14 @@ const selectbycondition = async function(ctx) {
     console.log(index,size,searchname,searchdepart,searchaccount)
     ctx.body = await getUserInfobycondition(index,size,type,message[type])
 }
+const depertall = async function(ctx) {
+    ctx.body = await getDepartAll()
+}
+
 module.exports = {
     userAll,
     userLogin,
     userInfo,
-    selectbycondition
+    selectbycondition,
+    depertall
 }

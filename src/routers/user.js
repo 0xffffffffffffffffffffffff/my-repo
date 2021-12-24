@@ -4,13 +4,14 @@ const {
     userAll,
     userLogin,
     userInfo,
-    selectbycondition
+    selectbycondition,
+    depertall
 } = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
 router.get('/all', userAll)
 router.get('/info', authToken, userInfo)
 router.post('/login', userLogin)
-router.post('/selectbycondition',selectbycondition)
-
+router.post('/selectuserbycondition',selectbycondition)
+router.get('/alldepart',depertall)
 module.exports = router
