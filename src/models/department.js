@@ -1,7 +1,7 @@
 const { Sequelize, DataTypes } = require('sequelize')
 const path = require('path')
 
-const departmentDbPath = path.resolve(__dirname, '../../db/department.db')
+const departmentDbPath = path.resolve(__dirname, '../../db/sfm-server.db')
 const sequelize = new Sequelize({
   dialect: 'sqlite',
   storage: departmentDbPath

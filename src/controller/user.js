@@ -4,7 +4,8 @@ const {
     getUser,
     getUserInfo,
     getUserInfobycondition,
-    getDepartAll
+    getDepartAll,
+    getFileAll
 } = require('../service/user')
 
 const userAll = async function(ctx) {
@@ -43,11 +44,15 @@ const selectbycondition = async function(ctx) {
 const depertall = async function(ctx) {
     ctx.body = await getDepartAll()
 }
+const fileall = async function(ctx) {
+    ctx.body = await getFileAll()
+}
 
 module.exports = {
     userAll,
     userLogin,
     userInfo,
     selectbycondition,
-    depertall
+    depertall,
+    fileall
 }

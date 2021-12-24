@@ -1,6 +1,7 @@
 const { Model } = require('sequelize/dist')
 const User = require('../models/user')
 const Department = require('../models/department')
+const File = require('../models/file')
 const getUserAll = async function() {
     return await User.findAll()
 }
@@ -48,11 +49,14 @@ const getUserInfobycondition = async function(searchindex,searchsize,type,messag
 const getDepartAll = async function() {
     return await Department.findAll()
 }
-
+const getFileAll = async function() {
+    return await File.findAll()
+}
 module.exports = {
     getUserAll,
     getUser,
     getUserInfo,
     getUserInfobycondition,
-    getDepartAll
+    getDepartAll,
+    getFileAll
 }

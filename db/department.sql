@@ -1,6 +1,6 @@
 CREATE TABLE `department` (
     `id` int(11) NOT NULL ,
-    `fatherid` varchar(256),
+    `fatherid` int(11),
     `departlevel` int(11),
     `departname` varchar(256),
     `departdesc` varchar(256),

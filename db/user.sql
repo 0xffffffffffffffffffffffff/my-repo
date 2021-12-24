@@ -19,6 +19,7 @@ CREATE TABLE `user` (
     `updatedAt` datetime DEFAULT NULL,
     `deletedat` datetime DEFAULT NULL,
     `roles` varchar(256),
+    `salt` varchar(256),
     PRIMARY KEY (`id`)
   );
 
