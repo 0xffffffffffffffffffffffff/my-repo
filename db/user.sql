@@ -19,7 +19,14 @@ CREATE TABLE `user` (
     `updatedAt` datetime DEFAULT NULL,
     `deletedat` datetime DEFAULT NULL,
     `roles` varchar(256),
+    `salt` varchar(256),
     PRIMARY KEY (`id`)
   );
 
 INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u101", 101, "zhangsan", "zhangsan101","123456", "d01");
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u102", 102, "lishi", "zhangsan102","123456", "d02");
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u103", 103, "wangwu", "zhangsan103","123456", "d02");
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u104", 104, "zhaoliu", "zhangsan104","123456", "d03");
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u105", 105, "xunqi", "zhangsan105","123456", "d04");
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u106", 106, "wangyu", "zhangsan106","123456", "d04");
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u107", 107, "majuncheng", "zhangsan107","123456", "d04");

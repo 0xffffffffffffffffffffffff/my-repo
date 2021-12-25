@@ -1,7 +1,7 @@
 const { Sequelize, DataTypes } = require('sequelize')
 const path = require('path')
 
-const userDbPath = path.resolve(__dirname, '../../db/user.db')
+const userDbPath = path.resolve(__dirname, '../../db/sfm-server.db')
 const sequelize = new Sequelize({
   dialect: 'sqlite',
   storage: userDbPath
@@ -15,8 +15,7 @@ const User = sequelize.define('user', {
   id: {
     type: DataTypes.INTEGER,
     allowNull: false,
-    primaryKey: true,
-    unique: true
+    primaryKey: true
   },
   username: {
     type: DataTypes.STRING(256),
@@ -74,7 +73,15 @@ const User = sequelize.define('user', {
     type: DataTypes.STRING(256),
     allowNull: true
   },
+  deletedat: {
+    type: DataTypes.DATE,
+    allowNull: true
+  },
   roles: {
+    type: DataTypes.STRING(256),
+    allowNull: true
+  },
+  salt: {
     type: DataTypes.STRING(256),
     allowNull: true
   }
@@ -82,16 +89,18 @@ const User = sequelize.define('user', {
   sequelize,
   tableName: 'user',
   timestamps: true,
-  paranoid: true,
   indexes: [
     {
-      name: "sqlite_autoindex_user_1",
+      name: "PRIMARY",
       unique: true,
+      using: "BTREE",
       fields: [
         { name: "id" },
       ]
     },
   ]
-})
+});
+
+
 
 module.exports = User
