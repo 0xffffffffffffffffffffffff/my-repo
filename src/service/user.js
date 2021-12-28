@@ -3,6 +3,7 @@ const User = require('../models/user')
 const Department = require('../models/department')
 const File = require('../models/file')
 const Sendrecord = require('../models/sendrecord')
+const Publishrecord = require('../models/publishrecord')
 const getUserAll = async function() {
     return await User.findAll()
 }
@@ -59,10 +60,42 @@ const getsendrecordAll = async function() {
 const getpublishpermission = async function(useraccount,id) {
     let userres= await User.findOne({where:{useraccount}})
     let publishlevel=userres.getDataValue("publishlevel")
-    let departres = await Department.findOne({where:{id}}) 
+    let departres = await Department.findOne({where:{id}})
     let departmentlevel = departres.getDataValue("departlevel")
     if(publishlevel<=departmentlevel)return 1;
     return 0;
+}
+const getuseridbyaccount = async function(useraccount) {
+    let userres= await User.findOne({where:{useraccount}})
+    return userres.getDataValue("id")
+}
+
+const getfileidbyfilename = async function(filename) {
+    let fileres= await File.findOne({where:{filename}})
+    return fileres.getDataValue("id")
+}
+
+const addfilepublishrecord = async function(useraccount,file_list,department_id) {
+    //密级待填充
+    let userid = getuseridbyaccount(useraccount)
+    let cnt =1;
+    for(let i=0;i<file_list.length;i++){
+        console.log(file_list[i].filename)
+        let fileid=await getfileidbyfilename(file_list[i].filename)
+        console.log(fileid)
+        for(let j=0;j<department_id.length;j++){
+            await Publishrecord.create({
+                id: cnt,
+                userid: userid,
+                fileid: fileid,
+                publishdepartmentid: department_id[j],
+                status: "0"
+            })
+            cnt++;
+        }
+    }
+    //需要改为链上的添加，id通过雪花生成
+    return "添加记录成功";
 }
 module.exports = {
     getUserAll,
@@ -72,5 +105,6 @@ module.exports = {
     getDepartAll,
     getFileAll,
     getsendrecordAll,
-    getpublishpermission
+    getpublishpermission,
+    addfilepublishrecord
 }

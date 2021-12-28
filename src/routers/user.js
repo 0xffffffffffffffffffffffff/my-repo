@@ -8,7 +8,8 @@ const {
     depertall,
     fileall,
     sendrecordall,
-    checkpublishpermission
+    checkpublishpermission,
+    filepublish
 } = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
@@ -20,5 +21,5 @@ router.get('/alldepart',depertall)
 router.get('/allfile',fileall)
 router.get('/allsendrecord',sendrecordall)
 router.post('/checkpublishpermission',checkpublishpermission)
-router.post('/')
+router.post('/filepublish',filepublish)
 module.exports = router
