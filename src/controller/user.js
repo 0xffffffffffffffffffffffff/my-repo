@@ -16,10 +16,11 @@ const userLogin = async function(ctx) {
     let body = ctx.request.body
     let {useraccount, userpassword} = ctx.request.body
     const u = await getUser(useraccount, userpassword)
-    console.log(u)
+    console.log('userLogin', u)
     if (u != null) {
-        const token = jwt.setToken(useraccount)
-        ctx.body = token + '\n'
+        let userid = u.getDataValue('id')
+        const token = jwt.setToken(userid, useraccount)
+        ctx.body = token
     } else {
         ctx.body = 'login failed.\n'
     }
@@ -27,9 +28,11 @@ const userLogin = async function(ctx) {
 
 const userInfo = async function(ctx) {
     let useraccount = ctx.state.useraccount
-    const { username } = await getUserInfo(useraccount)
-    ctx.body = username 
+    let userid = ctx.state.userid
+    const info = await getUserInfo(useraccount)
+    ctx.body = info 
 }
+
 const selectbycondition = async function(ctx) {
     let {index,size,searchname,searchdepart,searchaccount} = ctx.request.body
     //筛选条件
@@ -48,11 +51,20 @@ const fileall = async function(ctx) {
     ctx.body = await getFileAll()
 }
 
+// getCurrentUser 获取当前登录的用户信息
+const getCurrentUser = async function(ctx) {
+    let useraccount = ctx.state.useraccount
+    let userid = ctx.state.userid
+    const info = await getUserInfo(useraccount)
+    ctx.body = info
+}
+
 module.exports = {
     userAll,
     userLogin,
     userInfo,
     selectbycondition,
     depertall,
-    fileall
+    fileall,
+    getCurrentUser,
 }
