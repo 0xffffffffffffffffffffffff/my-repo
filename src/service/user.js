@@ -77,7 +77,30 @@ const getfileidbyfilename = async function(filename) {
 }
 
 const addfilepublishrecord = async function(useraccount,file_list,department_id) {
-    //密级待填充
+    //密级填充
+    let maxcls="0"
+    let status="0"
+    for(let i=0;i<file_list.length;i++){
+        let temp
+        if(file_list[i].classification=="普通商密"){
+            temp=1
+        }else{
+            if(file_list[i].classification=="核心商密"){
+                temp=2
+            }else{
+                temp=0
+            }
+        }
+        if(temp>maxcls){
+            maxcls=temp
+        }
+    }
+    let fileapproval=0
+    if (maxcls>0){
+        fileapproval="1"
+        status="1"
+    }
+
     let userid = getuseridbyaccount(useraccount)
     let cnt =1;
     for(let i=0;i<file_list.length;i++){
@@ -90,7 +113,9 @@ const addfilepublishrecord = async function(useraccount,file_list,department_id)
                 userid: userid,
                 fileid: fileid,
                 publishdepartmentid: department_id[j],
-                status: "0"
+                status: status,
+                maxclassification: maxcls,
+                fileapproval: fileapproval
             })
             cnt++;
         }
