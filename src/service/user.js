@@ -4,6 +4,7 @@ const Department = require('../models/department')
 const File = require('../models/file')
 const Sendrecord = require('../models/sendrecord')
 const Publishrecord = require('../models/publishrecord')
+const random = require('string-random')
 const getUserAll = async function() {
     return await User.findAll()
 }
@@ -85,7 +86,7 @@ const addfilepublishrecord = async function(useraccount,file_list,department_id)
         console.log(fileid)
         for(let j=0;j<department_id.length;j++){
             await Publishrecord.create({
-                id: cnt,
+                id: random(11,{letters:false}),
                 userid: userid,
                 fileid: fileid,
                 publishdepartmentid: department_id[j],
@@ -94,7 +95,7 @@ const addfilepublishrecord = async function(useraccount,file_list,department_id)
             cnt++;
         }
     }
-    //需要改为链上的添加，id通过雪花生成
+    //需要改为链上的添加，id通过雪花id生成
     return "添加记录成功";
 }
 module.exports = {
