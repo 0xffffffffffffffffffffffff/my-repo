@@ -6,7 +6,9 @@ const {
     userInfo,
     selectbycondition,
     depertall,
-    fileall
+    fileall,
+    sendrecordall,
+    checkpublishpermission
 } = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
@@ -16,4 +18,7 @@ router.post('/login', userLogin)
 router.post('/selectuserbycondition',selectbycondition)
 router.get('/alldepart',depertall)
 router.get('/allfile',fileall)
+router.get('/allsendrecord',sendrecordall)
+router.post('/checkpublishpermission',checkpublishpermission)
+router.post('/')
 module.exports = router

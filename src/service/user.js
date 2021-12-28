@@ -1,7 +1,8 @@
-const { Model } = require('sequelize/dist')
+const { Model, where } = require('sequelize/dist')
 const User = require('../models/user')
 const Department = require('../models/department')
 const File = require('../models/file')
+const Sendrecord = require('../models/sendrecord')
 const getUserAll = async function() {
     return await User.findAll()
 }
@@ -52,11 +53,24 @@ const getDepartAll = async function() {
 const getFileAll = async function() {
     return await File.findAll()
 }
+const getsendrecordAll = async function() {
+    return await Sendrecord.findAll()
+}
+const getpublishpermission = async function(useraccount,id) {
+    let userres= await User.findOne({where:{useraccount}})
+    let publishlevel=userres.getDataValue("publishlevel")
+    let departres = await Department.findOne({where:{id}}) 
+    let departmentlevel = departres.getDataValue("departlevel")
+    if(publishlevel<=departmentlevel)return 1;
+    return 0;
+}
 module.exports = {
     getUserAll,
     getUser,
     getUserInfo,
     getUserInfobycondition,
     getDepartAll,
-    getFileAll
+    getFileAll,
+    getsendrecordAll,
+    getpublishpermission
 }

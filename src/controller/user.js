@@ -5,7 +5,9 @@ const {
     getUserInfo,
     getUserInfobycondition,
     getDepartAll,
-    getFileAll
+    getFileAll,
+    getsendrecordAll,
+    getpublishpermission
 } = require('../service/user')
 
 const userAll = async function(ctx) {
@@ -30,6 +32,7 @@ const userInfo = async function(ctx) {
     const { username } = await getUserInfo(useraccount)
     ctx.body = username 
 }
+
 const selectbycondition = async function(ctx) {
     let {index,size,searchname,searchdepart,searchaccount} = ctx.request.body
     //筛选条件
@@ -47,12 +50,25 @@ const depertall = async function(ctx) {
 const fileall = async function(ctx) {
     ctx.body = await getFileAll()
 }
-
+const sendrecordall = async function(ctx) {
+    ctx.body = await getsendrecordAll()
+}
+const checkpublishpermission = async function(ctx) {
+    let {useraccount,departmentID} = ctx.request.body
+    result = await getpublishpermission(useraccount,departmentID)
+    if(result==0){
+        ctx.body= '无发布权限'
+    }else{
+        ctx.body= '成功获取发布权限'
+    }
+}
 module.exports = {
     userAll,
     userLogin,
     userInfo,
     selectbycondition,
     depertall,
-    fileall
+    fileall,
+    sendrecordall,
+    checkpublishpermission
 }
