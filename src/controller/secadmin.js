@@ -1,11 +1,10 @@
 const {
-    updateUserPassword
+    updateUserPassword,
 } = require('../service/secamdin')
 
-
-const updatePassword = async function(ctx) {
-    let {useraccount, newpassword} = ctx.request.body
-    const u = await updateUserPassword(useraccount,newpassword)
+const updatePassword = async function (ctx) {
+    const { useraccount, newpassword } = ctx.request.body
+    const u = await updateUserPassword(useraccount, newpassword)
     console.log(u)
     if (u != null) {
         ctx.body = 'update succeed.\n'
@@ -14,8 +13,6 @@ const updatePassword = async function(ctx) {
     }
 }
 
-
-
 module.exports = {
-    updatePassword
+    updatePassword,
 }
