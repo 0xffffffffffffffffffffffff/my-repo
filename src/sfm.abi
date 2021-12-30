@@ -1,0 +1,70 @@
+{
+    "version": "eosio::abi/1.0",
+    "structs": [
+        {
+            "name": "user_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "user",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "uuid","type": "string"},
+                {"name": "username","type": "string"},
+                {"name":"useraccount","type":"string"},
+                {"name":"userpassword","type":"string"},
+                {"name":"departmentid","type":"string"},
+                {"name":"usertype","type":"string"},
+                {"name":"userstatus","type":"string"},
+                {"name":"userconfidentiality","type":"string"},
+                {"name":"publishlevel","type":"int64"},
+                {"name":"userorder","type":"int64"},
+                {"name":"userip","type":"string"},
+                {"name":"userspace","type":"int64"},
+                {"name":"usertotalspace","type":"int64"},
+                {"name":"loginfailures","type":"int64"},	
+                {"name":"uppasstime","type":"string"},
+                {"name":"createdat","type":"string"},
+                {"name":"updatedat","type":"string"},
+                {"name":"deletedat","type":"string"},
+                {"name":"roles","type":"string"},
+		{"name":"salt","type":"string"}
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "name": "emplaceuser",
+            "type": "user",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "finduser",
+            "type": "user_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updateuser",
+            "type": "user",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destoryuser",
+            "type": "user_index",
+            "ricardian_contract": ""
+        }
+    ],
+    "tables": [
+        {
+            "name": "users",
+            "type": "user",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        }
+    ]
+}
