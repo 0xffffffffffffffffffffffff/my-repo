@@ -1,4 +1,5 @@
 const Router = require('koa-router')
+
 const router = new Router()
 const {
     addUserInfo,
@@ -6,15 +7,12 @@ const {
     DeleteUserInfo,
 } = require('../controller/sysadmin')
 
-//const { authToken } = require('../middleware/jwt')
+// const { authToken } = require('../middleware/jwt')
 
+router.post('/adduser', addUserInfo)
 
+router.post('/updateuser', updateUsersInfo)
 
-router.post("/adduser", addUserInfo)
-
-router.post("/updateuser", updateUsersInfo)
-
-router.delete("/deleteuser", DeleteUserInfo)
-
+router.delete('/deleteuser', DeleteUserInfo)
 
 module.exports = router
