@@ -3,54 +3,113 @@ const {
     getUserAll,
     getUser,
     getUserInfo,
-    getUserInfobycondition,
-    getDepartAll,
-    getFileAll,
-    getsendrecordAll,
-    getpublishpermission,
-    addfilepublishrecord,
-    getwaitpublishfilelist
+    getUserInfoByCondition,
+    getPublishPermission,
+    addFilePublishRecord,
 } = require('../service/user')
 
-const userAll = async function(ctx) {
+const {
+    getSendRecordAll,
+} = require('../service/sendrecord')
+
+const {
+    getDepartAll,
+} = require('../service/department')
+
+const {
+    insertFileByUserID,
+    getFileAll,
+} = require('../service/file')
+
+const userAll = async function (ctx) {
     ctx.body = await getUserAll()
 }
 
-const userLogin = async function(ctx) {
-    let body = ctx.request.body
-    let {useraccount, userpassword} = ctx.request.body
+const userLogin = async function (ctx) {
+    const { body } = ctx.request
+    const { useraccount, userpassword } = ctx.request.body
     const u = await getUser(useraccount, userpassword)
-    console.log(u)
+    console.log('userLogin', u)
     if (u != null) {
-        const token = jwt.setToken(useraccount)
-        ctx.body = token + '\n'
+        const userid = u.getDataValue('id')
+        const token = jwt.setToken(userid, useraccount)
+        ctx.body = token
     } else {
         ctx.body = 'login failed.\n'
     }
 }
 
-const userInfo = async function(ctx) {
-    let useraccount = ctx.state.useraccount
-    const { username } = await getUserInfo(useraccount)
-    ctx.body = username 
+const userInfo = async function (ctx) {
+    const { useraccount } = ctx.state
+    const { userid } = ctx.state
+    const info = await getUserInfo(useraccount)
+    ctx.body = info
 }
 
-const selectbycondition = async function(ctx) {
-    let {index,size,searchname,searchdepart,searchaccount} = ctx.request.body
-    //筛选条件
-    let type=0
-    var message=["",searchname,searchdepart,searchaccount];
-    if(searchname!=""){type=1}
-    if(searchdepart!=""){type=2}
-    if(searchaccount!=""){type=3}
-    console.log(index,size,searchname,searchdepart,searchaccount)
-    ctx.body = await getUserInfobycondition(index,size,type,message[type])
+const selectByCondition = async function (ctx) {
+    const {
+        index, size, searchname, searchdepart, searchaccount,
+    } = ctx.request.body
+    // 筛选条件
+    let type = 0
+    const message = ['', searchname, searchdepart, searchaccount]
+    if (searchname !== '') { type = 1 }
+    if (searchdepart !== '') { type = 2 }
+    if (searchaccount !== '') { type = 3 }
+    console.log(index, size, searchname, searchdepart, searchaccount)
+    ctx.body = await getUserInfoByCondition(index, size, type, message[type])
 }
-const depertall = async function(ctx) {
-    ctx.body = await getDepartAll()
+
+
+const sendRecordAll = async function (ctx) {
+    ctx.body = await getSendRecordAll()
 }
-const fileall = async function(ctx) {
-    ctx.body = await getFileAll()
+
+const checkPublishPermission = async function (ctx) {
+    const { useraccount, departmentID } = ctx.request.body
+    const result = await getPublishPermission(useraccount, departmentID)
+    if (result === 0) {
+        ctx.body = '无该部门发布权限'
+    } else {
+        ctx.body = '成功获取该部门发布权限'
+    }
+}
+const filePublish = async function (ctx) {
+    const { useraccount, department_id, file_list } = ctx.request.body// 绑定参数
+    // 判断发布权限
+    for (let i = 0; i < department_id.length; i++) {
+        const temp = await getPublishPermission(useraccount, department_id[i])
+        if (temp === 0) {
+            ctx.body = '权限错误'
+            return
+        }
+    }
+    console.log('权限检查通过')
+
+    // 新增发布记录
+    ctx.body = await addFilePublishRecord(useraccount, file_list, department_id)
+}
+
+// getCurrentUser 获取当前登录的用户信息
+const getCurrentUser = async function (ctx) {
+    const { useraccount } = ctx.state
+    const { userid } = ctx.state
+    const info = await getUserInfo(useraccount)
+    ctx.body = info
+}
+
+const uploadMySpace = async function (ctx) {
+    const { useraccount } = ctx.state
+    const { userid } = ctx.state
+    // let body = ctx.request.body
+    const body = {
+        fileList: [
+            { filename: 'icudtl.dat', classification: '核心商密', hash: 'abcdefgabcdefg' },
+            { filename: 'libEGL.dll', classification: '核心商密', hash: 'opqrstuvwcdefg' },
+        ],
+    }
+    const info = await insertFileByUserID(userid)
+    ctx.body = info
 }
 const sendrecordall = async function(ctx) {
     ctx.body = await getsendrecordAll()
@@ -88,11 +147,10 @@ module.exports = {
     userAll,
     userLogin,
     userInfo,
-    selectbycondition,
-    depertall,
-    fileall,
-    sendrecordall,
-    checkpublishpermission,
-    filepublish,
-    waitpublishfilelist
+    selectByCondition,
+    getCurrentUser,
+    sendRecordAll,
+    checkPublishPermission,
+    filePublish,
+    uploadMySpace,
 }

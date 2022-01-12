@@ -3,90 +3,90 @@ const path = require('path')
 
 const sendrecordDbPath = path.resolve(__dirname, '../../db/sfm-server.db')
 const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: sendrecordDbPath
+    dialect: 'sqlite',
+    storage: sendrecordDbPath,
 })
 
-const Sendrecord = sequelize.define('sendrecord', {
+const SendRecord = sequelize.define('sendrecord', {
     id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      primaryKey: true
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        primaryKey: true,
     },
     fileid: {
-      type: DataTypes.INTEGER,
-      allowNull: true
+        type: DataTypes.INTEGER,
+        allowNull: true,
     },
     userid: {
-      type: DataTypes.INTEGER,
-      allowNull: true
+        type: DataTypes.INTEGER,
+        allowNull: true,
     },
     senddate: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     validtime: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     enddate: {
-      type: DataTypes.INTEGER,
-      allowNull: true
+        type: DataTypes.INTEGER,
+        allowNull: true,
     },
     receiver: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     status: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     detail: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     approvehis: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     comments: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     approver: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     subapprover: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     fileapproval: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     maxclass: {
-      type: DataTypes.STRING(256),
-      allowNull: true
+        type: DataTypes.STRING(256),
+        allowNull: true,
     },
     deletedat: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
+        type: DataTypes.DATE,
+        allowNull: true,
+    },
+}, {
     sequelize,
     tableName: 'sendrecord',
     timestamps: true,
     indexes: [
-      {
-        name: "PRIMARY",
-        unique: true,
-        using: "BTREE",
-        fields: [
-          { name: "id" },
-        ]
-      },
-    ]
-  });
+        {
+            name: 'PRIMARY',
+            unique: true,
+            using: 'BTREE',
+            fields: [
+                { name: 'id' },
+            ],
+        },
+    ],
+})
 
-module.exports = Sendrecord
+module.exports = SendRecord

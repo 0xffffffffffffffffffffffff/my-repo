@@ -1,12 +1,12 @@
 const User = require('../models/user')
 
-const updateUserPassword = async function(useraccount,newpassword){
+const updateUserPassword = async function (useraccount, newpassword) {
     console.log(useraccount)
     console.log(newpassword)
-    return await User.update({userpassword:newpassword},{
+    return await User.update({ userpassword: newpassword }, {
         where: {
-            useraccount:useraccount
-        }
+            useraccount,
+        },
     })
 }
 module.exports = {
