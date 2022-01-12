@@ -9,7 +9,8 @@ const {
     fileall,
     sendrecordall,
     checkpublishpermission,
-    filepublish
+    filepublish,
+    waitpublishfilelist
 } = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
@@ -20,6 +21,7 @@ router.post('/selectuserbycondition',selectbycondition)
 router.get('/alldepart',depertall)
 router.get('/allfile',fileall)
 router.get('/allsendrecord',sendrecordall)
-router.post('/checkpublishpermission',checkpublishpermission)
-router.post('/filepublish',filepublish)
+router.post('/checkpublishpermission',checkpublishpermission)//检查发布权限
+router.post('/filepublish',filepublish)// 文件发布
+router.post('/waitpublishfilelist',waitpublishfilelist)
 module.exports = router

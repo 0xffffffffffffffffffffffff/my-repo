@@ -55,10 +55,10 @@ const getDepartAll = async function() {
 const getFileAll = async function() {
     return await File.findAll()
 }
-const getsendrecordAll = async function() {
+const getSendRecordAll = async function() {
     return await Sendrecord.findAll()
 }
-const getpublishpermission = async function(useraccount,id) {
+const getPublishPermission = async function(useraccount,id) {
     let userres= await User.findOne({where:{useraccount}})
     let publishlevel=userres.getDataValue("publishlevel")
     let departres = await Department.findOne({where:{id}})
@@ -66,7 +66,7 @@ const getpublishpermission = async function(useraccount,id) {
     if(publishlevel<=departmentlevel)return 1;
     return 0;
 }
-const getuseridbyaccount = async function(useraccount) {
+const getUserIDByAccount = async function(useraccount) {
     let userres= await User.findOne({where:{useraccount}})
     return userres.getDataValue("id")
 }
@@ -76,7 +76,7 @@ const getfileidbyfilename = async function(filename) {
     return fileres.getDataValue("id")
 }
 
-const addfilepublishrecord = async function(useraccount,file_list,department_id) {
+const addFilePublishRecord = async function(useraccount,file_list,department_id) {
     //密级填充
     let maxcls="0"
     let status="0"
@@ -101,12 +101,10 @@ const addfilepublishrecord = async function(useraccount,file_list,department_id)
         status="1"
     }
 
-    let userid = getuseridbyaccount(useraccount)
+    let userid = await getUserIDByAccount(useraccount)
     let cnt =1;
     for(let i=0;i<file_list.length;i++){
-        console.log(file_list[i].filename)
         let fileid=await getfileidbyfilename(file_list[i].filename)
-        console.log(fileid)
         for(let j=0;j<department_id.length;j++){
             await Publishrecord.create({
                 id: random(11,{letters:false}),
@@ -123,6 +121,19 @@ const addfilepublishrecord = async function(useraccount,file_list,department_id)
     //需要改为链上的添加，id通过雪花id生成
     return "添加记录成功";
 }
+
+const getWaitPublishFileList = async function(useraccount,index,size) {
+    let userid = await getUserIDByAccount(useraccount)
+    Sendrecord.hasOne(File,{
+        this:'fileid',
+        target:'id'
+    })
+    Sendrecord.hasOne(Department,{
+        this:'publishdepartmentid',
+        target:'id'
+    })
+
+}
 module.exports = {
     getUserAll,
     getUser,
@@ -130,7 +141,8 @@ module.exports = {
     getUserInfobycondition,
     getDepartAll,
     getFileAll,
-    getsendrecordAll,
-    getpublishpermission,
-    addfilepublishrecord
+    getSendRecordAll,
+    getPublishPermission,
+    addFilePublishRecord,
+    getWaitPublishFileList
 }

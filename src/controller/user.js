@@ -8,7 +8,8 @@ const {
     getFileAll,
     getsendrecordAll,
     getpublishpermission,
-    addfilepublishrecord
+    addfilepublishrecord,
+    getwaitpublishfilelist
 } = require('../service/user')
 
 const userAll = async function(ctx) {
@@ -79,6 +80,10 @@ const filepublish = async function(ctx) {
     ctx.body = await addfilepublishrecord(body.useraccount,body.file_list,body.department_id)
 }
 
+const waitpublishfilelist = async function(ctx) {
+    let body = ctx.request.body//绑定参数
+    return await getwaitpublishfilelist(body.useraccount,body.index,body.size)
+}
 module.exports = {
     userAll,
     userLogin,
@@ -88,5 +93,6 @@ module.exports = {
     fileall,
     sendrecordall,
     checkpublishpermission,
-    filepublish
+    filepublish,
+    waitpublishfilelist
 }
