@@ -58,12 +58,13 @@ const getFileAll = async function() {
 const getSendRecordAll = async function() {
     return await Sendrecord.findAll()
 }
+//获取发布权限，若有该部门发布权限则返回1否则为0
 const getPublishPermission = async function(useraccount,id) {
     let userres= await User.findOne({where:{useraccount}})
     let publishlevel=userres.getDataValue("publishlevel")
     let departres = await Department.findOne({where:{id}})
     let departmentlevel = departres.getDataValue("departlevel")
-    if(publishlevel<=departmentlevel)return 1;
+    if(publishlevel<=departmentlevel)return 1;//值较小者为更高权限
     return 0;
 }
 const getUserIDByAccount = async function(useraccount) {
@@ -96,11 +97,13 @@ const addFilePublishRecord = async function(useraccount,file_list,department_id)
         }
     }
     let fileapproval=0
+    //最高密级非0则填充“需审批”且审批状态为“未审批”
     if (maxcls>0){
         fileapproval="1"
         status="1"
     }
 
+    //循环创建发布信息
     let userid = await getUserIDByAccount(useraccount)
     let cnt =1;
     for(let i=0;i<file_list.length;i++){
@@ -124,33 +127,29 @@ const addFilePublishRecord = async function(useraccount,file_list,department_id)
 
 const getWaitPublishFileList = async function(useraccount,index,size) {
     let userid = await getUserIDByAccount(useraccount)
-    Publishrecord.hasMany(File,{foreignKey: 'id',sourceKey: 'fileid'})
-    //File.belongsTo(Publishrecord,{foreignKey:'fileid',targetKey:'id'})
-    Publishrecord.hasMany(Department,{foreignKey: 'id',sourceKey: 'publishdepartmentid'})
-    //Department.belongsTo(Publishrecord,{foreignKey:'publishdepartmentid',targetKey:'id'})
+    Publishrecord.hasMany(File,{foreignKey: 'id',sourceKey: 'fileid'})//设置外键Publishrecord.fileid->File.id
+    Publishrecord.hasMany(Department,{foreignKey: 'id',sourceKey: 'publishdepartmentid'})//设置外键Publishrecord.departmentid->Department.id
     result = await Publishrecord.findAndCountAll({
-        where:{userid:userid,status:1},
-        include:[{
+        where:{userid:userid,status:1},//查询条件：status为1为待审批
+        include:[{//链接File与Department
             model:File,
             required:false
         },{
             model:Department,
             required:false
         }],
-        offset:(index-1)*size,
+        offset:(index-1)*size,//设置分页
         limit:size
     })
     return result
 }
 const getPublishFileList = async function(useraccount,index,size) {
     let userid = await getUserIDByAccount(useraccount)
-    Publishrecord.hasMany(File,{foreignKey: 'id',sourceKey: 'fileid'})
-    //File.belongsTo(Publishrecord,{foreignKey:'fileid',targetKey:'id'})
-    Publishrecord.hasMany(Department,{foreignKey: 'id',sourceKey: 'publishdepartmentid'})
-    //Department.belongsTo(Publishrecord,{foreignKey:'publishdepartmentid',targsetKey:'id'})
+    Publishrecord.hasMany(File,{foreignKey: 'id',sourceKey: 'fileid'})//设置外键Publishrecord.fileid->File.id
+    Publishrecord.hasMany(Department,{foreignKey: 'id',sourceKey: 'publishdepartmentid'})//设置外键Publishrecord.departmentid->Department.id
     result = await Publishrecord.findAndCountAll({
         where:{
-            [Op.and]:[{userid:userid},{[Op.not]:{[Op.and]:[{status:1},{fileapproval:1}]}}]
+            [Op.and]:[{userid:userid},{[Op.not]:{[Op.and]:[{status:1},{fileapproval:1}]}}]//查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include:[{
             model:File,

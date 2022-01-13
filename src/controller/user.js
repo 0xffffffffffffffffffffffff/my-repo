@@ -47,7 +47,7 @@ const userInfo = async function (ctx) {
     const info = await getUserInfo(useraccount)
     ctx.body = info
 }
-
+//待改动
 const selectByCondition = async function (ctx) {
     const {
         index, size, searchname, searchdepart, searchaccount,
@@ -80,7 +80,7 @@ const filePublish = async function (ctx) {
     }
     console.log('权限检查通过')
 
-    // 新增发布记录
+    // 新增发布记录(需要改为链上插入)
     ctx.body = await addFilePublishRecord(useraccount, file_list, department_id)
 }
 
@@ -118,10 +118,11 @@ const checkPublishPermission = async function(ctx) {
 
 
 const waitPublishFileList = async function(ctx) {
-    let body = ctx.request.body//绑定参数
-    index=ctx.params.index
+    //绑定参数
+    let body = ctx.request.body
+    index=ctx.params.index 
     size=ctx.params.size
-    console.log("hello")
+
     info = await getWaitPublishFileList(body.useraccount,index,size)
     ctx.body=info
 }
