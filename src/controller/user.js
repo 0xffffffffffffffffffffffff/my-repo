@@ -74,6 +74,7 @@ const checkPublishPermission = async function (ctx) {
         ctx.body = '成功获取该部门发布权限'
     }
 }
+
 const filePublish = async function (ctx) {
     const { useraccount, department_id, file_list } = ctx.request.body// 绑定参数
     // 判断发布权限
@@ -111,10 +112,10 @@ const uploadMySpace = async function (ctx) {
     const info = await insertFileByUserID(userid)
     ctx.body = info
 }
-const sendrecordall = async function(ctx) {
+const sendRecordAll = async function(ctx) {
     ctx.body = await getsendrecordAll()
 }
-const checkpublishpermission = async function(ctx) {
+const checkPublishPermission = async function(ctx) {
     let {useraccount,departmentID} = ctx.request.body
     result = await getpublishpermission(useraccount,departmentID)
     if(result==0){
@@ -123,7 +124,7 @@ const checkpublishpermission = async function(ctx) {
         ctx.body= '成功获取该部门发布权限'
     }
 }
-const filepublish = async function(ctx) {
+const filePublish = async function(ctx) {
     let body = ctx.request.body//绑定参数
     //判断发布权限
     for(let i=0;i<body.department_id.length;i++){
@@ -139,7 +140,7 @@ const filepublish = async function(ctx) {
     ctx.body = await addfilepublishrecord(body.useraccount,body.file_list,body.department_id)
 }
 
-const waitpublishfilelist = async function(ctx) {
+const waitPublishFileList = async function(ctx) {
     let body = ctx.request.body//绑定参数
     return await getwaitpublishfilelist(body.useraccount,body.index,body.size)
 }
@@ -152,5 +153,6 @@ module.exports = {
     sendRecordAll,
     checkPublishPermission,
     filePublish,
+    waitPublishFileList,
     uploadMySpace,
 }
