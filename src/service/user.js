@@ -17,7 +17,7 @@ const getUserInfo = async function(useraccount) {
     return  await User.findOne({where: {useraccount}})
 }
 
-const getUserInfobycondition = async function(searchindex,searchsize,type,message) {
+const getUserInfoByCondition = async function(searchindex,searchsize,type,message) {
     var result 
     if(type==0){    
         result =  await User.findAndCountAll({
@@ -138,7 +138,7 @@ module.exports = {
     getUserAll,
     getUser,
     getUserInfo,
-    getUserInfobycondition,
+    getUserInfoByCondition,
     getDepartAll,
     getFileAll,
     getSendRecordAll,
