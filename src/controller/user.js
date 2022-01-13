@@ -99,16 +99,18 @@ const getCurrentUser = async function (ctx) {
 }
 
 const uploadMySpace = async function (ctx) {
-    const { useraccount } = ctx.state
     const { userid } = ctx.state
     // let body = ctx.request.body
     const body = {
-        fileList: [
-            { filename: 'icudtl.dat', classification: '核心商密', hash: 'abcdefgabcdefg' },
-            { filename: 'libEGL.dll', classification: '核心商密', hash: 'opqrstuvwcdefg' },
+        file_list: [
+            { filename: 'icudtl.dat', classification: '核心商密', hash: 'abcdefgabcdefg', size: 123 },
+            { filename: 'libEGL.dll', classification: '核心商密', hash: 'opqrstuvwcdefg', size: 565 },
         ],
     }
-    const info = await insertFileByUserID(userid)
+    // TODO 还需校验文件参数
+    // 先只上传一个文件
+    const f = body.file_list[0]
+    const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
     ctx.body = info
 }
 const sendrecordall = async function(ctx) {
