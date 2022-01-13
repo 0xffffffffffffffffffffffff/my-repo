@@ -1,4 +1,5 @@
 const jwt = require('../middleware/jwt')
+const url = require('url');
 const {
     getUserAll,
     getUser,
@@ -21,6 +22,8 @@ const {
 const {
     insertFileByUserID,
     getFileAll,
+    getFileByFileID,
+    downipfs,
 } = require('../service/file')
 
 const userAll = async function (ctx) {
@@ -135,6 +138,31 @@ const publishFileList = async function(ctx) {
     info = await getPublishFileList(body.useraccount,index,size)
     ctx.body=info
 }
+const mySpaceDownFile = async function (ctx) {
+    //获取url参数
+    var params = url.parse(ctx.request.url, true).query;
+    
+    //通过文件id得到文件信息
+    const record = await getFileByFileID(params.file_id)
+    console.log(record.getDataValue('ipfshash'))
+    //连接ipfs进行下载
+    //const file = await downipfs("QmTdmjQF5UijZDSF2J5XXXxHVWqKVXC6FHNbnvaK5mGF2N", "js.md")
+    const file = await downipfs(record.ipfshash, record.filename)
+    ctx.body = file
+}
+
+//获取url参数
+function getQueryVariable(variable)
+{
+       var query = window.location.search.substring(1);
+       var vars = query.split("&");
+       for (var i=0;i<vars.length;i++) {
+               var pair = vars[i].split("=");
+               if(pair[0] == variable){return pair[1];}
+       }
+       return(false);
+}
+
 module.exports = {
     userAll,
     userLogin,
@@ -147,4 +175,5 @@ module.exports = {
     waitPublishFileList,
     publishFileList,
     uploadMySpace,
+    mySpaceDownFile,
 }

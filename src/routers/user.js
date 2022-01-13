@@ -13,6 +13,7 @@ const {
     uploadMySpace,
     waitPublishFileList,
     publishFileList
+    mySpaceDownFile,
 } = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
@@ -32,7 +33,7 @@ router.get('/currentuser', authToken, getCurrentUser) // 获取登录用户信�
 // router.post("/getuserbycondition/:index/:size", getUsersByConditionPage) // 多添加查询用户
 // router.get("/alldepartmentlist", getAllDepartment)                       // 获取所有部门信息（递归）
 
-// router.get("/downloadfile", mySpaceDownFile) // 文件下载
+router.get("/downloadfile", mySpaceDownFile) // 文件下载
 
 // //------------------我的空间（所有用户）------------------
 router.post('/uploadmyspace', uploadMySpace) // 上传文件到我的空间
