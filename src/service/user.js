@@ -124,15 +124,23 @@ const addFilePublishRecord = async function(useraccount,file_list,department_id)
 
 const getWaitPublishFileList = async function(useraccount,index,size) {
     let userid = await getUserIDByAccount(useraccount)
-    Sendrecord.hasOne(File,{
-        this:'fileid',
-        target:'id'
+    Publishrecord.hasMany(File,{foreignKey: 'id',sourceKey: 'fileid'})
+    //File.belongsTo(Publishrecord,{foreignKey:'fileid',targetKey:'id'})
+    Publishrecord.hasMany(Department,{foreignKey: 'id',sourceKey: 'publishdepartmentid'})
+    //Department.belongsTo(Publishrecord,{foreignKey:'publishdepartmentid',targetKey:'id'})
+    result = await Publishrecord.findAndCountAll({
+        where:{userid:userid,status:1},
+        include:[{
+            model:File,
+            required:false
+        },{
+            model:Department,
+            required:false
+        }],
+        offset:(index-1)*size,
+        limit:size
     })
-    Sendrecord.hasOne(Department,{
-        this:'publishdepartmentid',
-        target:'id'
-    })
-
+    return result
 }
 module.exports = {
     getUserAll,

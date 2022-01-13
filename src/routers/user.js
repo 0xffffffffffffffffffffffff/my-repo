@@ -11,6 +11,7 @@ const {
     checkPublishPermission,
     filePublish,
     uploadMySpace,
+    waitPublishFileList
 } = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
@@ -47,7 +48,7 @@ router.post('/uploadmyspace', uploadMySpace) // 上传文件到我的空间
 router.post("/checkpublishpermission", checkPublishPermission) // 检查发布权限
 router.post("/filePublish", filePublish)                      // 文件发布
 
-// router.post("/waitpublishfilelist/:index/:size", waitingPublishFileList)  // 等待发布列表（正在审核中的文件发布列表）
+router.post("/waitpublishfilelist/:index/:size", waitPublishFileList)  // 等待发布列表（正在审核中的文件发布列表）
 // router.post("/publishfilelist/:index/:size", publishFileList)          // 文件发布列表(已发布的文件列表)
 
 // router.post("/receallpubfilelist/:index/:size", receAllPublishFileList) // 文件接收发布全体部门列表
