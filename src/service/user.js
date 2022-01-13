@@ -1,4 +1,4 @@
-const { Model, where } = require('sequelize/dist')
+const { Model, where, Op } = require('sequelize/dist')
 const User = require('../models/user')
 const Department = require('../models/department')
 const File = require('../models/file')
@@ -142,6 +142,28 @@ const getWaitPublishFileList = async function(useraccount,index,size) {
     })
     return result
 }
+const getPublishFileList = async function(useraccount,index,size) {
+    let userid = await getUserIDByAccount(useraccount)
+    Publishrecord.hasMany(File,{foreignKey: 'id',sourceKey: 'fileid'})
+    //File.belongsTo(Publishrecord,{foreignKey:'fileid',targetKey:'id'})
+    Publishrecord.hasMany(Department,{foreignKey: 'id',sourceKey: 'publishdepartmentid'})
+    //Department.belongsTo(Publishrecord,{foreignKey:'publishdepartmentid',targsetKey:'id'})
+    result = await Publishrecord.findAndCountAll({
+        where:{
+            [Op.and]:[{userid:userid},{[Op.not]:{[Op.and]:[{status:1},{fileapproval:1}]}}]
+        },
+        include:[{
+            model:File,
+            required:false
+        },{
+            model:Department,
+            required:false
+        }],
+        offset:(index-1)*size,
+        limit:size
+    })
+    return result
+}
 module.exports = {
     getUserAll,
     getUser,
@@ -152,5 +174,6 @@ module.exports = {
     getSendRecordAll,
     getPublishPermission,
     addFilePublishRecord,
-    getWaitPublishFileList
+    getWaitPublishFileList,
+    getPublishFileList
 }

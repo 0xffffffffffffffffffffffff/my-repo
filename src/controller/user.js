@@ -6,7 +6,8 @@ const {
     getUserInfoByCondition,
     getPublishPermission,
     addFilePublishRecord,
-    getWaitPublishFileList
+    getWaitPublishFileList,
+    getPublishFileList
 } = require('../service/user')
 
 const {
@@ -124,6 +125,15 @@ const waitPublishFileList = async function(ctx) {
     info = await getWaitPublishFileList(body.useraccount,index,size)
     ctx.body=info
 }
+
+const publishFileList = async function(ctx) {
+    let body = ctx.request.body//绑定参数
+    index=ctx.params.index
+    size=ctx.params.size
+    console.log("hello")
+    info = await getPublishFileList(body.useraccount,index,size)
+    ctx.body=info
+}
 module.exports = {
     userAll,
     userLogin,
@@ -134,5 +144,6 @@ module.exports = {
     checkPublishPermission,
     filePublish,
     waitPublishFileList,
+    publishFileList,
     uploadMySpace,
 }
