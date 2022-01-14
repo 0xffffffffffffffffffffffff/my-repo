@@ -12,6 +12,7 @@ const {
     addFilePublishRecord,
     getWaitPublishFileList,
     getPublishFileList,
+    getReceAllPublishFileList,
 } = require('../service/publishrecord')
 
 const {
@@ -166,6 +167,13 @@ function getQueryVariable(variable) {
     }
     return (false)
 }
+const receAllPublishFileList = async function (ctx) {
+    const { body } = ctx.request// 绑定参数
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const info = await getReceAllPublishFileList(body.useraccount, index, size)
+    ctx.body = info
+}
 
 module.exports = {
     userAll,
@@ -180,4 +188,5 @@ module.exports = {
     publishFileList,
     uploadMySpace,
     mySpaceDownFile,
+    receAllPublishFileList
 }

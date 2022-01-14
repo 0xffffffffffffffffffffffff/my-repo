@@ -40,7 +40,7 @@ router.post('/filePublish', user.filePublish) // 文件发布
 router.post('/waitpublishfilelist/:index/:size', user.waitPublishFileList) // 等待发布列表（正在审核中的文件发布列表）
 router.post('/publishfilelist/:index/:size', user.publishFileList) // 文件发布列表(已发布的文件列表)
 
-// router.post("/receallpubfilelist/:index/:size", receAllPublishFileList) // 文件接收发布全体部门列表
+router.post("/receallpubfilelist/:index/:size", user.receAllPublishFileList) // 文件接收发布全体部门列表
 // router.post("/recepubfilelist/:index/:size", recePublishFileList)       // 文件接收发布部门列表
 
 // //------------------审核文件（领导）------------------

@@ -1,7 +1,7 @@
 const random = require('string-random')
 const { Sequelize, DataTypes } = require('sequelize')
 const { getFileIdByFileName } = require('./file')
-const { getUserIdByAccount } = require('./user')
+const { getUserIdByAccount, getUserDepartmentIdByAccount } = require('./user')
 const PublishRecord = require('../models/publishrecord')
 const File = require('../models/file')
 const Department = require('../models/department')
@@ -96,9 +96,34 @@ const getPublishFileList = async function (useraccount, index, size) {
     return result
 }
 
+const getReceAllPublishFileList = async function (useraccount, index, size) {
+    const departmentId = await getUserDepartmentIdByAccount(useraccount)
+    PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
+    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'publishdepartmentid' })// 设置外键PublishRecord.departmentid->Department.id
+    const { Op } = Sequelize
+    const result = await PublishRecord.findAndCountAll({
+        where: {
+            [Op.not]: { [Op.and]: [{ status: 1 }, { fileapproval: 1 }]}  // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+        },
+        include: [{
+            model: File,
+            required: false,
+        }, {
+            model: Department,
+            where:{
+                departlevel:1
+            },
+            required: false,
+        }],
+        offset: (index - 1) * size,
+        limit: size,
+    })
+    return result
+}
 module.exports = {
     getPublishRecordAll,
     addFilePublishRecord,
     getWaitPublishFileList,
     getPublishFileList,
+    getReceAllPublishFileList,
 }
