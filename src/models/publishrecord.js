@@ -101,4 +101,3 @@ const Publishrecord = sequelize.define('publishrecord', {
 })
 
 module.exports = Publishrecord
-
