@@ -103,15 +103,40 @@ const getReceAllPublishFileList = async function (useraccount, index, size) {
     const { Op } = Sequelize
     const result = await PublishRecord.findAndCountAll({
         where: {
-            [Op.not]: { [Op.and]: [{ status: 1 }, { fileapproval: 1 }]}  // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.not]: { [Op.and]: [{ status: 1 }, { fileapproval: 1 }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
             required: false,
         }, {
             model: Department,
-            where:{
-                departlevel:1
+            where: {
+                departlevel: 1, // 部门为全体部门
+            },
+            required: false,
+        }],
+        offset: (index - 1) * size,
+        limit: size,
+    })
+    return result
+}
+const getRecePublishFileList = async function (useraccount, index, size) {
+    const departmentId = await getUserDepartmentIdByAccount(useraccount)
+    PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
+    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'publishdepartmentid' })// 设置外键PublishRecord.departmentid->Department.id
+    const { Op } = Sequelize
+    const result = await PublishRecord.findAndCountAll({
+        where: {
+            [Op.not]: { [Op.and]: [{ status: 1 }, { fileapproval: 1 }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+        },
+        include: [{
+            model: File,
+            required: false,
+        }, {
+            model: Department,
+            where: {
+                [Op.not]:{departlevel: 1},
+                id: departmentId
             },
             required: false,
         }],
@@ -126,4 +151,5 @@ module.exports = {
     getWaitPublishFileList,
     getPublishFileList,
     getReceAllPublishFileList,
+    getRecePublishFileList,
 }

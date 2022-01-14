@@ -55,16 +55,16 @@ const getPublishPermission = async function (useraccount, id) {
     if (publishlevel <= departmentlevel) return 1// 值较小者为更高权限
     return 0
 }
-//user.account->user.id
+// user.account->user.id
 const getUserIdByAccount = async function (useraccount) {
     const userres = await User.findOne({ where: { useraccount } })
     return userres.getDataValue('id')
 }
 
-//user.account->user.departmentid
+// user.account->user.departmentid
 const getUserDepartmentIdByAccount = async function (useraccount) {
     const userres = await User.findOne({ where: { useraccount } })
-    return userres.getDataValue('id')
+    return userres.getDataValue('departmentid')
 }
 module.exports = {
     getUserAll,
@@ -73,5 +73,5 @@ module.exports = {
     getUserInfo,
     getUserInfoByCondition,
     getPublishPermission,
-    getUserDepartmentIdByAccount
+    getUserDepartmentIdByAccount,
 }
