@@ -73,10 +73,10 @@ const sendRecordAll = async function (ctx) {
 }
 
 const filePublish = async function (ctx) {
-    const { useraccount, department_id, file_list } = ctx.request.body// 绑定参数
+    const { userAccount, departmentID, fileList } = ctx.request.body// 绑定参数
     // 判断发布权限
-    for (let i = 0; i < department_id.length; i++) {
-        const temp = await getPublishPermission(useraccount, department_id[i])
+    for (let i = 0; i < departmentID.length; i++) {
+        const temp = await getPublishPermission(userAccount, departmentID[i])
         if (temp === 0) {
             ctx.body = '权限错误'
             return
@@ -85,14 +85,14 @@ const filePublish = async function (ctx) {
     console.log('权限检查通过')
 
     // 新增发布记录(需要改为链上插入)
-    ctx.body = await addFilePublishRecord(useraccount, file_list, department_id)
+    ctx.body = await addFilePublishRecord(userAccount, fileList, departmentID)
 }
 
 // getCurrentUser 获取当前登录的用户信息
 const getCurrentUser = async function (ctx) {
-    const { useraccount } = ctx.state
+    const { userAccount } = ctx.state
     const { userid } = ctx.state
-    const info = await getUserInfo(useraccount)
+    const info = await getUserInfo(userAccount)
     ctx.body = info
 }
 
@@ -119,7 +119,7 @@ const uploadMySpace = async function (ctx) {
 const checkPublishPermission = async function (ctx) {
     const { useraccount, departmentID } = ctx.request.body
     const result = await getPublishPermission(useraccount, departmentID)
-    if (result == 0) {
+    if (result === 0) {
         ctx.body = '无该部门发布权限'
     } else {
         ctx.body = '成功获取该部门发布权限'
@@ -138,10 +138,9 @@ const waitPublishFileList = async function (ctx) {
 
 const publishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
-    index = ctx.params.index
-    size = ctx.params.size
-    console.log('hello')
-    info = await getPublishFileList(body.useraccount, index, size)
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const info = await getPublishFileList(body.useraccount, index, size)
     ctx.body = info
 }
 const mySpaceDownFile = async function (ctx) {

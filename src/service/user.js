@@ -16,27 +16,27 @@ const getUserInfo = async function (useraccount) {
 
 const getUserInfoByCondition = async function (searchindex, searchsize, type, message) {
     let result
-    if (type == 0) {
+    if (type === 0) {
         result = await User.findAndCountAll({
             offset: (searchindex - 1) * searchsize,
             limit: searchsize,
         })
     }
-    if (type == 1) {
+    if (type === 1) {
         result = await User.findAndCountAll({
             where: { username: message },
             offset: (searchindex - 1) * searchsize,
             limit: searchsize,
         })
     }
-    if (type == 2) {
+    if (type === 2) {
         result = await User.findAndCountAll({
             where: { departmentid: message },
             offset: (searchindex - 1) * searchsize,
             limit: searchsize,
         })
     }
-    if (type == 3) {
+    if (type === 3) {
         result = await User.findAndCountAll({
             where: { useraccount: message },
             offset: (searchindex - 1) * searchsize,
