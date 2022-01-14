@@ -33,7 +33,7 @@ const getFileByFileID = async function (id) {
     return await File.findOne({ where: { id } })
 }
 
-const downipfs = async function (hash, getPath) {
+const downIpfs = async function (hash, getPath) {
     ipfs.get(hash, async (err, result) => {
         if (err) throw err
         console.log(result) // 注意：调用get方法时回调函数中的参数是一个数组形式 内容在content中
@@ -48,5 +48,5 @@ module.exports = {
     insertFileByUserID,
     getFileIdByFileName,
     getFileByFileID,
-    downipfs,
+    downIpfs,
 }
