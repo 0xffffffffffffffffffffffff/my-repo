@@ -27,6 +27,7 @@ const {
     getFileAll,
     getFileByFileID,
     downIpfs,
+
 } = require('../service/file')
 
 const userAll = async function (ctx) {
@@ -34,13 +35,14 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
-    const { body } = ctx.request
-    const { useraccount, userpassword } = ctx.request.body
-    const u = await getUser(useraccount, userpassword)
+    const { user_account, user_password } = ctx.request.body
+    console.log('ctx.request.body', ctx.request.body)
+    console.log('ctx.request', ctx.request)
+    const u = await getUser(user_account, user_password)
     console.log('userLogin', u)
     if (u != null) {
         const userid = u.getDataValue('id')
-        const token = jwt.setToken(userid, useraccount)
+        const token = jwt.setToken(userid, user_account)
         ctx.body = token
     } else {
         ctx.body = 'login failed.\n'
@@ -116,6 +118,30 @@ const uploadMySpace = async function (ctx) {
     ctx.body = info
 }
 
+const sendFile = async function() {
+    const { userid } = ctx.state
+    // test
+    const body = {
+        "file_list": [
+            {
+                "filename": "icudtl.dat",
+                "classification": "核心商密",
+                "file_hash": "QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc"
+            },
+            {
+                "filename": "libEGL.dll",
+                "classification": "核心商密",
+                "file_hash": "QmQwZA2x9gV4kKLet6hSPcLbjFLAWafGXYqNBwhLguCANH"
+            }
+        ],
+        "receiver": [
+            "32032220080429623X",
+            "320104199906150811"
+        ]
+    }
+
+}
+
 const checkPublishPermission = async function (ctx) {
     const { useraccount, departmentID } = ctx.request.body
     const result = await getPublishPermission(useraccount, departmentID)
@@ -179,4 +205,5 @@ module.exports = {
     publishFileList,
     uploadMySpace,
     mySpaceDownFile,
+    sendFile,
 }
