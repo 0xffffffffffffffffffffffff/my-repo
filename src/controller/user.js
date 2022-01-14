@@ -26,7 +26,7 @@ const {
     insertFileByUserID,
     getFileAll,
     getFileByFileID,
-    downipfs,
+    downIpfs,
 } = require('../service/file')
 
 const userAll = async function (ctx) {
@@ -151,8 +151,7 @@ const mySpaceDownFile = async function (ctx) {
     const record = await getFileByFileID(params.file_id)
     console.log(record.getDataValue('ipfshash'))
     // 连接ipfs进行下载
-    // const file = await downipfs("QmTdmjQF5UijZDSF2J5XXXxHVWqKVXC6FHNbnvaK5mGF2N", "js.md")
-    const file = await downipfs(record.ipfshash, record.filename)
+    const file = await downIpfs(record.ipfshash, record.filename)
     ctx.body = file
 }
 
