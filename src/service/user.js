@@ -14,50 +14,50 @@ const getUserInfo = async function (useraccount) {
     return await User.findOne({ where: { useraccount } })
 }
 
-const getUserInfoByCondition = async function (searchIndex, searchSize, type, message) {
+const getUserInfoByCondition = async function (searchindex, searchsize, type, message) {
     let result
-    if (type === 0) {
+    if (type == 0) {
         result = await User.findAndCountAll({
-            offset: (searchIndex - 1) * searchSize,
-            limit: searchSize,
+            offset: (searchindex - 1) * searchsize,
+            limit: searchsize,
         })
     }
-    if (type === 1) {
+    if (type == 1) {
         result = await User.findAndCountAll({
             where: { username: message },
-            offset: (searchIndex - 1) * searchSize,
-            limit: searchSize,
+            offset: (searchindex - 1) * searchsize,
+            limit: searchsize,
         })
     }
-    if (type === 2) {
+    if (type == 2) {
         result = await User.findAndCountAll({
             where: { departmentid: message },
-            offset: (searchIndex - 1) * searchSize,
-            limit: searchSize,
+            offset: (searchindex - 1) * searchsize,
+            limit: searchsize,
         })
     }
-    if (type === 3) {
+    if (type == 3) {
         result = await User.findAndCountAll({
             where: { useraccount: message },
-            offset: (searchIndex - 1) * searchSize,
-            limit: searchSize,
+            offset: (searchindex - 1) * searchsize,
+            limit: searchsize,
         })
     }
     return result
 }
 
-const getUserIdByAccount = async function (useraccount) {
-    const userres = await User.findOne({ where: { useraccount } })
-    return userres.getDataValue('id')
-}
-
+// 获取发布权限，若有该部门发布权限则返回1否则为0
 const getPublishPermission = async function (useraccount, id) {
     const userres = await User.findOne({ where: { useraccount } })
     const publishlevel = userres.getDataValue('publishlevel')
     const departres = await Department.findOne({ where: { id } })
     const departmentlevel = departres.getDataValue('departlevel')
-    if (publishlevel <= departmentlevel) return 1
+    if (publishlevel <= departmentlevel) return 1// 值较小者为更高权限
     return 0
+}
+const getUserIdByAccount = async function (useraccount) {
+    const userres = await User.findOne({ where: { useraccount } })
+    return userres.getDataValue('id')
 }
 
 module.exports = {
@@ -67,5 +67,4 @@ module.exports = {
     getUserInfo,
     getUserInfoByCondition,
     getPublishPermission,
-    addFilePublishRecord,
 }

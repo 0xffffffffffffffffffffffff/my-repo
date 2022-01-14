@@ -1,13 +1,18 @@
+const url = require('url')
 const jwt = require('../middleware/jwt')
-const url = require('url');
 const {
     getUserAll,
     getUser,
     getUserInfo,
     getUserInfoByCondition,
     getPublishPermission,
-    addFilePublishRecord,
 } = require('../service/user')
+
+const {
+    addFilePublishRecord,
+    getWaitPublishFileList,
+    getPublishFileList,
+} = require('../service/publishrecord')
 
 const {
     getSendRecordAll,
@@ -48,7 +53,7 @@ const userInfo = async function (ctx) {
     const info = await getUserInfo(useraccount)
     ctx.body = info
 }
-
+// 待改动
 const selectByCondition = async function (ctx) {
     const {
         index, size, searchname, searchdepart, searchaccount,
@@ -63,20 +68,10 @@ const selectByCondition = async function (ctx) {
     ctx.body = await getUserInfoByCondition(index, size, type, message[type])
 }
 
-
 const sendRecordAll = async function (ctx) {
     ctx.body = await getSendRecordAll()
 }
 
-const checkPublishPermission = async function (ctx) {
-    const { useraccount, departmentID } = ctx.request.body
-    const result = await getPublishPermission(useraccount, departmentID)
-    if (result === 0) {
-        ctx.body = '无该部门发布权限'
-    } else {
-        ctx.body = '成功获取该部门发布权限'
-    }
-}
 const filePublish = async function (ctx) {
     const { useraccount, department_id, file_list } = ctx.request.body// 绑定参数
     // 判断发布权限
@@ -89,7 +84,7 @@ const filePublish = async function (ctx) {
     }
     console.log('权限检查通过')
 
-    // 新增发布记录
+    // 新增发布记录(需要改为链上插入)
     ctx.body = await addFilePublishRecord(useraccount, file_list, department_id)
 }
 
@@ -106,8 +101,12 @@ const uploadMySpace = async function (ctx) {
     // let body = ctx.request.body
     const body = {
         file_list: [
-            { filename: 'icudtl.dat', classification: '核心商密', hash: 'abcdefgabcdefg', size: 123 },
-            { filename: 'libEGL.dll', classification: '核心商密', hash: 'opqrstuvwcdefg', size: 565 },
+            {
+                filename: 'icudtl.dat', classification: '核心商密', hash: 'abcdefgabcdefg', size: 123,
+            },
+            {
+                filename: 'libEGL.dll', classification: '核心商密', hash: 'opqrstuvwcdefg', size: 565,
+            },
         ],
     }
     // TODO 还需校验文件参数
@@ -116,57 +115,57 @@ const uploadMySpace = async function (ctx) {
     const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
     ctx.body = info
 }
-const sendrecordall = async function(ctx) {
-    ctx.body = await getsendrecordAll()
-}
-const checkpublishpermission = async function(ctx) {
-    let {useraccount,departmentID} = ctx.request.body
-    result = await getpublishpermission(useraccount,departmentID)
-    if(result==0){
-        ctx.body= '无该部门发布权限'
-    }else{
-        ctx.body= '成功获取该部门发布权限'
+
+const checkPublishPermission = async function (ctx) {
+    const { useraccount, departmentID } = ctx.request.body
+    const result = await getPublishPermission(useraccount, departmentID)
+    if (result == 0) {
+        ctx.body = '无该部门发布权限'
+    } else {
+        ctx.body = '成功获取该部门发布权限'
     }
 }
-const filepublish = async function(ctx) {
-    let body = ctx.request.body//绑定参数
-    //判断发布权限
-    for(let i=0;i<body.department_id.length;i++){
-        let temp=await getpublishpermission(body.useraccount,body.department_id[i])
-        if(temp==0){
-            ctx.body ='权限错误'
-            return
-        }
-    }
-    console.log("权限检查通过")
 
-    //新增发布记录
-    ctx.body = await addfilepublishrecord(body.useraccount,body.file_list,body.department_id)
+const waitPublishFileList = async function (ctx) {
+    // 绑定参数
+    const { body } = ctx.request
+    const { index } = ctx.params
+    const { size } = ctx.params
+
+    const info = await getWaitPublishFileList(body.useraccount, index, size)
+    ctx.body = info
 }
 
+const publishFileList = async function (ctx) {
+    const { body } = ctx.request// 绑定参数
+    index = ctx.params.index
+    size = ctx.params.size
+    console.log('hello')
+    info = await getPublishFileList(body.useraccount, index, size)
+    ctx.body = info
+}
 const mySpaceDownFile = async function (ctx) {
-    //获取url参数
-    var params = url.parse(ctx.request.url, true).query;
-    
-    //通过文件id得到文件信息
+    // 获取url参数
+    const params = url.parse(ctx.request.url, true).query
+
+    // 通过文件id得到文件信息
     const record = await getFileByFileID(params.file_id)
     console.log(record.getDataValue('ipfshash'))
-    //连接ipfs进行下载
-    //const file = await downipfs("QmTdmjQF5UijZDSF2J5XXXxHVWqKVXC6FHNbnvaK5mGF2N", "js.md")
+    // 连接ipfs进行下载
+    // const file = await downipfs("QmTdmjQF5UijZDSF2J5XXXxHVWqKVXC6FHNbnvaK5mGF2N", "js.md")
     const file = await downipfs(record.ipfshash, record.filename)
     ctx.body = file
 }
 
-//获取url参数
-function getQueryVariable(variable)
-{
-       var query = window.location.search.substring(1);
-       var vars = query.split("&");
-       for (var i=0;i<vars.length;i++) {
-               var pair = vars[i].split("=");
-               if(pair[0] == variable){return pair[1];}
-       }
-       return(false);
+// 获取url参数
+function getQueryVariable(variable) {
+    const query = window.location.search.substring(1)
+    const vars = query.split('&')
+    for (let i = 0; i < vars.length; i++) {
+        const pair = vars[i].split('=')
+        if (pair[0] == variable) { return pair[1] }
+    }
+    return (false)
 }
 
 module.exports = {
@@ -178,6 +177,8 @@ module.exports = {
     sendRecordAll,
     checkPublishPermission,
     filePublish,
+    waitPublishFileList,
+    publishFileList,
     uploadMySpace,
     mySpaceDownFile,
 }
