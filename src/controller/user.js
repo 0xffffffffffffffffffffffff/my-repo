@@ -12,6 +12,8 @@ const {
     addFilePublishRecord,
     getWaitPublishFileList,
     getPublishFileList,
+    getReceAllPublishFileList,
+    getRecePublishFileList,
 } = require('../service/publishrecord')
 
 const {
@@ -27,6 +29,7 @@ const {
     getFileAll,
     getFileByFileID,
     downIpfs,
+    getFilesPageByUserID,
     getFilesInfoByConditionPage,
 } = require('../service/file')
 
@@ -187,9 +190,23 @@ const fileList2 = async function (ctx) {
         data: files,
         statusCode:200
     }
-
 }
 
+const receAllPublishFileList = async function (ctx) {
+    const { body } = ctx.request// 绑定参数
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const info = await getReceAllPublishFileList(body.useraccount, index, size)
+    ctx.body = info
+}
+
+const recePublishFileList = async function (ctx) {
+    const { body } = ctx.request// 绑定参数
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const info = await getRecePublishFileList(body.useraccount, index, size)
+    ctx.body = info
+}
 
 module.exports = {
     userAll,
@@ -204,5 +221,7 @@ module.exports = {
     publishFileList,
     uploadMySpace,
     mySpaceDownFile,
+    receAllPublishFileList,
+    recePublishFileList,
     fileList,
 }
