@@ -5,6 +5,7 @@ const ipfsAPI = require('ipfs-api')
 const ipfs = ipfsAPI({ host: 'localhost', port: '5001', protocol: 'http' })
 const fs = require('fs')
 
+// select functions
 const getFileAll = async function () {
     return await File.findAll()
 }
@@ -14,6 +15,32 @@ const getFileIdByFileName = async function (filename) {
     return fileres.getDataValue('id')
 }
 
+const getFileByHashAndFileNameAndUserID = async function (ipfshash, filename, userid) {
+    const res = await File.findOne({ where: { ipfshash, filename, userid } })
+    return res.getDataValue('id')
+}
+
+const getFileByFileID = async function (id) {
+    return await File.findOne({ where: { id } })
+}
+
+const getFilesByUserIDAndFileID = async function (id, userid) {
+    const res = await File.findOne({ where: { id, userid } })
+    return res.getDataValue('id')
+}
+
+const getFilesByUserIDAndHash = async function (userid, ipfshash) {
+    const fileres = await File.findOne({ where: { userid, ipfshash } })
+    return fileres.getDataValue('id')
+}
+
+const getFilesPageByUserID = async function (userid) {
+    // todo 分页查询
+    const res = await File.findAll({ where: { userid } })
+    return res
+}
+
+// insert functions
 const insertFileByUserID = async function (userid, filename, classification, size) {
     return await File.create({
         id: random(11, { letters: false }),
@@ -22,15 +49,6 @@ const insertFileByUserID = async function (userid, filename, classification, siz
         classification,
         size,
     })
-}
-
-const getFilesByUserIDAndHash = async function (userid, ipfshash) {
-    const fileres = await File.findOne({ where: { userid, ipfshash } })
-    return fileres.getDataValue('id')
-}
-
-const getFileByFileID = async function (id) {
-    return await File.findOne({ where: { id } })
 }
 
 const downIpfs = async function (hash, getPath) {
@@ -63,9 +81,13 @@ const getFilesInfoByConditionPage = async function (searchindex, searchsize, typ
 
 module.exports = {
     getFileAll,
-    insertFileByUserID,
     getFileIdByFileName,
+    getFileByHashAndFileNameAndUserID,
+    getFilesByUserIDAndHash,
+    getFilesByUserIDAndFileID,
     getFileByFileID,
+    getFilesPageByUserID,
+    insertFileByUserID,
     downIpfs,
     getFilesInfoByConditionPage,
 }
