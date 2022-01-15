@@ -27,7 +27,7 @@ router.post("/myspacelist/:index/:size", user.fileList)     // 用户空间文�
 // router.DELETE("/deletemyspacefile", deleteMySpaceFile) // 删除发送记录
 
 // //------------------发送文件（所有用户）------------------
-// router.post("/filesend", user.sendFile)                         // 多文件文件发送
+router.post("/filesend", user.sendFile)                         // 多文件文件发送
 // router.post("/waitsendfilelist/:index/:size", waitingFileList)  // 等待发送列表（正在审核中的文件发送列表）
 // router.post("/sendfilelist/:index/:size", sendFileList)         // 文件发送列表（已经发送的文件）
 // router.post("/recesendfilelist/:index/:size", recesendFileList) // 收到的文件列表（收到的文件）

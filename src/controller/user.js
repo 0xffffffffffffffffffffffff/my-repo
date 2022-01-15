@@ -30,6 +30,7 @@ const {
     getFilesPageByUserID,
 } = require('../service/file')
 
+// user functions
 const userAll = async function (ctx) {
     ctx.body = await getUserAll()
 }
@@ -60,6 +61,20 @@ const userInfo = async function (ctx) {
     const info = await getUserInfo(useraccount)
     ctx.body = info
 }
+
+// getCurrentUser 获取当前登录的用户信息
+const getCurrentUser = async function (ctx) {
+    // const useraccount = 'zhangsan101'
+    const { useraccount } = ctx.state
+    const { userid } = ctx.state
+    const res = await getUserInfo(useraccount)
+    console.log('res.datavalues', res.dataValues)
+    ctx.body = {
+        data: res.dataValues,
+        statusCode: 200
+    }
+}
+
 // 待改动
 const selectByCondition = async function (ctx) {
     const {
@@ -75,41 +90,14 @@ const selectByCondition = async function (ctx) {
     ctx.body = await getUserInfoByCondition(index, size, type, message[type])
 }
 
-const sendRecordAll = async function (ctx) {
-    ctx.body = await getSendRecordAll()
-}
 
-const filePublish = async function (ctx) {
-    const { userAccount, departmentID, fileList } = ctx.request.body// 绑定参数
-    // 判断发布权限
-    for (let i = 0; i < departmentID.length; i++) {
-        const temp = await getPublishPermission(userAccount, departmentID[i])
-        if (temp === 0) {
-            ctx.body = '权限错误'
-            return
-        }
-    }
-    console.log('权限检查通过')
-
-    // 新增发布记录(需要改为链上插入)
-    ctx.body = await addFilePublishRecord(userAccount, fileList, departmentID)
-}
-
-// getCurrentUser 获取当前登录的用户信息
-const getCurrentUser = async function (ctx) {
-    const { userAccount } = ctx.state
-    const { userid } = ctx.state
-    const info = await getUserInfo(userAccount)
-    ctx.body = info
-}
-
+// myspace functions
 const uploadMySpace = async function (ctx) {
     // const { userid } = ctx.state
     const userid = 101 // 使用zhangsan101测试
     const { file_list } = ctx.request.body
     console.log(ctx.request.body, file_list)
     for (const f of file_list) {
-        console.log('upload file', f)
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)   
         console.log('uploadMySpace', info)     
     }
@@ -126,7 +114,63 @@ const fileList = async function (ctx) {
         data: files,
         statusCode:200
     }
+}
 
+const mySpaceDownFile = async function (ctx) {
+    // 获取url参数
+    const params = url.parse(ctx.request.url, true).query
+
+    // 通过文件id得到文件信息
+    const record = await getFileByFileID(params.file_id)
+    console.log(record.getDataValue('ipfshash'))
+    // 连接ipfs进行下载
+    const file = await downIpfs(record.ipfshash, record.filename)
+    ctx.body = file
+}
+
+// 获取url参数
+function getQueryVariable(variable) {
+    const query = window.location.search.substring(1)
+    const vars = query.split('&')
+    for (let i = 0; i < vars.length; i++) {
+        const pair = vars[i].split('=')
+        if (pair[0] == variable) { return pair[1] }
+    }
+    return (false)
+}
+
+// send functions
+const sendRecordAll = async function (ctx) {
+    ctx.body = await getSendRecordAll()
+}
+
+const sendFile = async function (ctx) {
+    const userid = 101 // 使用zhangsan101测试
+    // const { userid } = ctx.state
+    const { file_list } = ctx.request.body
+    console.log(ctx.request.body, file_list)
+    for (const f of file_list) {
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)   
+        console.log('uploadMySpace', info)     
+    }
+    ctx.body = '上传到我的空间'
+}
+
+// publish functions
+const filePublish = async function (ctx) {
+    const { useraccount, departmentID, fileList } = ctx.request.body// 绑定参数
+    // 判断发布权限
+    for (let i = 0; i < departmentID.length; i++) {
+        const temp = await getPublishPermission(useraccount, departmentID[i])
+        if (temp === 0) {
+            ctx.body = '权限错误'
+            return
+        }
+    }
+    console.log('权限检查通过')
+
+    // 新增发布记录(需要改为链上插入)
+    ctx.body = await addFilePublishRecord(useraccount, fileList, departmentID)
 }
 
 const checkPublishPermission = async function (ctx) {
@@ -156,28 +200,6 @@ const publishFileList = async function (ctx) {
     const info = await getPublishFileList(body.useraccount, index, size)
     ctx.body = info
 }
-const mySpaceDownFile = async function (ctx) {
-    // 获取url参数
-    const params = url.parse(ctx.request.url, true).query
-
-    // 通过文件id得到文件信息
-    const record = await getFileByFileID(params.file_id)
-    console.log(record.getDataValue('ipfshash'))
-    // 连接ipfs进行下载
-    const file = await downIpfs(record.ipfshash, record.filename)
-    ctx.body = file
-}
-
-// 获取url参数
-function getQueryVariable(variable) {
-    const query = window.location.search.substring(1)
-    const vars = query.split('&')
-    for (let i = 0; i < vars.length; i++) {
-        const pair = vars[i].split('=')
-        if (pair[0] == variable) { return pair[1] }
-    }
-    return (false)
-}
 
 module.exports = {
     userAll,
@@ -193,4 +215,5 @@ module.exports = {
     uploadMySpace,
     mySpaceDownFile,
     fileList,
+    sendFile,
 }
