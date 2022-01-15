@@ -12,10 +12,10 @@ const getPublishRecordAll = async function () {
 
 const addFilePublishRecord = async function (useraccount, fileList, departmentId) {
     // 密级填充
-    let maxcls = '0'
-    let status = '0'
+    let maxcls = 0
+    let status = 0
+    let temp
     for (let i = 0; i < fileList.length; i++) {
-        let temp
         if (fileList[i].classification === '普通商密') {
             temp = 1
         } else if (fileList[i].classification === '核心商密') {
@@ -103,7 +103,7 @@ const getReceAllPublishFileList = async function (useraccount, index, size) {
     const { Op } = Sequelize
     const result = await PublishRecord.findAndCountAll({
         where: {
-            [Op.not]: { [Op.and]: [{ status: 1 }, { fileapproval: 1 }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
@@ -127,7 +127,7 @@ const getRecePublishFileList = async function (useraccount, index, size) {
     const { Op } = Sequelize
     const result = await PublishRecord.findAndCountAll({
         where: {
-            [Op.not]: { [Op.and]: [{ status: 1 }, { fileapproval: 1 }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
@@ -135,8 +135,8 @@ const getRecePublishFileList = async function (useraccount, index, size) {
         }, {
             model: Department,
             where: {
-                [Op.not]:{departlevel: 1},
-                id: departmentId
+                [Op.not]: { departlevel: 1 },
+                id: departmentId,
             },
             required: false,
         }],
