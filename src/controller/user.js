@@ -165,7 +165,8 @@ const mySpaceDownFile = async function (ctx) {
     ctx.body = file
 }
 
-const fileList = async function (ctx) {
+//待删除，与上面重复了
+const fileList2 = async function (ctx) {
     // 绑定参数
     const {
         index, size, searchname, 
@@ -175,7 +176,13 @@ const fileList = async function (ctx) {
     const message = ['', searchname]
     if (searchname !== '') { type = 1 }
     console.log(index, size, searchname)
-    ctx.body = await getFilesInfoByConditionPage(index, size, type, message[type])
+    files = await getFilesInfoByConditionPage(index, size, type, message[type])
+    ctx.body = {
+        count: files.length,
+        data: files,
+        statusCode:200
+    }
+
 }
 
 
