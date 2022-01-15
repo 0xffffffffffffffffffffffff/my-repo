@@ -12,6 +12,8 @@ const {
     addFilePublishRecord,
     getWaitPublishFileList,
     getPublishFileList,
+    getReceAllPublishFileList,
+    getRecePublishFileList,
 } = require('../service/publishrecord')
 
 const {
@@ -28,6 +30,7 @@ const {
     getFileByFileID,
     downIpfs,
     getFilesPageByUserID,
+    getFilesInfoByConditionPage,
 } = require('../service/file')
 
 // user functions
@@ -201,6 +204,54 @@ const publishFileList = async function (ctx) {
     ctx.body = info
 }
 
+//我的空间下载文件
+const mySpaceDownFile = async function (ctx) {
+    // 获取url参数
+    const params = url.parse(ctx.request.url, true).query
+
+    // 通过文件id得到文件信息
+    const record = await getFileByFileID(params.file_id)
+    console.log(record.getDataValue('ipfshash'))
+    // 连接ipfs进行下载
+    const file = await downIpfs(record.ipfshash, record.filename)
+    ctx.body = file
+}
+
+//待删除，与上面重复了
+const fileList2 = async function (ctx) {
+    // 绑定参数
+    const {
+        index, size, searchname, 
+    } = ctx.request.body
+    // 筛选条件
+    let type = 0
+    const message = ['', searchname]
+    if (searchname !== '') { type = 1 }
+    console.log(index, size, searchname)
+    files = await getFilesInfoByConditionPage(index, size, type, message[type])
+    ctx.body = {
+        count: files.length,
+        data: files,
+        statusCode:200
+    }
+}
+
+const receAllPublishFileList = async function (ctx) {
+    const { body } = ctx.request// 绑定参数
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const info = await getReceAllPublishFileList(body.useraccount, index, size)
+    ctx.body = info
+}
+
+const recePublishFileList = async function (ctx) {
+    const { body } = ctx.request// 绑定参数
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const info = await getRecePublishFileList(body.useraccount, index, size)
+    ctx.body = info
+}
+
 module.exports = {
     userAll,
     userLogin,
@@ -214,6 +265,8 @@ module.exports = {
     publishFileList,
     uploadMySpace,
     mySpaceDownFile,
+    receAllPublishFileList,
+    recePublishFileList,
     fileList,
     sendFile,
 }
