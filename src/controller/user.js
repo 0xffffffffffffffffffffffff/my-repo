@@ -41,11 +41,16 @@ const userLogin = async function (ctx) {
     const u = await getUser(user_account, user_password)
     console.log('userLogin', u)
     if (u != null) {
-     const userid = u.getDataValue('id')
-     const token = jwt.setToken(userid, user_account)
-    ctx.body = token
+        const userid = u.getDataValue('id')
+        const token = jwt.setToken(userid, user_account)
+        ctx.body = {
+            data: {
+                token: token,    
+            },
+            statusCode: 200
+        }
     } else {
-     ctx.body = 'login failed.\n'
+        ctx.body = 'login failed.\n'
     }
 }
 
