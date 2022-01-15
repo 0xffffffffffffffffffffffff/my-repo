@@ -27,6 +27,7 @@ const {
     getFileAll,
     getFileByFileID,
     downIpfs,
+    getFilesPageByUserID,
 } = require('../service/file')
 
 const userAll = async function (ctx) {
@@ -34,14 +35,20 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
-    const { body } = ctx.request
-    const { useraccount, userpassword } = ctx.request.body
-    const u = await getUser(useraccount, userpassword)
+    const { user_account, user_password } = ctx.request.body
+    console.log('ctx.request.body', ctx.request.body)
+    console.log('ctx.request', ctx.request)
+    const u = await getUser(user_account, user_password)
     console.log('userLogin', u)
     if (u != null) {
         const userid = u.getDataValue('id')
-        const token = jwt.setToken(userid, useraccount)
-        ctx.body = token
+        const token = jwt.setToken(userid, user_account)
+        ctx.body = {
+            data: {
+                token: token,    
+            },
+            statusCode: 200
+        }
     } else {
         ctx.body = 'login failed.\n'
     }
@@ -97,23 +104,29 @@ const getCurrentUser = async function (ctx) {
 }
 
 const uploadMySpace = async function (ctx) {
-    const { userid } = ctx.state
-    // let body = ctx.request.body
-    const body = {
-        file_list: [
-            {
-                filename: 'icudtl.dat', classification: '核心商密', hash: 'abcdefgabcdefg', size: 123,
-            },
-            {
-                filename: 'libEGL.dll', classification: '核心商密', hash: 'opqrstuvwcdefg', size: 565,
-            },
-        ],
+    // const { userid } = ctx.state
+    const userid = 101 // 使用zhangsan101测试
+    const { file_list } = ctx.request.body
+    console.log(ctx.request.body, file_list)
+    for (const f of file_list) {
+        console.log('upload file', f)
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)   
+        console.log('uploadMySpace', info)     
     }
-    // TODO 还需校验文件参数
-    // 先只上传一个文件
-    const f = body.file_list[0]
-    const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
-    ctx.body = info
+    ctx.body = '上传到我的空间'
+}
+
+const fileList = async function (ctx) {
+    const userid = 101 // 使用zhangsan101测试
+    // const { userid } = ctx.state
+    // const { index, size } = ctx.params
+    const files = await getFilesPageByUserID(userid)
+    ctx.body = {
+        count: files.length,
+        data: files,
+        statusCode:200
+    }
+
 }
 
 const checkPublishPermission = async function (ctx) {
@@ -179,4 +192,5 @@ module.exports = {
     publishFileList,
     uploadMySpace,
     mySpaceDownFile,
+    fileList,
 }
