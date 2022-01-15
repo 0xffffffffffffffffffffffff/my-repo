@@ -5,7 +5,8 @@ const user = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
 router.get('/all', user.userAll)
-router.get('/info', authToken, user.userInfo)
+//router.get('/info', authToken, user.userInfo)
+router.get('/info', user.userInfo)
 router.post('/login', user.userLogin)
 router.post('/selectuserbycondition', user.selectByCondition)
 // router.get('/alldepart', depertall)
@@ -15,7 +16,8 @@ router.post('/selectuserbycondition', user.selectByCondition)
 // router.put("/updatepassword", updatePassword) // 更改密码
 // router.get("/addlog", addMenuLog)             // 用户菜单日志
 
-router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
+//router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
+router.get('/currentuser', user.getCurrentUser) // 获取登录用户信息
 // router.post("/getuserbycondition/:index/:size", getUsersByConditionPage) // 多添加查询用户
 // router.get("/alldepartmentlist", getAllDepartment)                       // 获取所有部门信息（递归）
 

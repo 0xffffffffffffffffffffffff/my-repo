@@ -61,6 +61,24 @@ const downIpfs = async function (hash, getPath) {
     })
 }
 
+const getFilesInfoByConditionPage = async function (searchindex, searchsize, type, message) {
+    let result
+    if (type === 0) {
+        result = await User.findAndCountAll({
+            offset: (searchindex - 1) * searchsize,
+            limit: searchsize,
+        })
+    }
+    if (type === 1) {
+        result = await User.findAndCountAll({
+            where: { username: message },
+            offset: (searchindex - 1) * searchsize,
+            limit: searchsize,
+        })
+    }   
+    return result
+}
+
 module.exports = {
     getFileAll,
     getFileIdByFileName,
@@ -71,4 +89,5 @@ module.exports = {
     getFilesPageByUserID,
     insertFileByUserID,
     downIpfs,
+    getFilesInfoByConditionPage,
 }
