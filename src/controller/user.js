@@ -27,6 +27,7 @@ const {
     getFileAll,
     getFileByFileID,
     downIpfs,
+    getFilesInfoByConditionPage,
 } = require('../service/file')
 
 const userAll = async function (ctx) {
@@ -34,16 +35,17 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
-    const { body } = ctx.request
-    const { useraccount, userpassword } = ctx.request.body
-    const u = await getUser(useraccount, userpassword)
+    const { user_account, user_password } = ctx.request.body
+    console.log('ctx.request.body', ctx.request.body)
+    console.log('ctx.request', ctx.request)
+    const u = await getUser(user_account, user_password)
     console.log('userLogin', u)
     if (u != null) {
-        const userid = u.getDataValue('id')
-        const token = jwt.setToken(userid, useraccount)
-        ctx.body = token
+     const userid = u.getDataValue('id')
+     const token = jwt.setToken(userid, user_account)
+    ctx.body = token
     } else {
-        ctx.body = 'login failed.\n'
+     ctx.body = 'login failed.\n'
     }
 }
 
@@ -143,6 +145,8 @@ const publishFileList = async function (ctx) {
     const info = await getPublishFileList(body.useraccount, index, size)
     ctx.body = info
 }
+
+//我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
     // 获取url参数
     const params = url.parse(ctx.request.url, true).query
@@ -155,16 +159,19 @@ const mySpaceDownFile = async function (ctx) {
     ctx.body = file
 }
 
-// 获取url参数
-function getQueryVariable(variable) {
-    const query = window.location.search.substring(1)
-    const vars = query.split('&')
-    for (let i = 0; i < vars.length; i++) {
-        const pair = vars[i].split('=')
-        if (pair[0] == variable) { return pair[1] }
-    }
-    return (false)
+const fileList = async function (ctx) {
+    // 绑定参数
+    const {
+        index, size, searchname, 
+    } = ctx.request.body
+    // 筛选条件
+    let type = 0
+    const message = ['', searchname]
+    if (searchname !== '') { type = 1 }
+    console.log(index, size, searchname)
+    ctx.body = await getFilesInfoByConditionPage(index, size, type, message[type])
 }
+
 
 module.exports = {
     userAll,
@@ -179,4 +186,5 @@ module.exports = {
     publishFileList,
     uploadMySpace,
     mySpaceDownFile,
+    fileList,
 }
