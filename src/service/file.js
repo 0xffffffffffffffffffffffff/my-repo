@@ -34,6 +34,11 @@ const getFilesByUserIDAndHash = async function (userid, ipfshash) {
     return fileres.getDataValue('id')
 }
 
+const getFilesPageByUserID = async function (userid) {
+    // todo 分页查询
+    const res = await File.findAll({ where: { userid } })
+    return res
+}
 
 // insert functions
 const insertFileByUserID = async function (userid, filename, classification, size) {
@@ -63,6 +68,7 @@ module.exports = {
     getFilesByUserIDAndHash,
     getFilesByUserIDAndFileID,
     getFileByFileID,
+    getFilesPageByUserID,
     insertFileByUserID,
     downIpfs,
 }

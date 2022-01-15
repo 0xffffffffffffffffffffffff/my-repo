@@ -11,7 +11,6 @@ router.get('/', (ctx) => {
 })
 router.use('/sfm/user', user.routes(), user.allowedMethods())
 router.use('/sfm/secadmin', secamdin.routes(), secamdin.allowedMethods())
-
 router.use('/sfm/sysadmin', sysadmin.routes(), sysadmin.allowedMethods())
 
 module.exports = router
