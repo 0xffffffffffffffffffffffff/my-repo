@@ -5,8 +5,8 @@ const user = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
 router.get('/all', user.userAll)
-//router.get('/info', authToken, user.userInfo)
-router.get('/info', user.userInfo)
+router.get('/info', authToken, user.userInfo)
+// router.get('/info', user.userInfo)
 router.post('/login', user.userLogin)
 router.post('/selectuserbycondition', user.selectByCondition)
 // router.get('/alldepart', depertall)
@@ -16,8 +16,8 @@ router.post('/selectuserbycondition', user.selectByCondition)
 // router.put("/updatepassword", updatePassword) // 更改密码
 // router.get("/addlog", addMenuLog)             // 用户菜单日志
 
-//router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
-router.get('/currentuser', user.getCurrentUser) // 获取登录用户信息
+router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
+// router.get('/currentuser', user.getCurrentUser) // 获取登录用户信息
 // router.post("/getuserbycondition/:index/:size", getUsersByConditionPage) // 多添加查询用户
 // router.get("/alldepartmentlist", getAllDepartment)                       // 获取所有部门信息（递归）
 
@@ -29,7 +29,7 @@ router.post("/myspacelist/:index/:size", user.fileList)     // 用户空间文�
 // router.DELETE("/deletemyspacefile", deleteMySpaceFile) // 删除发送记录
 
 // //------------------发送文件（所有用户）------------------
-// router.post("/filesend", user.sendFile)                         // 多文件文件发送
+router.post("/filesend", user.sendFile)                         // 多文件文件发送
 // router.post("/waitsendfilelist/:index/:size", waitingFileList)  // 等待发送列表（正在审核中的文件发送列表）
 // router.post("/sendfilelist/:index/:size", sendFileList)         // 文件发送列表（已经发送的文件）
 // router.post("/recesendfilelist/:index/:size", recesendFileList) // 收到的文件列表（收到的文件）
