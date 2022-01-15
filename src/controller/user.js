@@ -28,7 +28,9 @@ const {
     insertFileByUserID,
     getFileAll,
     getFileByFileID,
-    downipfs,
+    downIpfs,
+    getFilesPageByUserID,
+    getFilesInfoByConditionPage,
 } = require('../service/file')
 
 const userAll = async function (ctx) {
@@ -36,14 +38,20 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
-    const { body } = ctx.request
-    const { useraccount, userpassword } = ctx.request.body
-    const u = await getUser(useraccount, userpassword)
+    const { user_account, user_password } = ctx.request.body
+    console.log('ctx.request.body', ctx.request.body)
+    console.log('ctx.request', ctx.request)
+    const u = await getUser(user_account, user_password)
     console.log('userLogin', u)
     if (u != null) {
         const userid = u.getDataValue('id')
-        const token = jwt.setToken(userid, useraccount)
-        ctx.body = token
+        const token = jwt.setToken(userid, user_account)
+        ctx.body = {
+            data: {
+                token: token,    
+            },
+            statusCode: 200
+        }
     } else {
         ctx.body = 'login failed.\n'
     }
@@ -99,23 +107,29 @@ const getCurrentUser = async function (ctx) {
 }
 
 const uploadMySpace = async function (ctx) {
-    const { userid } = ctx.state
-    // let body = ctx.request.body
-    const body = {
-        file_list: [
-            {
-                filename: 'icudtl.dat', classification: '核心商密', hash: 'abcdefgabcdefg', size: 123,
-            },
-            {
-                filename: 'libEGL.dll', classification: '核心商密', hash: 'opqrstuvwcdefg', size: 565,
-            },
-        ],
+    // const { userid } = ctx.state
+    const userid = 101 // 使用zhangsan101测试
+    const { file_list } = ctx.request.body
+    console.log(ctx.request.body, file_list)
+    for (const f of file_list) {
+        console.log('upload file', f)
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)   
+        console.log('uploadMySpace', info)     
     }
-    // TODO 还需校验文件参数
-    // 先只上传一个文件
-    const f = body.file_list[0]
-    const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
-    ctx.body = info
+    ctx.body = '上传到我的空间'
+}
+
+const fileList = async function (ctx) {
+    const userid = 101 // 使用zhangsan101测试
+    // const { userid } = ctx.state
+    // const { index, size } = ctx.params
+    const files = await getFilesPageByUserID(userid)
+    ctx.body = {
+        count: files.length,
+        data: files,
+        statusCode:200
+    }
+
 }
 
 const checkPublishPermission = async function (ctx) {
@@ -145,6 +159,8 @@ const publishFileList = async function (ctx) {
     const info = await getPublishFileList(body.useraccount, index, size)
     ctx.body = info
 }
+
+//我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
     // 获取url参数
     const params = url.parse(ctx.request.url, true).query
@@ -153,21 +169,29 @@ const mySpaceDownFile = async function (ctx) {
     const record = await getFileByFileID(params.file_id)
     console.log(record.getDataValue('ipfshash'))
     // 连接ipfs进行下载
-    // const file = await downipfs("QmTdmjQF5UijZDSF2J5XXXxHVWqKVXC6FHNbnvaK5mGF2N", "js.md")
-    const file = await downipfs(record.ipfshash, record.filename)
+    const file = await downIpfs(record.ipfshash, record.filename)
     ctx.body = file
 }
 
-// 获取url参数
-function getQueryVariable(variable) {
-    const query = window.location.search.substring(1)
-    const vars = query.split('&')
-    for (let i = 0; i < vars.length; i++) {
-        const pair = vars[i].split('=')
-        if (pair[0] === variable) { return pair[1] }
+//待删除，与上面重复了
+const fileList2 = async function (ctx) {
+    // 绑定参数
+    const {
+        index, size, searchname, 
+    } = ctx.request.body
+    // 筛选条件
+    let type = 0
+    const message = ['', searchname]
+    if (searchname !== '') { type = 1 }
+    console.log(index, size, searchname)
+    files = await getFilesInfoByConditionPage(index, size, type, message[type])
+    ctx.body = {
+        count: files.length,
+        data: files,
+        statusCode:200
     }
-    return (false)
 }
+
 const receAllPublishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
@@ -183,6 +207,7 @@ const recePublishFileList = async function (ctx) {
     const info = await getRecePublishFileList(body.useraccount, index, size)
     ctx.body = info
 }
+
 module.exports = {
     userAll,
     userLogin,
@@ -198,4 +223,5 @@ module.exports = {
     mySpaceDownFile,
     receAllPublishFileList,
     recePublishFileList,
+    fileList,
 }
