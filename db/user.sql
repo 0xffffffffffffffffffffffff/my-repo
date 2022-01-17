@@ -4,7 +4,7 @@ CREATE TABLE `user` (
     `username` varchar(256),
     `useraccount` varchar(256),
     `userpassword` varchar(256),
-    `departmentid` varchar(256),
+    `departmentid` int(11),
     `usertype` varchar(256),
     `userstatus` varchar(256),
     `userconfidentiality` varchar(256),
@@ -23,10 +23,10 @@ CREATE TABLE `user` (
     PRIMARY KEY (`id`)
   );
 
-INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u101", 101, "zhangsan", "zhangsan101","123456", "d01");
-INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u102", 102, "lishi", "zhangsan102","123456", "d02");
-INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u103", 103, "wangwu", "zhangsan103","123456", "d02");
-INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u104", 104, "zhaoliu", "zhangsan104","123456", "d03");
-INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u105", 105, "xunqi", "zhangsan105","123456", "d04");
-INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u106", 106, "wangyu", "zhangsan106","123456", "d04");
-INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u107", 107, "majuncheng", "zhangsan107","123456", "d04");
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u101", 101, "zhangsan", "zhangsan101","123456", 1);
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u102", 102, "lishi", "zhangsan102","123456", 2);
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u103", 103, "wangwu", "zhangsan103","123456", 1);
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u104", 104, "zhaoliu", "zhangsan104","123456", 1);
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u105", 105, "xunqi", "zhangsan105","123456", 1);
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u106", 106, "wangyu", "zhangsan106","123456", 1);
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u107", 107, "majuncheng", "zhangsan107","123456", 1);

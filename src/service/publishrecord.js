@@ -61,7 +61,7 @@ const getWaitPublishFileList = async function (useraccount, index, size) {
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'publishdepartmentid' })// 设置外键PublishRecord.departmentid->Department.id
     const result = await PublishRecord.findAndCountAll({
-        where: { userid, status: 1 }, // 查询条件：status为1为待审批
+        where: { userid, status: '1' }, // 查询条件：status为1为待审批
         include: [{ // 链接File与Department
             model: File,
             required: false,
@@ -81,7 +81,7 @@ const getPublishFileList = async function (useraccount, index, size) {
     const { Op } = Sequelize
     const result = await PublishRecord.findAndCountAll({
         where: {
-            [Op.and]: [{ userid }, { [Op.not]: { [Op.and]: [{ status: 1 }, { fileapproval: 1 }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.and]: [{ userid }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
