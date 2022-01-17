@@ -119,18 +119,6 @@ const fileList = async function (ctx) {
     }
 }
 
-const mySpaceDownFile = async function (ctx) {
-    // 获取url参数
-    const params = url.parse(ctx.request.url, true).query
-
-    // 通过文件id得到文件信息
-    const record = await getFileByFileID(params.file_id)
-    console.log(record.getDataValue('ipfshash'))
-    // 连接ipfs进行下载
-    const file = await downIpfs(record.ipfshash, record.filename)
-    ctx.body = file
-}
-
 // 获取url参数
 function getQueryVariable(variable) {
     const query = window.location.search.substring(1)
