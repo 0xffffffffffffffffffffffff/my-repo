@@ -10,31 +10,32 @@ const getPublishRecordAll = async function () {
     return await PublishRecord.findAll()
 }
 
+const _getClassification = function (classification) {
+    if (classification === '普通商密') {
+        return 1
+    } else if (classification === '核心商密') {
+        return 2
+    } else {
+        return 0
+    } 
+}
+
 const addFilePublishRecord = async function (useraccount, fileList, departmentId) {
     // 密级填充
     let maxcls = 0
     let status = '0'
-    let temp
+    let fileapproval = '0'
     for (let i = 0; i < fileList.length; i++) {
-        if (fileList[i].classification === '普通商密') {
-            temp = 1
-        } else if (fileList[i].classification === '核心商密') {
-            temp = 2
-        } else {
-            temp = 0
-        }
+        let temp = _getClassification(fileList[i].classification)
         if (temp > maxcls) {
             maxcls = temp
+            fileapproval = '1'
+            status = '1'
         }
     }
-    let fileapproval = '0'
-    if (maxcls > 0) {
-        fileapproval = '1'
-        status = '1'
-    }
 
-    const userid =await getUserIdByAccount(useraccount)
-    
+    const userid = await getUserIdByAccount(useraccount)
+
     for (let i = 0; i < fileList.length; i++) {
         console.log(fileList[i].filename)
         const fileid = await getFileIdByFileName(fileList[i].filename)
