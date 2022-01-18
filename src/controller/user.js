@@ -1,4 +1,5 @@
 const url = require('url')
+const createError = require('http-errors')
 const context = require('koa/lib/context')
 const jwt = require('../middleware/jwt')
 const {
@@ -7,6 +8,7 @@ const {
     getUserInfo,
     getUserInfoByCondition,
     getPublishPermission,
+    judgeWhetherUserisLeader
 } = require('../service/user')
 
 const {
@@ -15,6 +17,7 @@ const {
     getPublishFileList,
     getReceAllPublishFileList,
     getRecePublishFileList,
+    getApprovalPublishFilelist
 } = require('../service/publishrecord')
 
 const {
@@ -274,7 +277,16 @@ const approvalPublishFilelist = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
-    const info = await getRecePublishFileList(body.useraccount, index, size)
+    let res = await judgeWhetherUserisLeader(body.useraccount)
+    if(res===0)
+    {
+        ctx.body = {
+            data: '本用户非部门领导，如需更改请联系安全员',
+            statusCode: 403,
+        }
+        return
+    }
+    const info = await getApprovalPublishFilelist(body.useraccount, index, size)
     ctx.body = {
         count: info.length,
         data: info,

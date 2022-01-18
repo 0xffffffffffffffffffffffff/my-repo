@@ -44,7 +44,7 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
                 id: random(11, { letters: false }),
                 userid,
                 fileid,
-                publishdepartmentid: departmentId[j],
+                pubdeptid: departmentId[j],
                 status,
                 maxclassification: maxcls,
                 fileapproval,
@@ -58,15 +58,15 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
 const getWaitPublishFileList = async function (useraccount, index, size) {
     const userid = await getUserIdByAccount(useraccount)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
-    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'publishdepartmentid' })// 设置外键PublishRecord.departmentid->Department.id
+    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
     const result = await PublishRecord.findAndCountAll({
         where: { userid, status: '1' }, // 查询条件：status为1为待审批
         include: [{ // 链接File与Department
             model: File,
-            required: false,
+            required: true,
         }, {
             model: Department,
-            required: false,
+            required: true,
         }],
         offset: (index - 1) * size, // 设置分页
         limit: size,
@@ -76,7 +76,7 @@ const getWaitPublishFileList = async function (useraccount, index, size) {
 const getPublishFileList = async function (useraccount, index, size) {
     const userid = await getUserIdByAccount(useraccount)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
-    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'publishdepartmentid' })// 设置外键PublishRecord.departmentid->Department.id
+    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
     const { Op } = Sequelize
     const result = await PublishRecord.findAndCountAll({
         where: {
@@ -84,10 +84,10 @@ const getPublishFileList = async function (useraccount, index, size) {
         },
         include: [{
             model: File,
-            required: false,
+            required: true,
         }, {
             model: Department,
-            required: false,
+            required: true,
         }],
         offset: (index - 1) * size,
         limit: size,
@@ -98,7 +98,7 @@ const getPublishFileList = async function (useraccount, index, size) {
 const getReceAllPublishFileList = async function (useraccount, index, size) {
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
-    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'publishdepartmentid' })// 设置外键PublishRecord.departmentid->Department.id
+    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
     const { Op } = Sequelize
     const result = await PublishRecord.findAndCountAll({
         where: {
@@ -106,13 +106,13 @@ const getReceAllPublishFileList = async function (useraccount, index, size) {
         },
         include: [{
             model: File,
-            required: false,
+            required: true,
         }, {
             model: Department,
             where: {
                 departlevel: 1, // 部门为全体部门
             },
-            required: false,
+            required: true,
         }],
         offset: (index - 1) * size,
         limit: size,
@@ -122,22 +122,39 @@ const getReceAllPublishFileList = async function (useraccount, index, size) {
 const getRecePublishFileList = async function (useraccount, index, size) {
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
-    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'publishdepartmentid' })// 设置外键PublishRecord.departmentid->Department.id
+    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
     const { Op } = Sequelize
     const result = await PublishRecord.findAndCountAll({
         where: {
-            [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.and]:[{pubdeptid:departmentId},{[Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }]}} ], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
         },
         include: [{
             model: File,
-            required: false,
+            required: true,
         }, {
             model: Department,
-            where: {
-                [Op.not]: { departlevel: 1 },
-                id: departmentId,
-            },
-            required: false,
+            required: true,
+        }],
+        offset: (index - 1) * size,
+        limit: size,
+    })
+    return result
+}
+const getApprovalPublishFilelist = async function (useraccount, index, size) {
+    const departmentId = await getUserDepartmentIdByAccount(useraccount)
+    PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
+    PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
+    const { Op } = Sequelize
+    const result = await PublishRecord.findAndCountAll({
+        where: {
+            [Op.and]: [{ status: '1' }, { [Op.not]:{fileapproval: '0' }},{pubdeptid:departmentId}] , // 查询条件：((status==0)and(fileapproval=!0))待审批
+        },
+        include: [{
+            model: File,
+            required: true,
+        }, {
+            model: Department,
+            required: true,
         }],
         offset: (index - 1) * size,
         limit: size,
@@ -151,4 +168,5 @@ module.exports = {
     getPublishFileList,
     getReceAllPublishFileList,
     getRecePublishFileList,
+    getApprovalPublishFilelist
 }
