@@ -1,6 +1,5 @@
 const url = require('url')
 const createError = require('http-errors')
-const context = require('koa/lib/context')
 const jwt = require('../middleware/jwt')
 const {
     getUserAll,
@@ -49,6 +48,7 @@ const userLogin = async function (ctx) {
     if (u != null) {
         const userid = u.getDataValue('id')
         const token = jwt.setToken(userid, user_account)
+        console.log('userid:' , userid, 'login.')
         ctx.body = {
             data: {
                 token,
@@ -80,6 +80,29 @@ const getCurrentUser = async function (ctx) {
     }
 }
 
+const getUsersByConditionPage = async function (ctx) {
+    const { index, size } = ctx.params 
+    const { department_name, user_name, user_type } = ctx.request.body
+    console.log(user_name, user_type)
+    let query = {}
+    // 前端传的是department_name，能否改成departmen_id ?
+    // if (department_name != null) { 
+    //     query['departmentid'] = department_name 
+    // }
+    if (user_name != null) {
+        query['username'] = user_name 
+    }
+    if (user_type != null) { 
+        query['usertype'] = user_type 
+    }
+    // console.log('getUserInfoByCondition', index, size, query, user_name)
+    let info = await getUserInfoByCondition(index, size, query)
+    ctx.body = {
+        data: info,
+        statusCode: 200
+    }
+}
+
 // 待改动
 const selectByCondition = async function (ctx) {
     const {
@@ -97,8 +120,8 @@ const selectByCondition = async function (ctx) {
 
 // myspace functions
 const uploadMySpace = async function (ctx) {
-    // const { userid } = ctx.state
-    const userid = 101 // 使用zhangsan101测试
+    const { userid } = ctx.state
+    // const userid = 101 // 使用zhangsan101测试
     const { file_list } = ctx.request.body
     // const  file_list  = ctx.request.body
     console.log(ctx.request.body, file_list)
@@ -113,8 +136,8 @@ const uploadMySpace = async function (ctx) {
 }
 
 const fileList = async function (ctx) {
-    const userid = 101 // 使用zhangsan101测试
-    // const { userid } = ctx.state
+    // const userid = 101 // 使用zhangsan101测试
+    const { userid } = ctx.state
     // const { index, size } = ctx.params
     const files = await getFilesPageByUserID(userid)
     ctx.body = {
@@ -122,6 +145,17 @@ const fileList = async function (ctx) {
         data: files,
         statusCode: 200,
     }
+}
+
+// 获取url参数
+function getQueryVariable(variable) {
+    const query = window.location.search.substring(1)
+    const vars = query.split('&')
+    for (let i = 0; i < vars.length; i++) {
+        const pair = vars[i].split('=')
+        if (pair[0] == variable) { return pair[1] }
+    }
+    return (false)
 }
 
 // send functions
@@ -294,4 +328,5 @@ module.exports = {
     fileList,
     sendFile,
     approvalPublishFilelist,
+    getUsersByConditionPage,
 }

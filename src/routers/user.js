@@ -18,14 +18,14 @@ router.post('/selectuserbycondition', user.selectByCondition)
 
 router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
 // router.get('/currentuser', user.getCurrentUser) // 获取登录用户信息
-// router.post("/getuserbycondition/:index/:size", getUsersByConditionPage) // 多添加查询用户
+router.post("/getuserbycondition/:index/:size", user.getUsersByConditionPage) // 多添加查询用户
 // router.get("/alldepartmentlist", getAllDepartment)                       // 获取所有部门信息（递归）
 
 router.get('/downloadfile', user.mySpaceDownFile) // 文件下载
 
 // //------------------我的空间（所有用户）------------------
 router.post('/uploadmyspace', user.uploadMySpace) // 上传文件到我的空间
-router.post('/myspacelist/:index/:size', user.fileList) // 用户空间文件列表
+router.post('/myspacelist/:index/:size', authToken, user.fileList) // 用户空间文件列表
 // router.DELETE("/deletemyspacefile", deleteMySpaceFile) // 删除发送记录
 
 // //------------------发送文件（所有用户）------------------
