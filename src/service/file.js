@@ -1,9 +1,10 @@
-const File = require('../models/file')
 const random = require('string-random')
 const ipfsAPI = require('ipfs-api')
+const moment = require('moment')
 
 const ipfs = ipfsAPI({ host: 'localhost', port: '5001', protocol: 'http' })
 const fs = require('fs')
+const File = require('../models/file')
 
 // select functions
 const getFileAll = async function () {
@@ -41,13 +42,15 @@ const getFilesPageByUserID = async function (userid) {
 }
 
 // insert functions
-const insertFileByUserID = async function (userid, filename, classification, size) {
+const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
     return await File.create({
         id: random(11, { letters: false }),
         userid,
         filename,
         classification,
+        ipfshash,
         size,
+        uploaddate: moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
     })
 }
 
@@ -75,7 +78,7 @@ const getFilesInfoByConditionPage = async function (searchindex, searchsize, typ
             offset: (searchindex - 1) * searchsize,
             limit: searchsize,
         })
-    }   
+    }
     return result
 }
 
