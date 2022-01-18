@@ -1,5 +1,5 @@
 const url = require('url')
-var createError = require('http-errors')
+const context = require('koa/lib/context')
 const jwt = require('../middleware/jwt')
 const {
     getUserAll,
@@ -33,7 +33,6 @@ const {
     getFilesPageByUserID,
     getFilesInfoByConditionPage,
 } = require('../service/file')
-const context = require('koa/lib/context')
 
 // user functions
 const userAll = async function (ctx) {
@@ -51,9 +50,9 @@ const userLogin = async function (ctx) {
         const token = jwt.setToken(userid, user_account)
         ctx.body = {
             data: {
-                token: token,    
+                token,
             },
-            statusCode: 200
+            statusCode: 200,
         }
     } else {
         ctx.body = 'login failed.\n'
@@ -76,7 +75,7 @@ const getCurrentUser = async function (ctx) {
     console.log('res.datavalues', res.dataValues)
     ctx.body = {
         data: res.dataValues,
-        statusCode: 200
+        statusCode: 200,
     }
 }
 
@@ -95,7 +94,6 @@ const selectByCondition = async function (ctx) {
     ctx.body = await getUserInfoByCondition(index, size, type, message[type])
 }
 
-
 // myspace functions
 const uploadMySpace = async function (ctx) {
     // const { userid } = ctx.state
@@ -103,8 +101,8 @@ const uploadMySpace = async function (ctx) {
     const { file_list } = ctx.request.body
     console.log(ctx.request.body, file_list)
     for (const f of file_list) {
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)   
-        console.log('uploadMySpace', info)     
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
+        console.log('uploadMySpace', info)
     }
     ctx.body = '上传到我的空间'
 }
@@ -117,10 +115,9 @@ const fileList = async function (ctx) {
     ctx.body = {
         count: files.length,
         data: files,
-        statusCode:200
+        statusCode: 200,
     }
 }
-
 
 // 获取url参数
 function getQueryVariable(variable) {
@@ -144,8 +141,8 @@ const sendFile = async function (ctx) {
     const { file_list } = ctx.request.body
     console.log(ctx.request.body, file_list)
     for (const f of file_list) {
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)   
-        console.log('uploadMySpace', info)     
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
+        console.log('uploadMySpace', info)
     }
     ctx.body = '上传到我的空间'
 }
@@ -159,19 +156,19 @@ const filePublish = async function (ctx) {
         if (temp === 0) {
             ctx.body = {
                 data: '权限错误',
-                statusCode:403
+                statusCode: 403,
             }
             return
         }
     }
     console.log('权限检查通过')
 
-    // 新增发布记录(需要改为链上插入) 
-    
-    let res = await addFilePublishRecord(useraccount, fileList, departmentID)
+    // 新增发布记录(需要改为链上插入)
+
+    const res = await addFilePublishRecord(useraccount, fileList, departmentID)
     ctx.body = {
         data: res,
-        statusCode:200
+        statusCode: 200,
     }
 }
 
@@ -181,12 +178,12 @@ const checkPublishPermission = async function (ctx) {
     if (result === 0) {
         ctx.body = {
             data: '无该部门发布权限',
-            statusCode:403
+            statusCode: 403,
         }
     } else {
         ctx.body = {
             data: '成功获取该部门发布权限',
-            statusCode:200
+            statusCode: 200,
         }
     }
 }
@@ -201,7 +198,7 @@ const waitPublishFileList = async function (ctx) {
     ctx.body = {
         count: info.length,
         data: info,
-        statusCode:200
+        statusCode: 200,
     }
 }
 
@@ -213,11 +210,11 @@ const publishFileList = async function (ctx) {
     ctx.body = {
         count: info.length,
         data: info,
-        statusCode:200
+        statusCode: 200,
     }
 }
 
-//我的空间下载文件
+// 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
     // 获取url参数
     const params = url.parse(ctx.request.url, true).query
@@ -230,11 +227,11 @@ const mySpaceDownFile = async function (ctx) {
     ctx.body = file
 }
 
-//待删除，与上面重复了
+// 待删除，与上面重复了
 const fileList2 = async function (ctx) {
     // 绑定参数
     const {
-        index, size, searchname, 
+        index, size, searchname,
     } = ctx.request.body
     // 筛选条件
     let type = 0
@@ -245,7 +242,7 @@ const fileList2 = async function (ctx) {
     ctx.body = {
         count: files.length,
         data: files,
-        statusCode:200
+        statusCode: 200,
     }
 }
 
@@ -257,7 +254,7 @@ const receAllPublishFileList = async function (ctx) {
     ctx.body = {
         count: info.length,
         data: info,
-        statusCode:200
+        statusCode: 200,
     }
 }
 
@@ -269,7 +266,7 @@ const recePublishFileList = async function (ctx) {
     ctx.body = {
         count: info.length,
         data: info,
-        statusCode:200
+        statusCode: 200,
     }
 }
 
@@ -281,7 +278,7 @@ const approvalPublishFilelist = async function (ctx) {
     ctx.body = {
         count: info.length,
         data: info,
-        statusCode:200
+        statusCode: 200,
     }
 }
 

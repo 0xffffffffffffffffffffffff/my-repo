@@ -33,8 +33,8 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
         status = '1'
     }
 
-    const userid =await getUserIdByAccount(useraccount)
-    
+    const userid = await getUserIdByAccount(useraccount)
+
     for (let i = 0; i < fileList.length; i++) {
         console.log(fileList[i].filename)
         const fileid = await getFileIdByFileName(fileList[i].filename)

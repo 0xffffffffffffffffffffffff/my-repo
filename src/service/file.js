@@ -75,7 +75,7 @@ const getFilesInfoByConditionPage = async function (searchindex, searchsize, typ
             offset: (searchindex - 1) * searchsize,
             limit: searchsize,
         })
-    }   
+    }
     return result
 }
 
