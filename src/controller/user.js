@@ -273,6 +273,18 @@ const recePublishFileList = async function (ctx) {
     }
 }
 
+const approvalPublishFilelist = async function (ctx) {
+    const { body } = ctx.request// 绑定参数
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const info = await getRecePublishFileList(body.useraccount, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode:200
+    }
+}
+
 module.exports = {
     userAll,
     userLogin,
@@ -290,4 +302,5 @@ module.exports = {
     recePublishFileList,
     fileList,
     sendFile,
+    approvalPublishFilelist,
 }
