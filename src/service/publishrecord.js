@@ -13,7 +13,7 @@ const getPublishRecordAll = async function () {
 const addFilePublishRecord = async function (useraccount, fileList, departmentId) {
     // 密级填充
     let maxcls = 0
-    let status = 0
+    let status = '0'
     let temp
     for (let i = 0; i < fileList.length; i++) {
         if (fileList[i].classification === '普通商密') {
@@ -27,14 +27,14 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
             maxcls = temp
         }
     }
-    let fileapproval = 0
+    let fileapproval = '0'
     if (maxcls > 0) {
         fileapproval = '1'
         status = '1'
     }
 
-    const userid = getUserIdByAccount(useraccount)
-    let cnt = 1
+    const userid =await getUserIdByAccount(useraccount)
+    
     for (let i = 0; i < fileList.length; i++) {
         console.log(fileList[i].filename)
         const fileid = await getFileIdByFileName(fileList[i].filename)
@@ -49,7 +49,6 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
                 maxclassification: maxcls,
                 fileapproval,
             })
-            cnt += 1
         }
     }
     // 需要改为链上的添加，id通过雪花id生成

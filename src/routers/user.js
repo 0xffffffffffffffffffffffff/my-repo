@@ -46,7 +46,7 @@ router.post('/recepubfilelist/:index/:size', user.recePublishFileList) // 文件
 
 // //------------------审核文件（领导）------------------
 // router.post("/approval/sendfilelist/:index/:size", approvalSendFilelist)       // 文件发送审批列表
-// router.post("/approval/publishfilelist/:index/:size", approvalPublishFilelist) // 文件发布审批列表
+router.post("/approval/publishfilelist/:index/:size", user.approvalPublishFilelist) // 文件发布审批列表
 // router.post("/approval/sendfile", approvalSendFile)                            // 文件发送审批
 // router.post("/approval/publishfile", approvalPublishFile)                      // 文件发布审批
 

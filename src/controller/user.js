@@ -1,4 +1,5 @@
 const url = require('url')
+var createError = require('http-errors')
 const jwt = require('../middleware/jwt')
 const {
     getUserAll,
@@ -32,6 +33,7 @@ const {
     getFilesPageByUserID,
     getFilesInfoByConditionPage,
 } = require('../service/file')
+const context = require('koa/lib/context')
 
 // user functions
 const userAll = async function (ctx) {
@@ -119,6 +121,7 @@ const fileList = async function (ctx) {
     }
 }
 
+
 // 获取url参数
 function getQueryVariable(variable) {
     const query = window.location.search.substring(1)
@@ -154,23 +157,37 @@ const filePublish = async function (ctx) {
     for (let i = 0; i < departmentID.length; i++) {
         const temp = await getPublishPermission(useraccount, departmentID[i])
         if (temp === 0) {
-            ctx.body = '权限错误'
+            ctx.body = {
+                data: '权限错误',
+                statusCode:403
+            }
             return
         }
     }
     console.log('权限检查通过')
 
-    // 新增发布记录(需要改为链上插入)
-    ctx.body = await addFilePublishRecord(useraccount, fileList, departmentID)
+    // 新增发布记录(需要改为链上插入) 
+    
+    let res = await addFilePublishRecord(useraccount, fileList, departmentID)
+    ctx.body = {
+        data: res,
+        statusCode:200
+    }
 }
 
 const checkPublishPermission = async function (ctx) {
     const { useraccount, departmentID } = ctx.request.body
     const result = await getPublishPermission(useraccount, departmentID)
     if (result === 0) {
-        ctx.body = '无该部门发布权限'
+        ctx.body = {
+            data: '无该部门发布权限',
+            statusCode:403
+        }
     } else {
-        ctx.body = '成功获取该部门发布权限'
+        ctx.body = {
+            data: '成功获取该部门发布权限',
+            statusCode:200
+        }
     }
 }
 
@@ -181,7 +198,11 @@ const waitPublishFileList = async function (ctx) {
     const { size } = ctx.params
 
     const info = await getWaitPublishFileList(body.useraccount, index, size)
-    ctx.body = info
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode:200
+    }
 }
 
 const publishFileList = async function (ctx) {
@@ -189,7 +210,11 @@ const publishFileList = async function (ctx) {
     const { index } = ctx.params
     const { size } = ctx.params
     const info = await getPublishFileList(body.useraccount, index, size)
-    ctx.body = info
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode:200
+    }
 }
 
 //我的空间下载文件
@@ -229,7 +254,11 @@ const receAllPublishFileList = async function (ctx) {
     const { index } = ctx.params
     const { size } = ctx.params
     const info = await getReceAllPublishFileList(body.useraccount, index, size)
-    ctx.body = info
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode:200
+    }
 }
 
 const recePublishFileList = async function (ctx) {
@@ -237,7 +266,23 @@ const recePublishFileList = async function (ctx) {
     const { index } = ctx.params
     const { size } = ctx.params
     const info = await getRecePublishFileList(body.useraccount, index, size)
-    ctx.body = info
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode:200
+    }
+}
+
+const approvalPublishFilelist = async function (ctx) {
+    const { body } = ctx.request// 绑定参数
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const info = await getRecePublishFileList(body.useraccount, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode:200
+    }
 }
 
 module.exports = {
@@ -257,4 +302,5 @@ module.exports = {
     recePublishFileList,
     fileList,
     sendFile,
+    approvalPublishFilelist,
 }
