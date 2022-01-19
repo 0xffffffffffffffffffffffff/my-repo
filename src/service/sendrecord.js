@@ -1,6 +1,6 @@
-const SendRecord = require('../models/sendrecord')
 const random = require('string-random')
 const { Sequelize, DataTypes } = require('sequelize')
+const SendRecord = require('../models/sendrecord')
 const { getFileIdByFileName } = require('./file')
 const { getUserIdByAccount } = require('./user')
 const File = require('../models/file')
@@ -13,11 +13,10 @@ const getSendRecordAll = async function () {
 const _getClassification = function (classification) {
     if (classification === '普通商密') {
         return 1
-    } else if (classification === '核心商密') {
+    } if (classification === '核心商密') {
         return 2
-    } else {
-        return 0
-    } 
+    }
+    return 0
 }
 // `id` int(11) NOT NULL ,
 // `fileid` int(11),
@@ -37,13 +36,13 @@ const _getClassification = function (classification) {
 // `createdAt` datetime DEFAULT NULL,
 // `updatedAt` datetime DEFAULT NULL,
 // `deletedat` datetime DEFAULT NULL,
-const addFileSendRecord = async function (useraccount, fileList, departmentId) {
+const addFileSendRecord = async function (userid, fileList, receivers) {
     let maxcls = 0
     let status = '0'
     let fileapproval = '0'
     // 密级填充
     for (let i = 0; i < fileList.length; i++) {
-        let temp = _getClassification(fileList[i].classification)
+        const temp = _getClassification(fileList[i].classification)
         if (temp > maxcls) {
             maxcls = temp
             fileapproval = '1'
@@ -51,18 +50,16 @@ const addFileSendRecord = async function (useraccount, fileList, departmentId) {
         }
     }
 
-    const userid = await getUserIdByAccount(useraccount)
-
     for (let i = 0; i < fileList.length; i++) {
         console.log(fileList[i].filename)
-        const fileid = await getFileIdByFileName(fileList[i].filename)
+        const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
         console.log(fileid)
-        for (let j = 0; j < departmentId.length; j++) {
+        for (let j = 0; j < receivers.length; j++) {
             await SendRecord.create({
                 id: random(11, { letters: false }),
                 userid,
                 fileid,
-                senddepartmentid: departmentId[j],
+                receiver: receivers[i],
                 status,
                 maxclassification: maxcls,
                 fileapproval,
@@ -76,14 +73,10 @@ const addFileSendRecord = async function (useraccount, fileList, departmentId) {
 const getWaitSendFileList = async function (useraccount, index, size) {
     const userid = await getUserIdByAccount(useraccount)
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
-    SendRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'senddepartmentid' })// 设置外键SendRecord.departmentid->Department.id
     const result = await SendRecord.findAndCountAll({
         where: { userid, status: '1' }, // 查询条件：status为1为待审批
         include: [{ // 链接File与Department
             model: File,
-            required: false,
-        }, {
-            model: Department,
             required: false,
         }],
         offset: (index - 1) * size, // 设置分页
@@ -91,20 +84,16 @@ const getWaitSendFileList = async function (useraccount, index, size) {
     })
     return result
 }
-const getSendFileList = async function (useraccount, index, size) {
-    const userid = await getUserIdByAccount(useraccount)
+
+const getSendFileList = async function (userid, index, size) {
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
-    SendRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'senddepartmentid' })// 设置外键SendRecord.departmentid->Department.id
     const { Op } = Sequelize
-    const result = await SendRecord.findAndCountAll({
+    const result = await SendRecord.findAll({
         where: {
             [Op.and]: [{ userid }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
-            required: false,
-        }, {
-            model: Department,
             required: false,
         }],
         offset: (index - 1) * size,
@@ -113,23 +102,15 @@ const getSendFileList = async function (useraccount, index, size) {
     return result
 }
 
-const getReceAllSendFileList = async function (useraccount, index, size) {
-    const departmentId = await getUserDepartmentIdByAccount(useraccount)
+const getReceAllSendFileList = async function (userid, index, size) {
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
-    SendRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'senddepartmentid' })// 设置外键SendRecord.departmentid->Department.id
     const { Op } = Sequelize
-    const result = await SendRecord.findAndCountAll({
+    const result = await SendRecord.findAll({
         where: {
             [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
-            required: false,
-        }, {
-            model: Department,
-            where: {
-                departlevel: 1, // 部门为全体部门
-            },
             required: false,
         }],
         offset: (index - 1) * size,
@@ -137,24 +118,16 @@ const getReceAllSendFileList = async function (useraccount, index, size) {
     })
     return result
 }
-const getReceSendFileList = async function (useraccount, index, size) {
-    const departmentId = await getUserDepartmentIdByAccount(useraccount)
+
+const getReceSendFileList = async function (userid, index, size) {
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
-    SendRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'senddepartmentid' })// 设置外键SendRecord.departmentid->Department.id
     const { Op } = Sequelize
-    const result = await SendRecord.findAndCountAll({
+    const result = await SendRecord.findAll({
         where: {
             [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
-            required: false,
-        }, {
-            model: Department,
-            where: {
-                [Op.not]: { departlevel: 1 },
-                id: departmentId,
-            },
             required: false,
         }],
         offset: (index - 1) * size,
@@ -162,6 +135,12 @@ const getReceSendFileList = async function (useraccount, index, size) {
     })
     return result
 }
+
 module.exports = {
     getSendRecordAll,
+    addFileSendRecord,
+    getWaitSendFileList,
+    getSendFileList,
+    getReceAllSendFileList,
+    getReceSendFileList,
 }
