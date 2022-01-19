@@ -127,12 +127,16 @@ const uploadMySpace = async function (ctx) {
     const { userid } = ctx.state
     // const userid = 101 // 使用zhangsan101测试
     const { file_list } = ctx.request.body
+    // const  file_list  = ctx.request.body
     console.log(ctx.request.body, file_list)
     for (const f of file_list) {
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
         console.log('uploadMySpace', info)
     }
-    ctx.body = '上传到我的空间'
+    ctx.body = {
+        data: '文件上传成功！',
+        statusCode: 200,
+    }
 }
 
 const fileList = async function (ctx) {
@@ -306,7 +310,7 @@ const fileList2 = async function (ctx) {
     const message = ['', searchname]
     if (searchname !== '') { type = 1 }
     console.log(index, size, searchname)
-    files = await getFilesInfoByConditionPage(index, size, type, message[type])
+    const files = await getFilesInfoByConditionPage(index, size, type, message[type])
     ctx.body = {
         count: files.length,
         data: files,
