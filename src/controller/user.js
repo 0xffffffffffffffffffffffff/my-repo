@@ -18,7 +18,11 @@ const {
 } = require('../service/publishrecord')
 
 const {
-    getSendRecordAll,
+    addFileSendRecord,
+    getWaitSendFileList,
+    getSendFileList,
+    getReceAllSendFileList,
+    getReceSendFileList,
 } = require('../service/sendrecord')
 
 const {
@@ -48,7 +52,7 @@ const userLogin = async function (ctx) {
     if (u != null) {
         const userid = u.getDataValue('id')
         const token = jwt.setToken(userid, user_account)
-        console.log('userid:' , userid, 'login.')
+        console.log('userid:', userid, 'login.')
         ctx.body = {
             data: {
                 token,
@@ -81,25 +85,25 @@ const getCurrentUser = async function (ctx) {
 }
 
 const getUsersByConditionPage = async function (ctx) {
-    const { index, size } = ctx.params 
+    const { index, size } = ctx.params
     const { department_name, user_name, user_type } = ctx.request.body
     console.log(user_name, user_type)
-    let query = {}
+    const query = {}
     // 前端传的是department_name，能否改成departmen_id ?
-    // if (department_name != null) { 
-    //     query['departmentid'] = department_name 
+    // if (department_name != null) {
+    //     query['departmentid'] = department_name
     // }
     if (user_name != null) {
-        query['username'] = user_name 
+        query.username = user_name
     }
-    if (user_type != null) { 
-        query['usertype'] = user_type 
+    if (user_type != null) {
+        query.usertype = user_type
     }
     // console.log('getUserInfoByCondition', index, size, query, user_name)
-    let info = await getUserInfoByCondition(index, size, query)
+    const info = await getUserInfoByCondition(index, size, query)
     ctx.body = {
         data: info,
-        statusCode: 200
+        statusCode: 200,
     }
 }
 
@@ -159,16 +163,59 @@ const sendRecordAll = async function (ctx) {
     ctx.body = await getSendRecordAll()
 }
 
-const sendFile = async function (ctx) {
-    const userid = 101 // 使用zhangsan101测试
-    // const { userid } = ctx.state
-    const { file_list } = ctx.request.body
-    console.log(ctx.request.body, file_list)
-    for (const f of file_list) {
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
-        console.log('uploadMySpace', info)
+const fileSend = async function (ctx) {
+    // const userid = 101 // 使用zhangsan101测试
+    const { userid } = ctx.state
+    const { file_list, receiver } = ctx.request.body
+    const res = await addFileSendRecord(userid, file_list, receiver)
+    ctx.body = {
+        data: res,
+        statusCode: 200,
     }
-    ctx.body = '上传到我的空间'
+}
+
+const waitSendFileList = async function (ctx) {
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const info = await getWaitSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
+}
+
+const sendFileList = async function (ctx) {
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const info = await getSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
+}
+
+const receAllSendFileList = async function (ctx) {
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const info = await getReceAllSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
+}
+
+const receSendFileList = async function (ctx) {
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const info = await getReceSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
 }
 
 // publish functions
@@ -215,9 +262,7 @@ const checkPublishPermission = async function (ctx) {
 const waitPublishFileList = async function (ctx) {
     // 绑定参数
     const { body } = ctx.request
-    const { index } = ctx.params
-    const { size } = ctx.params
-
+    const { index, size } = ctx.params
     const info = await getWaitPublishFileList(body.useraccount, index, size)
     ctx.body = {
         count: info.length,
@@ -228,8 +273,7 @@ const waitPublishFileList = async function (ctx) {
 
 const publishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
+    const { index, size } = ctx.params
     const info = await getPublishFileList(body.useraccount, index, size)
     ctx.body = {
         count: info.length,
@@ -322,7 +366,11 @@ module.exports = {
     receAllPublishFileList,
     recePublishFileList,
     fileList,
-    sendFile,
+    fileSend,
+    waitSendFileList,
+    sendFileList,
+    receAllSendFileList,
+    receSendFileList,
     approvalPublishFilelist,
     getUsersByConditionPage,
 }
