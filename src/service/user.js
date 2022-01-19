@@ -11,39 +11,17 @@ const getUser = async function (useraccount, userpassword) {
     return await User.findOne({ where: { useraccount, userpassword } })
 }
 
-const getUserInfo = async function (useraccount) {
-    return await User.findOne({ where: { useraccount } })
+const getUserInfo = async function (query) {
+    return await User.findOne({ where: query })
 }
 
-const getUserInfoByCondition = async function (searchindex, searchsize, type, message) {
-    let result
-    if (type === 0) {
-        result = await User.findAndCountAll({
-            offset: (searchindex - 1) * searchsize,
-            limit: searchsize,
-        })
-    }
-    if (type === 1) {
-        result = await User.findAndCountAll({
-            where: { username: message },
-            offset: (searchindex - 1) * searchsize,
-            limit: searchsize,
-        })
-    }
-    if (type === 2) {
-        result = await User.findAndCountAll({
-            where: { departmentid: message },
-            offset: (searchindex - 1) * searchsize,
-            limit: searchsize,
-        })
-    }
-    if (type === 3) {
-        result = await User.findAndCountAll({
-            where: { useraccount: message },
-            offset: (searchindex - 1) * searchsize,
-            limit: searchsize,
-        })
-    }
+const getUserInfoByCondition = async function (index, size, query) {
+    let result = await User.findAll({
+        where: query,
+        offset: (index - 1) * size,
+        limit: size,
+    })
+    // console.log(result)
     return result
 }
 
@@ -56,6 +34,7 @@ const getPublishPermission = async function (useraccount, id) {
     if (publishlevel <= departmentlevel) return 1// 值较小者为更高权限
     return 0
 }
+
 // user.account->user.id
 const getUserIdByAccount = async function (useraccount) {
     const userres = await User.findOne({ where: { useraccount } })

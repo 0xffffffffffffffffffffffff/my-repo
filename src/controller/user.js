@@ -1,7 +1,9 @@
 const url = require('url')
-const createError = require('http-errors')
 const context = require('koa/lib/context')
 const jwt = require('../middleware/jwt')
+const {
+    getFileIdByFileName
+} = require('../service/file')
 const {
     getUserAll,
     getUser,
@@ -25,7 +27,7 @@ const {
 } = require('../service/sendrecord')
 
 const {
-    getDepartAll,
+    getDepartAll, getDepartmentIdByDepartmentName,
 } = require('../service/department')
 
 const {
@@ -36,6 +38,7 @@ const {
     getFilesPageByUserID,
     getFilesInfoByConditionPage,
 } = require('../service/file')
+const { query } = require('koa/lib/request')
 
 // user functions
 const userAll = async function (ctx) {
@@ -51,6 +54,7 @@ const userLogin = async function (ctx) {
     if (u != null) {
         const userid = u.getDataValue('id')
         const token = jwt.setToken(userid, user_account)
+        console.log('userid:' , userid, 'login.')
         ctx.body = {
             data: {
                 token,
@@ -75,44 +79,75 @@ const getCurrentUser = async function (ctx) {
     const { useraccount } = ctx.state
     const { userid } = ctx.state
     const res = await getUserInfo(useraccount)
-    console.log('res.datavalues', res.dataValues)
     ctx.body = {
         data: res.dataValues,
         statusCode: 200,
     }
 }
-
-// 待改动
-const selectByCondition = async function (ctx) {
-    const {
-        index, size, searchname, searchdepart, searchaccount,
-    } = ctx.request.body
-    // 筛选条件
-    let type = 0
-    const message = ['', searchname, searchdepart, searchaccount]
-    if (searchname !== '') { type = 1 }
-    if (searchdepart !== '') { type = 2 }
-    if (searchaccount !== '') { type = 3 }
-    console.log(index, size, searchname, searchdepart, searchaccount)
-    ctx.body = await getUserInfoByCondition(index, size, type, message[type])
+const selectByCondition = async function (ctx) { 
+    const { department_name, user_name, user_type } = ctx.request.body
+    console.log(user_name, user_type)
+    let query = {}
+    // 前端传的是department_name，能否改成departmen_id ?
+    // if (department_name != null) { 
+    //     query['departmentid'] = department_name 
+    // }
+    if (user_name != null) {
+        query['username'] = user_name 
+    }
+    if (user_type != null) { 
+        query['usertype'] = user_type 
+    }
+    // console.log('getUserInfoByCondition', index, size, query, user_name)
+    let info = await getUserInfoByCondition(query)
+    ctx.body = {
+        data: info,
+        statusCode: 200
+    }
+}
+const getUsersByConditionPage = async function (ctx) {
+    const { index, size } = ctx.params 
+    const { department_name, user_name, user_type } = ctx.request.body
+    console.log(user_name, user_type)
+    let query = {}
+    // 前端传的是department_name，能否改成departmen_id ?
+    // if (department_name != null) { 
+    //     query['departmentid'] = department_name 
+    // }
+    if (user_name != null) {
+        query['username'] = user_name 
+    }
+    if (user_type != null) { 
+        query['usertype'] = user_type 
+    }
+    // console.log('getUserInfoByCondition', index, size, query, user_name)
+    let info = await getUserInfoByCondition(index, size, query)
+    ctx.body = {
+        data: info,
+        statusCode: 200
+    }
 }
 
 // myspace functions
 const uploadMySpace = async function (ctx) {
-    // const { userid } = ctx.state
-    const userid = 101 // 使用zhangsan101测试
+    const { userid } = ctx.state
+    // const userid = 101 // 使用zhangsan101测试
     const { file_list } = ctx.request.body
+    // const  file_list  = ctx.request.body
     console.log(ctx.request.body, file_list)
     for (const f of file_list) {
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
         console.log('uploadMySpace', info)
     }
-    ctx.body = '上传到我的空间'
+    ctx.body = {
+        data: '文件上传成功!',
+        statusCode: 200,
+    }
 }
 
 const fileList = async function (ctx) {
-    const userid = 101 // 使用zhangsan101测试
-    // const { userid } = ctx.state
+    // const userid = 101 // 使用zhangsan101测试
+    const { userid } = ctx.state
     // const { index, size } = ctx.params
     const files = await getFilesPageByUserID(userid)
     ctx.body = {
@@ -196,8 +231,17 @@ const waitPublishFileList = async function (ctx) {
     const { body } = ctx.request
     const { index } = ctx.params
     const { size } = ctx.params
-
-    const info = await getWaitPublishFileList(body.useraccount, index, size)
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    const info = await getWaitPublishFileList(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -209,7 +253,17 @@ const publishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
-    const info = await getPublishFileList(body.useraccount, index, size)
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    const info = await getPublishFileList(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -241,7 +295,7 @@ const fileList2 = async function (ctx) {
     const message = ['', searchname]
     if (searchname !== '') { type = 1 }
     console.log(index, size, searchname)
-    files = await getFilesInfoByConditionPage(index, size, type, message[type])
+    const files = await getFilesInfoByConditionPage(index, size, type, message[type])
     ctx.body = {
         count: files.length,
         data: files,
@@ -253,7 +307,17 @@ const receAllPublishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
-    const info = await getReceAllPublishFileList(body.useraccount, index, size)
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    const info = await getReceAllPublishFileList(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -265,7 +329,17 @@ const recePublishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
-    const info = await getRecePublishFileList(body.useraccount, index, size)
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    const info = await getRecePublishFileList(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -277,6 +351,16 @@ const approvalPublishFilelist = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
     let res = await judgeWhetherUserisLeader(body.useraccount)
     if(res===0)
     {
@@ -286,7 +370,7 @@ const approvalPublishFilelist = async function (ctx) {
         }
         return
     }
-    const info = await getApprovalPublishFilelist(body.useraccount, index, size)
+    const info = await getApprovalPublishFilelist(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -298,7 +382,6 @@ module.exports = {
     userAll,
     userLogin,
     userInfo,
-    selectByCondition,
     getCurrentUser,
     sendRecordAll,
     checkPublishPermission,
@@ -312,4 +395,6 @@ module.exports = {
     fileList,
     sendFile,
     approvalPublishFilelist,
+    getUsersByConditionPage,
+    selectByCondition
 }
