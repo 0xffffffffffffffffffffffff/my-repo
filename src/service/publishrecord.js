@@ -10,27 +10,27 @@ const getPublishRecordAll = async function () {
     return await PublishRecord.findAll()
 }
 
+const _getClassification = function (classification) {
+    if (classification === '普通商密') {
+        return 1
+    } if (classification === '核心商密') {
+        return 2
+    }
+    return 0
+}
+
 const addFilePublishRecord = async function (useraccount, fileList, departmentId) {
     // 密级填充
     let maxcls = 0
     let status = '0'
-    let temp
+    let fileapproval = '0'
     for (let i = 0; i < fileList.length; i++) {
-        if (fileList[i].classification === '普通商密') {
-            temp = 1
-        } else if (fileList[i].classification === '核心商密') {
-            temp = 2
-        } else {
-            temp = 0
-        }
+        const temp = _getClassification(fileList[i].classification)
         if (temp > maxcls) {
             maxcls = temp
+            fileapproval = '1'
+            status = '1'
         }
-    }
-    let fileapproval = '0'
-    if (maxcls > 0) {
-        fileapproval = '1'
-        status = '1'
     }
 
     const userid = await getUserIdByAccount(useraccount)
@@ -119,6 +119,7 @@ const getReceAllPublishFileList = async function (useraccount, index, size) {
     })
     return result
 }
+
 const getRecePublishFileList = async function (useraccount, index, size) {
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id

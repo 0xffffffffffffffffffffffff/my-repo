@@ -24,7 +24,7 @@ CREATE TABLE `user` (
   );
 
 INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u101", 101, "zhangsan", "zhangsan101","123456", 1);
-INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u102", 102, "lishi", "zhangsan102","123456", 2);
+INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u102", 102, "lisi", "zhangsan102","123456", 2);
 INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u103", 103, "wangwu", "zhangsan103","123456", 1);
 INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u104", 104, "zhaoliu", "zhangsan104","123456", 1);
 INSERT INTO user(uuid, id, username, useraccount, userpassword, departmentid) VALUES ("u105", 105, "xunqi", "zhangsan105","123456", 1);
