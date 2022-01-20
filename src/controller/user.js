@@ -44,14 +44,14 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
-    const { user_account, user_password } = ctx.request.body
+    const { useraccount, userpassword } = ctx.request.body
     console.log('ctx.request.body', ctx.request.body)
     console.log('ctx.request', ctx.request)
-    const u = await getUser(user_account, user_password)
+    const u = await getUser(useraccount, userpassword)
     console.log('userLogin', u)
     if (u != null) {
         const userid = u.getDataValue('id')
-        const token = jwt.setToken(userid, user_account)
+        const token = jwt.setToken(userid, useraccount)
         console.log('userid:', userid, 'login.')
         ctx.body = {
             data: {
@@ -86,20 +86,20 @@ const getCurrentUser = async function (ctx) {
 
 const getUsersByConditionPage = async function (ctx) {
     const { index, size } = ctx.params
-    const { department_name, user_name, user_type } = ctx.request.body
-    console.log(user_name, user_type)
+    const { department_name, username, usertype } = ctx.request.body
+    console.log(username, usertype)
     const query = {}
     // 前端传的是department_name，能否改成departmen_id ?
     // if (department_name != null) {
     //     query['departmentid'] = department_name
     // }
-    if (user_name != null) {
-        query.username = user_name
+    if (username != null) {
+        query.username = username
     }
-    if (user_type != null) {
-        query.usertype = user_type
+    if (usertype != null) {
+        query.usertype = usertype
     }
-    // console.log('getUserInfoByCondition', index, size, query, user_name)
+    console.log('getUserInfoByCondition', index, size, query, username)
     const info = await getUserInfoByCondition(index, size, query)
     ctx.body = {
         data: info,
@@ -126,10 +126,10 @@ const selectByCondition = async function (ctx) {
 const uploadMySpace = async function (ctx) {
     const { userid } = ctx.state
     // const userid = 101 // 使用zhangsan101测试
-    const { file_list } = ctx.request.body
-    // const  file_list  = ctx.request.body
-    console.log(ctx.request.body, file_list)
-    for (const f of file_list) {
+    const { filelist } = ctx.request.body
+    // const  filelist  = ctx.request.body
+    console.log(ctx.request.body, filelist)
+    for (const f of filelist) {
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
         console.log('uploadMySpace', info)
     }
@@ -170,8 +170,8 @@ const sendRecordAll = async function (ctx) {
 const fileSend = async function (ctx) {
     // const userid = 101 // 使用zhangsan101测试
     const { userid } = ctx.state
-    const { file_list, receiver } = ctx.request.body
-    const res = await addFileSendRecord(userid, file_list, receiver)
+    const { filelist, receiver } = ctx.request.body
+    const res = await addFileSendRecord(userid, filelist, receiver)
     ctx.body = {
         data: res,
         statusCode: 200,
