@@ -1,7 +1,7 @@
 const random = require('string-random')
 const { Sequelize, DataTypes } = require('sequelize')
 const SendRecord = require('../models/sendrecord')
-const { getFileIdByFileName } = require('./file')
+const { getFilesByUserIDAndHash } = require('./file')
 const { getUserIdByAccount } = require('./user')
 const File = require('../models/file')
 const Department = require('../models/department')
@@ -70,22 +70,23 @@ const addFileSendRecord = async function (userid, fileList, receivers) {
     return '添加记录成功'
 }
 
-const getWaitSendFileList = async function (useraccount, index, size) {
-    const userid = await getUserIdByAccount(useraccount)
+const getWaitSendFileList = async function (userid, index, size) {
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
-    const result = await SendRecord.findAndCountAll({
+    const result = await SendRecord.findAll({
         where: { userid, status: '1' }, // 查询条件：status为1为待审批
-        include: [{ // 链接File与Department
+        include: [{
             model: File,
             required: false,
         }],
         offset: (index - 1) * size, // 设置分页
         limit: size,
+        raw:true // 不使用嵌套
     })
     return result
 }
 
 const getSendFileList = async function (userid, index, size) {
+    // SendRecord和File关系为 一对多
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
     const { Op } = Sequelize
     const result = await SendRecord.findAll({
@@ -94,10 +95,12 @@ const getSendFileList = async function (userid, index, size) {
         },
         include: [{
             model: File,
+            // attributes: ['filename', 'size', 'type', 'classification'],
             required: false,
         }],
         offset: (index - 1) * size,
         limit: size,
+        raw:true // 不使用嵌套
     })
     return result
 }
