@@ -293,11 +293,11 @@ const publishFileList = async function (ctx) {
 // 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
     // 获取url参数
-    const params = url.parse(ctx.request.url, true).query
+    // const params = url.parse(ctx.request.url, true).query
 
-    // 通过文件id得到文件信息
-    const record = await getFileByFileID(params.file_id)
-    console.log(record.getDataValue('ipfshash'))
+    // // 通过文件id得到文件信息
+    // const record = await getFileByFileID(params.file_id)
+    // console.log(record.getDataValue('ipfshash'))
     // 连接ipfs进行下载
     //await downIpfs(record.ipfshash, record.filename).then((file)=>{
 
@@ -309,17 +309,17 @@ const mySpaceDownFile = async function (ctx) {
     //fs.writeFileSync(record.filename, file)
     //const read = fs.createReadStream('record.filename')
    
-    const read = fs.readFileSync(resolve(__dirname, '../../javaScript.md'))
-    console.log(read.type)
-    
-    
+    const read = fs.readFileSync(resolve(__dirname, '../../test.txt'))
+    // console.log(read.type)
+    const size = fs.statSync('test.txt').size;
+
     ctx.body = read
     //'Content-Disposition': 'attachment; filename=' + encodeURIComponent(record.filename)
 
     ctx.set({
         'Content-Type': 'application/octet-stream',
-        'Content-Disposition': 'attachment; filename=' + record.filename,
-        'Content-Length': record.size
+        'Content-Disposition': 'attachment; filename=' + 'test.txt',
+        'Content-Length': size
     });
 
     
