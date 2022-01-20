@@ -1,5 +1,9 @@
 const url = require('url')
 const createError = require('http-errors')
+const fs = require('fs')
+const Duplex = require('stream').Duplex;
+const context = require('koa/lib/context')
+const { resolve } = require('path');
 const jwt = require('../middleware/jwt')
 const {
     getUserAll,
@@ -295,9 +299,58 @@ const mySpaceDownFile = async function (ctx) {
     const record = await getFileByFileID(params.file_id)
     console.log(record.getDataValue('ipfshash'))
     // 连接ipfs进行下载
-    const file = await downIpfs(record.ipfshash, record.filename)
-    ctx.body = file
+    //await downIpfs(record.ipfshash, record.filename).then((file)=>{
+
+    // console.log("打印出buffer：",file) 
+    // var json = file.toJSON()
+    // console.log(json.data)
+    // let arr1 = json.data
+
+    //fs.writeFileSync(record.filename, file)
+    //const read = fs.createReadStream('record.filename')
+   
+    const read = fs.readFileSync(resolve(__dirname, '../../javaScript.md'))
+    console.log(read.type)
+    
+    
+    ctx.body = read
+    //'Content-Disposition': 'attachment; filename=' + encodeURIComponent(record.filename)
+
+    ctx.set({
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': 'attachment; filename=' + record.filename,
+        'Content-Length': record.size
+    });
+
+    
+    
+
+    // return new Promise((resolve, reject)=>{
+    //     ipfs.get(hashStr,async (err,result)=>{
+    //      if(err) throw err;
+    //      console.log(result);  //注意：调用get方法时回调函数中的参数是一个数组形式 内容在content中
+
+    //      //fs.writeFileSync(getPath,result[0].content);
+    //      console.log('file: ' + getPath);
+    //      console.log('从ipfs中下载文件成功!')
+    //      //写入文件
+    //      return resolve(result[0].content)
+    //  })
+    //  })
+
+    //ctx.body =  bufferToStream(file)
+    //console.log(ctx.body)
+    // });
+
 }
+
+function bufferToStream(buffer) {
+    let stream = new Duplex();
+    stream.push(buffer);
+    stream.push(null);
+    return stream;
+}
+
 
 // 待删除，与上面重复了
 const fileList2 = async function (ctx) {
