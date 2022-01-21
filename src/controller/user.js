@@ -6,6 +6,7 @@ const Duplex = require('stream').Duplex;
 const context = require('koa/lib/context')
 const { resolve } = require('path');
 const jwt = require('../middleware/jwt')
+const YAML = require('yamljs')
 const {
     getFileIdByFileName
 } = require('../service/file')
@@ -166,16 +167,7 @@ const fileList = async function (ctx) {
     }
 }
 
-// 获取url参数
-function getQueryVariable(variable) {
-    const query = window.location.search.substring(1)
-    const vars = query.split('&')
-    for (let i = 0; i < vars.length; i++) {
-        const pair = vars[i].split('=')
-        if (pair[0] == variable) { return pair[1] }
-    }
-    return (false)
-}
+
 
 // send functions
 const sendRecordAll = async function (ctx) {
@@ -325,84 +317,42 @@ const publishFileList = async function (ctx) {
 
 // 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
-    // 获取url参数
-    // const params = url.parse(ctx.request.url, true).query
+     //获取url参数
+    const params = url.parse(ctx.request.url, true).query
 
-    // // 通过文件id得到文件信息
-    // const record = await getFileByFileID(params.file_id)
-    // console.log(record.getDataValue('ipfshash'))
-    // 连接ipfs进行下载
-    //await downIpfs(record.ipfshash, record.filename).then((file)=>{
+    // 通过文件id得到文件信息
+    const record = await getFileByFileID(params.fileid)
+    console.log(record.getDataValue('ipfshash'))
+    //连接ipfs进行下载
+    let file = await downIpfs(record.ipfshash, record.filename)
 
-    // console.log("打印出buffer：",file) 
-    // var json = file.toJSON()
-    // console.log(json.data)
-    // let arr1 = json.data
+    //console.log("打印出buffer：",file) 
+    
+    //读取配置文件，获取needBackUp字段
+    nativeObject = YAML.load('config.yaml');
+    
+    jsonstr = JSON.stringify(nativeObject);
+    theJson = JSON.parse(jsonstr, null);
+    
+    //根据配置文件，判断是否备份文件到本地
+    if (theJson.needBackUp === true){
+        //备份文件到本地
+        fs.writeFileSync(record.filename, file)
 
-    //fs.writeFileSync(record.filename, file)
-    //const read = fs.createReadStream('record.filename')
-   
-    const read = fs.readFileSync(resolve(__dirname, '../../test.txt'))
-    // console.log(read.type)
-    const size = fs.statSync('test.txt').size;
+    }
 
-    ctx.body = read
-    //'Content-Disposition': 'attachment; filename=' + encodeURIComponent(record.filename)
+    ctx.body = file
 
+    //encodeURIComponent将文件名中的中文进行转码
     ctx.set({
         'Content-Type': 'application/octet-stream',
-        'Content-Disposition': 'attachment; filename=' + 'test.txt',
-        'Content-Length': size
+        'Content-Disposition': 'attachment; filename=' + encodeURIComponent(record.filename),
+        'Content-Length': record.size
     });
 
-    
-    
-
-    // return new Promise((resolve, reject)=>{
-    //     ipfs.get(hashStr,async (err,result)=>{
-    //      if(err) throw err;
-    //      console.log(result);  //注意：调用get方法时回调函数中的参数是一个数组形式 内容在content中
-
-    //      //fs.writeFileSync(getPath,result[0].content);
-    //      console.log('file: ' + getPath);
-    //      console.log('从ipfs中下载文件成功!')
-    //      //写入文件
-    //      return resolve(result[0].content)
-    //  })
-    //  })
-
-    //ctx.body =  bufferToStream(file)
-    //console.log(ctx.body)
-    // });
-
-}
-
-function bufferToStream(buffer) {
-    let stream = new Duplex();
-    stream.push(buffer);
-    stream.push(null);
-    return stream;
 }
 
 
-// 待删除，与上面重复了
-const fileList2 = async function (ctx) {
-    // 绑定参数
-    const {
-        index, size, searchname,
-    } = ctx.request.body
-    // 筛选条件
-    let type = 0
-    const message = ['', searchname]
-    if (searchname !== '') { type = 1 }
-    console.log(index, size, searchname)
-    const files = await getFilesInfoByConditionPage(index, size, type, message[type])
-    ctx.body = {
-        count: files.length,
-        data: files,
-        statusCode: 200,
-    }
-}
 
 const receAllPublishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
