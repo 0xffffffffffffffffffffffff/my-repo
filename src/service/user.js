@@ -1,4 +1,5 @@
 const random = require('string-random')
+const { Sequelize, DataTypes } = require('sequelize')
 const User = require('../models/user')
 const Department = require('../models/department')
 
@@ -10,8 +11,8 @@ const getUser = async function (useraccount, userpassword) {
     return await User.findOne({ where: { useraccount, userpassword } })
 }
 
-const getUserInfo = async function (useraccount) {
-    return await User.findOne({ where: { useraccount } })
+const getUserInfo = async function (query) {
+    return await User.findOne({ where: query })
 }
 
 const getUserInfoByCondition = async function (index, size, query) {
@@ -45,6 +46,22 @@ const getUserDepartmentIdByAccount = async function (useraccount) {
     const userres = await User.findOne({ where: { useraccount } })
     return userres.getDataValue('departmentid')
 }
+
+const judgeWhetherUserisLeader = async function (useraccount) {
+    const { Op } = Sequelize
+    const userres = await User.findOne({ 
+        where: { useraccount :useraccount,
+                 usertype :{
+                        // 模糊查询
+                        [Op.like]:'%' +'领导' + '%'
+                      }
+        } 
+    })
+    console.log(userres)
+    if (userres!=null)return 1
+    return 0
+}
+
 module.exports = {
     getUserAll,
     getUser,
@@ -53,4 +70,5 @@ module.exports = {
     getUserInfoByCondition,
     getPublishPermission,
     getUserDepartmentIdByAccount,
+    judgeWhetherUserisLeader
 }
