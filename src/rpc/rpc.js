@@ -374,7 +374,7 @@ const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,val
     })
 }
 
-const insertSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,createdat,updatedat,deletedat) {
+const insertSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,createdat,updatedat,deletedat,senddeptid) {
     const text = 'test of Pub'
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplacesend(
@@ -397,6 +397,7 @@ const insertSendData = async function (id,fileid,userid,senddate,validtime,endda
                 createdat: createdat,
                 updatedat: updatedat,
                 deletedat: deletedat,
+                senddeptid: senddeptid,
             },
             { authorization: [contract.sender] },
         ).then((res) => {
@@ -407,7 +408,7 @@ const insertSendData = async function (id,fileid,userid,senddate,validtime,endda
     })
 }
 
-const updateSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,createdat,updatedat,deletedat) {
+const updateSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,createdat,updatedat,deletedat,senddeptid) {
     const text = 'test of Pub'
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatesend(
@@ -430,6 +431,7 @@ const updateSendData = async function (id,fileid,userid,senddate,validtime,endda
                 createdat: createdat,
                 updatedat: updatedat,
                 deletedat: deletedat,
+                senddeptid: senddeptid,
             },
             { authorization: [contract.sender] },
         ).then((res) => {
@@ -467,16 +469,16 @@ const __main = async function (params) {
     // 调用合约
     await insertUserData(1,"0000001","zhangsan","0000001","1234567890",1,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
     //await updateUserData(1,"0000001","update","0000001","1234567890",1,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
-    await insertDeptData(1,"11",1,"测试部","node：用于测试",1,"org01","","update","send","view","users","department",)
+    await insertDeptData(1,11,1,"测试部","node：用于测试",1,"org01","","update","send","view","users","department",)
     //await updateDeptData(1,11,1,"update","node：用于测试",1,"org01","","update","send","view","users","department",)
     await insertFileData(1,"createdat","updatedat","deletedat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
     //await updateFileData(1,"createdat","updatedat","deletedat","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
     await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
     //await updatePerData(1,"aa","bb","11","update","33","44","55","66","77","88",)
-    await insertPubData(1,1,2,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
-    //await updatePubData(1,1,2,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
-    await insertSendData(1,1,2,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",)
-    //await updateSendData(1,1,2,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",)
+    await insertPubData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+    //await updatePubData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+    await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+    //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
 
     // 查看合约数据
     await fetchData()

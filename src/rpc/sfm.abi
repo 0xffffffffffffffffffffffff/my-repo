@@ -17,7 +17,7 @@
                 {"name": "username","type": "string"},
                 {"name":"useraccount","type":"string"},
                 {"name":"userpassword","type":"string"},
-                {"name":"departmentid","type":"string"},
+                {"name":"departmentid","type":"int64"},
                 {"name":"usertype","type":"string"},
                 {"name":"userstatus","type":"string"},
                 {"name":"userconfidentiality","type":"string"},
@@ -47,7 +47,7 @@
             "base" : "",
             "fields": [
                 {"name": "id","type": "int64"},
-                {"name": "fatherid","type": "string"},
+                {"name": "fatherid","type": "int64"},
                 {"name": "departlevel","type": "int64"},
                 {"name":"departname","type":"string"},
                 {"name":"departdesc","type":"string"},
@@ -77,7 +77,7 @@
                 {"name":"updatedat","type":"string"},
                 {"name":"deletedat","type":"string"},
                 {"name":"ipfshash","type":"string"},
-                {"name":"userid","type":"string"},
+                {"name":"userid","type":"int64"},
                 {"name":"filename","type":"string"},
                 {"name":"size","type":"string"},
                 {"name":"type","type":"string"},
@@ -127,8 +127,8 @@
             "base" : "",
             "fields": [
                 {"name": "id","type": "int64"},
-                {"name": "fileid","type": "string"},
-                {"name":"userid","type":"string"},
+                {"name": "fileid","type": "int64"},
+                {"name":"userid","type":"int64"},
                 {"name":"publishdate","type":"string"},
                 {"name": "pubdeptid","type": "string"},
                 {"name": "validtime","type": "string"},
@@ -159,8 +159,8 @@
             "base" : "",
             "fields": [
                 {"name": "id","type": "int64"},
-                {"name": "fileid","type": "string"},
-                {"name":"userid","type":"string"},
+                {"name": "fileid","type": "int64"},
+                {"name":"userid","type":"int64"},
                 {"name":"senddate","type":"string"},
                 {"name": "validtime","type": "string"},
                 {"name": "enddate","type": "string"},
@@ -175,7 +175,8 @@
                 {"name":"maxclass","type":"string"},
                 {"name":"createdat","type":"string"},
                 {"name":"updatedat","type":"string"},
-                {"name":"deletedat","type":"string"}
+                {"name":"deletedat","type":"string"},
+                {"name":"senddeptid","type":"int64"}
             ]
         }
     ],
