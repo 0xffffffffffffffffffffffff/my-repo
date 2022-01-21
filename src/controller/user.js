@@ -1,4 +1,5 @@
 const url = require('url')
+
 const createError = require('http-errors')
 const fs = require('fs')
 const Duplex = require('stream').Duplex;
@@ -7,11 +8,15 @@ const { resolve } = require('path');
 const jwt = require('../middleware/jwt')
 const YAML = require('yamljs')
 const {
+    getFileIdByFileName
+} = require('../service/file')
+const {
     getUserAll,
     getUser,
     getUserInfo,
     getUserInfoByCondition,
     getPublishPermission,
+    judgeWhetherUserisLeader
 } = require('../service/user')
 
 const {
@@ -20,6 +25,7 @@ const {
     getPublishFileList,
     getReceAllPublishFileList,
     getRecePublishFileList,
+    getApprovalPublishFilelist
 } = require('../service/publishrecord')
 
 const {
@@ -31,7 +37,7 @@ const {
 } = require('../service/sendrecord')
 
 const {
-    getDepartAll,
+    getDepartAll, getDepartmentIdByDepartmentName,getDepartmentInfo
 } = require('../service/department')
 
 const {
@@ -42,6 +48,7 @@ const {
     getFilesPageByUserID,
     getFilesInfoByConditionPage,
 } = require('../service/file')
+const { query } = require('koa/lib/request')
 
 // user functions
 const userAll = async function (ctx) {
@@ -82,13 +89,32 @@ const getCurrentUser = async function (ctx) {
     const { useraccount } = ctx.state
     const { userid } = ctx.state
     const res = await getUserInfo(useraccount)
-    console.log('res.datavalues', res.dataValues)
     ctx.body = {
         data: res.dataValues,
         statusCode: 200,
     }
 }
-
+const selectByCondition = async function (ctx) { 
+    const { department_name, user_name, user_type } = ctx.request.body
+    console.log(user_name, user_type)
+    let query = {}
+    // 前端传的是department_name，能否改成departmen_id ?
+    // if (department_name != null) { 
+    //     query['departmentid'] = department_name 
+    // }
+    if (user_name != null) {
+        query['username'] = user_name 
+    }
+    if (user_type != null) { 
+        query['usertype'] = user_type 
+    }
+    // console.log('getUserInfoByCondition', index, size, query, user_name)
+    let info = await getUserInfoByCondition(query)
+    ctx.body = {
+        data: info,
+        statusCode: 200
+    }
+}
 const getUsersByConditionPage = async function (ctx) {
     const { index, size } = ctx.params
     const { department_name, username, usertype } = ctx.request.body
@@ -112,21 +138,6 @@ const getUsersByConditionPage = async function (ctx) {
     }
 }
 
-// 待改动
-const selectByCondition = async function (ctx) {
-    const {
-        index, size, searchname, searchdepart, searchaccount,
-    } = ctx.request.body
-    // 筛选条件
-    let type = 0
-    const message = ['', searchname, searchdepart, searchaccount]
-    if (searchname !== '') { type = 1 }
-    if (searchdepart !== '') { type = 2 }
-    if (searchaccount !== '') { type = 3 }
-    console.log(index, size, searchname, searchdepart, searchaccount)
-    ctx.body = await getUserInfoByCondition(index, size, type, message[type])
-}
-
 // myspace functions
 const uploadMySpace = async function (ctx) {
     const { userid } = ctx.state
@@ -139,7 +150,7 @@ const uploadMySpace = async function (ctx) {
         console.log('uploadMySpace', info)
     }
     ctx.body = {
-        data: '文件上传成功！',
+        data: '文件上传成功!',
         statusCode: 200,
     }
 }
@@ -262,8 +273,19 @@ const checkPublishPermission = async function (ctx) {
 const waitPublishFileList = async function (ctx) {
     // 绑定参数
     const { body } = ctx.request
-    const { index, size } = ctx.params
-    const info = await getWaitPublishFileList(body.useraccount, index, size)
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    const info = await getWaitPublishFileList(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -273,8 +295,19 @@ const waitPublishFileList = async function (ctx) {
 
 const publishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
-    const { index, size } = ctx.params
-    const info = await getPublishFileList(body.useraccount, index, size)
+    const { index } = ctx.params
+    const { size } = ctx.params
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    const info = await getPublishFileList(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -325,7 +358,17 @@ const receAllPublishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
-    const info = await getReceAllPublishFileList(body.useraccount, index, size)
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    const info = await getReceAllPublishFileList(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -337,7 +380,17 @@ const recePublishFileList = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
-    const info = await getRecePublishFileList(body.useraccount, index, size)
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    const info = await getRecePublishFileList(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -349,19 +402,74 @@ const approvalPublishFilelist = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
-    const info = await getRecePublishFileList(body.useraccount, index, size)
+    const {file_name,department_name}=ctx.request.body
+    let query={}
+    if(file_name!=null ){
+        let fileid=await getFileIdByFileName(file_name)
+        query['fileid'] = fileid 
+    }
+    if(department_name!=null){
+        let departmentid=await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid']=departmentid
+    }
+    let res = await judgeWhetherUserisLeader(body.useraccount)
+    if(res===0)
+    {
+        ctx.body = {
+            data: '本用户非部门领导，如需更改请联系安全员',
+            statusCode: 403,
+        }
+        return
+    }
+    const info = await getApprovalPublishFilelist(body.useraccount, index, size,query)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
 }
-
+const getAllDepartment = async function (ctx) {
+    let res
+    res = await getDepartAll()
+    let len = res.length
+    let struct = JSON.parse(JSON.stringify(res))
+    //console.log(struct)
+    let output
+    //找到一级部门
+    for(let i=0;i<len;i++){
+        if(struct[i].fatherid===0 && struct[i].departlevel===1){
+            output=struct[i]
+            break
+        }
+    }
+    //找到二级部门
+    var arr = []
+    for(let i=0;i<len;i++){
+        if(struct[i].fatherid===output.id && struct[i].departlevel===2){
+            arr.push(struct[i])
+        }
+    }
+    output.departments=arr
+    //找三级部门
+    let len2=output.departments.length
+    for(let i=0;i<len2;i++){
+        arr=[]
+        for(let j=0;j<len;j++){
+            if(struct[j].fatherid===output.departments[i].id && struct[j].departlevel===3){
+                arr.push(struct[j])
+            }
+        }
+        output.departments[i].departments=arr
+    }
+    ctx.body = {
+        data: output,
+        statusCode: 200,
+    }
+}
 module.exports = {
     userAll,
     userLogin,
     userInfo,
-    selectByCondition,
     getCurrentUser,
     sendRecordAll,
     checkPublishPermission,
@@ -380,4 +488,6 @@ module.exports = {
     receSendFileList,
     approvalPublishFilelist,
     getUsersByConditionPage,
+    selectByCondition,
+    getAllDepartment
 }

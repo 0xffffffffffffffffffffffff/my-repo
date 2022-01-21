@@ -16,4 +16,4 @@ CREATE TABLE `dept` (
     PRIMARY KEY (`id`)
   );
 
-INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (1, "0", 10, "guanli", 1);
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (1, 0, 10, "guanli", 1);
