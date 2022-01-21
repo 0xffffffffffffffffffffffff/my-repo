@@ -70,17 +70,6 @@ const downIpfs = async function (hashStr, getPath) {
     
 }
 
-// const downIpfs = async function (hash) {
-//     ipfs.get(hash,archive=true,'./cmd.exe',async(err,result)=>{
-//         if(err) throw err;
-//         console.log(result);  //注意：调用get方法时回调函数中的参数是一个数组形式 内容在content中
-//         //fs.writeFileSync(getPath,result[0].content);
-//         //console.log('file: ' + getPath);
-//         console.log('从ipfs中下载文件成功!')
-//         //写入文件)
-// })
-// }
-
 
 const getFilesInfoByConditionPage = async function (searchindex, searchsize, type, message) {
     let result
