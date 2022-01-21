@@ -68,12 +68,15 @@ const getWaitPublishFileList = async function (useraccount, index, size,query) {
         include: [{ // 链接File与Department
             model: File,
             required: true,
+            attributes:['filename']
         }, {
             model: Department,
             required: true,
+            attributes:['departname']
         }],
         offset: (index - 1) * size, // 设置分页
         limit: size,
+        raw:true
     })
     return result
 }
@@ -90,12 +93,15 @@ const getPublishFileList = async function (useraccount, index, size,query) {
         include: [{
             model: File,
             required: true,
+            attributes:['filename']
         }, {
             model: Department,
             required: true,
+            attributes:['departname']
         }],
         offset: (index - 1) * size,
         limit: size,
+        raw:true
     })
     return result
 }
@@ -112,15 +118,18 @@ const getReceAllPublishFileList = async function (useraccount, index, size) {
         include: [{
             model: File,
             required: true,
+            attributes:['filename']
         }, {
             model: Department,
             where: {
                 departlevel: 1, // 部门为全体部门
             },
             required: true,
+            attributes:['departname']
         }],
         offset: (index - 1) * size,
         limit: size,
+        raw:true
     })
     return result
 }
@@ -136,12 +145,15 @@ const getRecePublishFileList = async function (useraccount, index, size,query) {
         include: [{
             model: File,
             required: true,
+            attributes:['filename']
         }, {
             model: Department,
             required: true,
+            attributes:['departname']
         }],
         offset: (index - 1) * size,
         limit: size,
+        raw:true
     })
     return result
 }
@@ -158,12 +170,15 @@ const getApprovalPublishFilelist = async function (useraccount, index, size,quer
         include: [{
             model: File,
             required: true,
+            attributes:['filename']
         }, {
             model: Department,
             required: true,
+            attributes:['departname']
         }],
         offset: (index - 1) * size,
         limit: size,
+        raw:true
     })
     return result
 }
