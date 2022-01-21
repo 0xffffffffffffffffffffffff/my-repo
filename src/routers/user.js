@@ -19,7 +19,7 @@ router.post('/selectuserbycondition', user.selectByCondition)
 router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
 // router.get('/currentuser', user.getCurrentUser) // 获取登录用户信息
 router.post("/getuserbycondition/:index/:size", user.getUsersByConditionPage) // 多添加查询用户
-// router.get("/alldepartmentlist", getAllDepartment)                       // 获取所有部门信息（递归）
+router.get("/alldepartmentlist", user.getAllDepartment)                       // 获取所有部门信息（递归）
 
 router.get('/downloadfile', user.mySpaceDownFile) // 文件下载
 

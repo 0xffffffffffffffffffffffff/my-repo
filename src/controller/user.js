@@ -27,7 +27,7 @@ const {
 } = require('../service/sendrecord')
 
 const {
-    getDepartAll, getDepartmentIdByDepartmentName,
+    getDepartAll, getDepartmentIdByDepartmentName,getDepartmentInfo
 } = require('../service/department')
 
 const {
@@ -377,7 +377,44 @@ const approvalPublishFilelist = async function (ctx) {
         statusCode: 200,
     }
 }
-
+const getAllDepartment = async function (ctx) {
+    let res
+    res = await getDepartAll()
+    let len = res.length
+    let struct = JSON.parse(JSON.stringify(res))
+    //console.log(struct)
+    let output
+    //找到一级部门
+    for(let i=0;i<len;i++){
+        if(struct[i].fatherid===0 && struct[i].departlevel===1){
+            output=struct[i]
+            break
+        }
+    }
+    //找到二级部门
+    var arr = []
+    for(let i=0;i<len;i++){
+        if(struct[i].fatherid===output.id && struct[i].departlevel===2){
+            arr.push(struct[i])
+        }
+    }
+    output.departments=arr
+    //找三级部门
+    let len2=output.departments.length
+    for(let i=0;i<len2;i++){
+        arr=[]
+        for(let j=0;j<len;j++){
+            if(struct[j].fatherid===output.departments[i].id && struct[j].departlevel===3){
+                arr.push(struct[j])
+            }
+        }
+        output.departments[i].departments=arr
+    }
+    ctx.body = {
+        data: output,
+        statusCode: 200,
+    }
+}
 module.exports = {
     userAll,
     userLogin,
@@ -396,5 +433,6 @@ module.exports = {
     sendFile,
     approvalPublishFilelist,
     getUsersByConditionPage,
-    selectByCondition
+    selectByCondition,
+    getAllDepartment
 }
