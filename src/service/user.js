@@ -16,7 +16,7 @@ const getUserInfo = async function (query) {
 }
 
 const getUserInfoByCondition = async function (index, size, query) {
-    let result = await User.findAll({
+    const result = await User.findAll({
         where: query,
         offset: (index - 1) * size,
         limit: size,

@@ -1,5 +1,10 @@
 const url = require('url')
+
+const createError = require('http-errors')
+const fs = require('fs')
+const Duplex = require('stream').Duplex;
 const context = require('koa/lib/context')
+const { resolve } = require('path');
 const jwt = require('../middleware/jwt')
 const {
     getFileIdByFileName
@@ -23,7 +28,11 @@ const {
 } = require('../service/publishrecord')
 
 const {
-    getSendRecordAll,
+    addFileSendRecord,
+    getWaitSendFileList,
+    getSendFileList,
+    getReceAllSendFileList,
+    getReceSendFileList,
 } = require('../service/sendrecord')
 
 const {
@@ -46,15 +55,15 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
-    const { user_account, user_password } = ctx.request.body
+    const { useraccount, userpassword } = ctx.request.body
     console.log('ctx.request.body', ctx.request.body)
     console.log('ctx.request', ctx.request)
-    const u = await getUser(user_account, user_password)
+    const u = await getUser(useraccount, userpassword)
     console.log('userLogin', u)
     if (u != null) {
         const userid = u.getDataValue('id')
-        const token = jwt.setToken(userid, user_account)
-        console.log('userid:' , userid, 'login.')
+        const token = jwt.setToken(userid, useraccount)
+        console.log('userid:', userid, 'login.')
         ctx.body = {
             data: {
                 token,
@@ -106,25 +115,25 @@ const selectByCondition = async function (ctx) {
     }
 }
 const getUsersByConditionPage = async function (ctx) {
-    const { index, size } = ctx.params 
-    const { department_name, user_name, user_type } = ctx.request.body
-    console.log(user_name, user_type)
-    let query = {}
+    const { index, size } = ctx.params
+    const { department_name, username, usertype } = ctx.request.body
+    console.log(username, usertype)
+    const query = {}
     // 前端传的是department_name，能否改成departmen_id ?
-    // if (department_name != null) { 
-    //     query['departmentid'] = department_name 
+    // if (department_name != null) {
+    //     query['departmentid'] = department_name
     // }
-    if (user_name != null) {
-        query['username'] = user_name 
+    if (username != null) {
+        query.username = username
     }
-    if (user_type != null) { 
-        query['usertype'] = user_type 
+    if (usertype != null) {
+        query.usertype = usertype
     }
-    // console.log('getUserInfoByCondition', index, size, query, user_name)
-    let info = await getUserInfoByCondition(index, size, query)
+    console.log('getUserInfoByCondition', index, size, query, username)
+    const info = await getUserInfoByCondition(index, size, query)
     ctx.body = {
         data: info,
-        statusCode: 200
+        statusCode: 200,
     }
 }
 
@@ -132,10 +141,10 @@ const getUsersByConditionPage = async function (ctx) {
 const uploadMySpace = async function (ctx) {
     const { userid } = ctx.state
     // const userid = 101 // 使用zhangsan101测试
-    const { file_list } = ctx.request.body
-    // const  file_list  = ctx.request.body
-    console.log(ctx.request.body, file_list)
-    for (const f of file_list) {
+    const { filelist } = ctx.request.body
+    // const  filelist  = ctx.request.body
+    console.log(ctx.request.body, filelist)
+    for (const f of filelist) {
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
         console.log('uploadMySpace', info)
     }
@@ -173,16 +182,59 @@ const sendRecordAll = async function (ctx) {
     ctx.body = await getSendRecordAll()
 }
 
-const sendFile = async function (ctx) {
-    const userid = 101 // 使用zhangsan101测试
-    // const { userid } = ctx.state
-    const { file_list } = ctx.request.body
-    console.log(ctx.request.body, file_list)
-    for (const f of file_list) {
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
-        console.log('uploadMySpace', info)
+const fileSend = async function (ctx) {
+    // const userid = 101 // 使用zhangsan101测试
+    const { userid } = ctx.state
+    const { filelist, receiver } = ctx.request.body
+    const res = await addFileSendRecord(userid, filelist, receiver)
+    ctx.body = {
+        data: res,
+        statusCode: 200,
     }
-    ctx.body = '上传到我的空间'
+}
+
+const waitSendFileList = async function (ctx) {
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const info = await getWaitSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
+}
+
+const sendFileList = async function (ctx) {
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const info = await getSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
+}
+
+const receAllSendFileList = async function (ctx) {
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const info = await getReceAllSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
+}
+
+const receSendFileList = async function (ctx) {
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const info = await getReceSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
 }
 
 // publish functions
@@ -274,15 +326,64 @@ const publishFileList = async function (ctx) {
 // 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
     // 获取url参数
-    const params = url.parse(ctx.request.url, true).query
+    // const params = url.parse(ctx.request.url, true).query
 
-    // 通过文件id得到文件信息
-    const record = await getFileByFileID(params.file_id)
-    console.log(record.getDataValue('ipfshash'))
+    // // 通过文件id得到文件信息
+    // const record = await getFileByFileID(params.file_id)
+    // console.log(record.getDataValue('ipfshash'))
     // 连接ipfs进行下载
-    const file = await downIpfs(record.ipfshash, record.filename)
-    ctx.body = file
+    //await downIpfs(record.ipfshash, record.filename).then((file)=>{
+
+    // console.log("打印出buffer：",file) 
+    // var json = file.toJSON()
+    // console.log(json.data)
+    // let arr1 = json.data
+
+    //fs.writeFileSync(record.filename, file)
+    //const read = fs.createReadStream('record.filename')
+   
+    const read = fs.readFileSync(resolve(__dirname, '../../test.txt'))
+    // console.log(read.type)
+    const size = fs.statSync('test.txt').size;
+
+    ctx.body = read
+    //'Content-Disposition': 'attachment; filename=' + encodeURIComponent(record.filename)
+
+    ctx.set({
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': 'attachment; filename=' + 'test.txt',
+        'Content-Length': size
+    });
+
+    
+    
+
+    // return new Promise((resolve, reject)=>{
+    //     ipfs.get(hashStr,async (err,result)=>{
+    //      if(err) throw err;
+    //      console.log(result);  //注意：调用get方法时回调函数中的参数是一个数组形式 内容在content中
+
+    //      //fs.writeFileSync(getPath,result[0].content);
+    //      console.log('file: ' + getPath);
+    //      console.log('从ipfs中下载文件成功!')
+    //      //写入文件
+    //      return resolve(result[0].content)
+    //  })
+    //  })
+
+    //ctx.body =  bufferToStream(file)
+    //console.log(ctx.body)
+    // });
+
 }
+
+function bufferToStream(buffer) {
+    let stream = new Duplex();
+    stream.push(buffer);
+    stream.push(null);
+    return stream;
+}
+
 
 // 待删除，与上面重复了
 const fileList2 = async function (ctx) {
@@ -430,7 +531,11 @@ module.exports = {
     receAllPublishFileList,
     recePublishFileList,
     fileList,
-    sendFile,
+    fileSend,
+    waitSendFileList,
+    sendFileList,
+    receAllSendFileList,
+    receSendFileList,
     approvalPublishFilelist,
     getUsersByConditionPage,
     selectByCondition,
