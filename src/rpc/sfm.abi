@@ -32,7 +32,150 @@
                 {"name":"updatedat","type":"string"},
                 {"name":"deletedat","type":"string"},
                 {"name":"roles","type":"string"},
-		{"name":"salt","type":"string"}
+                {"name":"salt","type":"string"}
+            ]
+        },
+        {
+            "name": "dept_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "dept",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "fatherid","type": "string"},
+                {"name": "departlevel","type": "int64"},
+                {"name":"departname","type":"string"},
+                {"name":"departdesc","type":"string"},
+                {"name":"departorder","type":"int64"},
+                {"name":"orgid","type":"string"},
+                {"name":"createdat","type":"string"},
+                {"name":"updatedat","type":"string"},
+                {"name":"usersendfile","type":"string"},
+                {"name":"userviewfile","type":"string"},
+                {"name":"usersww","type":"string"},
+                {"name":"department","type":"string"}
+            ]
+        },
+        {
+            "name": "file_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "file",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "createdat","type": "string"},
+                {"name":"updatedat","type":"string"},
+                {"name":"deletedat","type":"string"},
+                {"name":"ipfshash","type":"string"},
+                {"name":"userid","type":"string"},
+                {"name":"filename","type":"string"},
+                {"name":"size","type":"string"},
+                {"name":"type","type":"string"},
+                {"name":"uploaddate","type":"string"},
+                {"name":"classification","type":"string"},
+                {"name":"version","type":"int64"},
+                {"name":"sendrecords","type":"string"},
+                {"name":"publishrecords","type":"string"},
+                {"name":"filefrom","type":"string"},
+                {"name":"elements","type":"string"},
+                {"name":"count","type":"int64"}
+            ]
+        },
+        {
+            "name": "permission_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "permission",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "createdat","type": "string"},
+                {"name":"updatedat","type":"string"},
+                {"name":"deletedat","type":"string"},
+                {"name": "namexx","type": "string"},
+                {"name": "permission","type": "string"},
+                {"name":"path","type":"string"},
+                {"name":"method","type":"string"},
+                {"name":"createby","type":"string"},
+                {"name":"updateby","type":"string"},
+                {"name":"roles","type":"string"}
+            ]
+        },
+        {
+            "name": "pub_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "pub",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "fileid","type": "string"},
+                {"name":"userid","type":"string"},
+                {"name":"publishdate","type":"string"},
+                {"name": "pubdeptid","type": "string"},
+                {"name": "validtime","type": "string"},
+                {"name":"enddate","type":"string"},
+                {"name":"status","type":"string"},
+                {"name":"detail","type":"string"},
+                {"name":"approveresult","type":"string"},
+                {"name":"comments","type":"string"},
+                {"name":"approvehis","type":"string"},
+                {"name":"approver","type":"string"},
+                {"name":"subapprover","type":"string"},
+                {"name":"fileapproval","type":"string"},
+                {"name":"maxclass","type":"string"},
+                {"name":"createdat","type":"string"},
+                {"name":"updatedat","type":"string"},
+                {"name":"deletedat","type":"string"}
+            ]
+        },
+        {
+            "name": "send_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "send",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "fileid","type": "string"},
+                {"name":"userid","type":"string"},
+                {"name":"senddate","type":"string"},
+                {"name": "validtime","type": "string"},
+                {"name": "enddate","type": "string"},
+                {"name":"receiver","type":"string"},
+                {"name":"status","type":"string"},
+                {"name":"detail","type":"string"},
+                {"name":"approvehis","type":"string"},
+                {"name":"comments","type":"string"},
+                {"name":"approver","type":"string"},
+                {"name":"subapprover","type":"string"},
+                {"name":"fileapproval","type":"string"},
+                {"name":"maxclass","type":"string"},
+                {"name":"createdat","type":"string"},
+                {"name":"updatedat","type":"string"},
+                {"name":"deletedat","type":"string"}
             ]
         }
     ],
@@ -56,12 +199,147 @@
             "name": "destoryuser",
             "type": "user_index",
             "ricardian_contract": ""
+        },
+        {
+            "name": "emplacedept",
+            "type": "dept",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "finddept",
+            "type": "dept_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatedept",
+            "type": "dept",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destorydept",
+            "type": "dept_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplacefile",
+            "type": "file",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findfile",
+            "type": "file_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatefile",
+            "type": "file",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destoryfile",
+            "type": "file_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplaceper",
+            "type": "permission",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findper",
+            "type": "permission_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updateper",
+            "type": "permission",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destoryper",
+            "type": "permission_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplacepub",
+            "type": "pub",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findpub",
+            "type": "pub_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatepub",
+            "type": "pub",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destorypub",
+            "type": "pub_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplacesend",
+            "type": "send",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findsend",
+            "type": "send_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatesend",
+            "type": "send",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destorysend",
+            "type": "send_index",
+            "ricardian_contract": ""
         }
     ],
     "tables": [
         {
             "name": "users",
             "type": "user",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "depts",
+            "type": "dept",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "files",
+            "type": "file",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "permissions",
+            "type": "permission",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "pubs",
+            "type": "pub",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "sends",
+            "type": "send",
             "index_type": "i64",
             "key_names": ["id"],
             "key_types": ["int64"]
