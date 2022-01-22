@@ -88,7 +88,7 @@ const getCurrentUser = async function (ctx) {
     // const useraccount = 'zhangsan101'
     const { useraccount } = ctx.state
     const { userid } = ctx.state
-    const res = await getUserInfo(useraccount)
+    const res = await getUserInfo({useraccount})
     ctx.body = {
         data: res.dataValues,
         statusCode: 200,

@@ -26,7 +26,7 @@ router.get("/alldepartmentlist", user.getAllDepartment)                       //
 router.get('/downloadfile', user.mySpaceDownFile) // 文件下载
 
 // //------------------我的空间（所有用户）------------------
-router.post('/uploadmyspace',authToken, user.uploadMySpace) // 上传文件到我的空间
+router.post('/uploadmyspace', authToken, user.uploadMySpace) // 上传文件到我的空间
 router.post('/myspacelist/:index/:size', authToken, user.fileList) // 用户空间文件列表
 // router.DELETE("/deletemyspacefile", deleteMySpaceFile) // 删除发送记录
 
