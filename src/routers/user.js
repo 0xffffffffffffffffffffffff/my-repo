@@ -40,11 +40,11 @@ router.post('/recesendfilelist/:index/:size', authToken, user.receSendFileList) 
 router.post('/checkpublishpermission', user.checkPublishPermission) // 检查发布权限
 router.post('/filePublish', user.filePublish) // 文件发布
 
-router.post('/waitpublishfilelist/:index/:size', user.waitPublishFileList) // 等待发布列表（正在审核中的文件发布列表）
-router.post('/publishfilelist/:index/:size', user.publishFileList) // 文件发布列表(已发布的文件列表)
+router.post('/waitpublishfilelist/:index/:size', authToken, user.waitPublishFileList) // 等待发布列表（正在审核中的文件发布列表）
+router.post('/publishfilelist/:index/:size', authToken, user.publishFileList) // 文件发布列表(已发布的文件列表)
 
-router.post('/receallpubfilelist/:index/:size', user.receAllPublishFileList) // 文件接收发布全体部门列表
-router.post('/recepubfilelist/:index/:size', user.recePublishFileList) // 文件接收发布部门列表
+router.post('/receallpubfilelist/:index/:size', authToken, user.receAllPublishFileList) // 文件接收发布全体部门列表
+router.post('/recepubfilelist/:index/:size', authToken, user.recePublishFileList) // 文件接收发布部门列表
 
 // //------------------审核文件（领导）------------------
 // router.post("/approval/sendfilelist/:index/:size", approvalSendFilelist)       // 文件发送审批列表

@@ -17,3 +17,5 @@ CREATE TABLE `dept` (
   );
 
 INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (1, 0, 10, "guanli", 1);
+update dept set departlevel = 1;
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (2, 1, 10, "2级部门1", 2);
