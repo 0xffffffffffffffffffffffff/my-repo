@@ -41,6 +41,12 @@ const getFilesPageByUserID = async function (userid) {
     return res
 }
 
+const getFilesPageByFileName = async function (filename) {
+    // todo 分页查询
+    const res = await File.findAll({ where: { filename } })
+    return res
+}
+
 // insert functions
 const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
     return await File.create({
@@ -100,4 +106,5 @@ module.exports = {
     insertFileByUserID,
     downIpfs,
     getFilesInfoByConditionPage,
+    getFilesPageByFileName,
 }

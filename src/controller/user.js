@@ -8,7 +8,8 @@ const { resolve } = require('path');
 const jwt = require('../middleware/jwt')
 const YAML = require('yamljs')
 const {
-    getFileIdByFileName
+    getFileIdByFileName,
+    getFilesPageByFileName
 } = require('../service/file')
 const {
     getUserAll,
@@ -37,7 +38,7 @@ const {
 } = require('../service/sendrecord')
 
 const {
-    getDepartAll, getDepartmentIdByDepartmentName,getDepartmentInfo
+    getDepartAll, getDepartmentIdByDepartmentName, getDepartmentInfo
 } = require('../service/department')
 
 const {
@@ -88,13 +89,13 @@ const getCurrentUser = async function (ctx) {
     // const useraccount = 'zhangsan101'
     const { useraccount } = ctx.state
     const { userid } = ctx.state
-    const res = await getUserInfo({useraccount})
+    const res = await getUserInfo({ useraccount })
     ctx.body = {
         data: res.dataValues,
         statusCode: 200,
     }
 }
-const selectByCondition = async function (ctx) { 
+const selectByCondition = async function (ctx) {
     const { department_name, user_name, user_type } = ctx.request.body
     console.log(user_name, user_type)
     let query = {}
@@ -103,10 +104,10 @@ const selectByCondition = async function (ctx) {
     //     query['departmentid'] = department_name 
     // }
     if (user_name != null) {
-        query['username'] = user_name 
+        query['username'] = user_name
     }
-    if (user_type != null) { 
-        query['usertype'] = user_type 
+    if (user_type != null) {
+        query['usertype'] = user_type
     }
     // console.log('getUserInfoByCondition', index, size, query, user_name)
     let info = await getUserInfoByCondition(query)
@@ -270,54 +271,91 @@ const checkPublishPermission = async function (ctx) {
     }
 }
 
+// const waitPublishFileList = async function (ctx) {
+//     // 绑定参数
+//     const { body } = ctx.request
+//     const { index } = ctx.params
+//     const { size } = ctx.params
+//     const {file_name,department_name}=ctx.request.body
+//     let query={}
+//     if(file_name!=null ){
+//         let fileid=await getFileIdByFileName(file_name)
+//         query['fileid'] = fileid 
+//     }
+//     if(department_name!=null){
+//         let departmentid=await getDepartmentIdByDepartmentName(department_name)
+//         query['pubdeptid']=departmentid
+//     }
+//     const info = await getWaitPublishFileList(body.useraccount, index, size,query)
+//     ctx.body = {
+//         count: info.length,
+//         data: info,
+//         statusCode: 200,
+//     }
+// }
+
 const waitPublishFileList = async function (ctx) {
-    // 绑定参数
-    const { body } = ctx.request
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
-    }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
-    }
-    const info = await getWaitPublishFileList(body.useraccount, index, size,query)
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+    // if (filename != null) {
+    //     let fileid = await getFileIdByFileName(filename)
+    //     console.log(fileid)
+    //     query['fileid'] = fileid
+    // }
+
+    const info = await getWaitPublishFileList(userid, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
+
 }
 
+// const publishFileList = async function (ctx) {
+//     const { body } = ctx.request// 绑定参数
+//     const { index } = ctx.params
+//     const { size } = ctx.params
+//     const { filename, departmentname } = ctx.request.body
+//     let query = {}
+//     if (filename != null) {
+//         let fileid = await getFileIdByFileName(filename)
+//         query['fileid'] = fileid
+//     }
+//     if (departmentname != null) {
+//         let departmentid = await getDepartmentIdByDepartmentName(departmentname)
+//         query['pubdeptid'] = departmentid
+//     }
+//     const info = await getPublishFileList(body.useraccount, index, size, query)
+//     ctx.body = {
+//         count: info.length,
+//         data: info,
+//         statusCode: 200,
+//     }
+// }
+
 const publishFileList = async function (ctx) {
-    const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
-    }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
-    }
-    const info = await getPublishFileList(body.useraccount, index, size,query)
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+    
+    const info = await getPublishFileList(userid, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
+
 }
+
+
 
 // 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
-     //获取url参数
+    //获取url参数
     const params = url.parse(ctx.request.url, true).query
 
     // 通过文件id得到文件信息
@@ -327,15 +365,15 @@ const mySpaceDownFile = async function (ctx) {
     let file = await downIpfs(record.ipfshash, record.filename)
 
     //console.log("打印出buffer：",file) 
-    
+
     //读取配置文件，获取needBackUp字段
     nativeObject = YAML.load('config.yaml');
-    
+
     jsonstr = JSON.stringify(nativeObject);
     theJson = JSON.parse(jsonstr, null);
-    
+
     //根据配置文件，判断是否备份文件到本地
-    if (theJson.needBackUp === true){
+    if (theJson.needBackUp === true) {
         //备份文件到本地
         fs.writeFileSync(record.filename, file)
 
@@ -354,74 +392,104 @@ const mySpaceDownFile = async function (ctx) {
 
 
 
+// const receAllPublishFileList = async function (ctx) {
+//     const { body } = ctx.request// 绑定参数
+//     const { index } = ctx.params
+//     const { size } = ctx.params
+//     const { file_name, department_name } = ctx.request.body
+//     let query = {}
+//     if (file_name != null) {
+//         let fileid = await getFileIdByFileName(file_name)
+//         query['fileid'] = fileid
+//     }
+//     if (department_name != null) {
+//         let departmentid = await getDepartmentIdByDepartmentName(department_name)
+//         query['pubdeptid'] = departmentid
+//     }
+//     const info = await getReceAllPublishFileList(body.useraccount, index, size, query)
+//     ctx.body = {
+//         count: info.length,
+//         data: info,
+//         statusCode: 200,
+//     }
+// }
+
 const receAllPublishFileList = async function (ctx) {
-    const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
-    }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
-    }
-    const info = await getReceAllPublishFileList(body.useraccount, index, size,query)
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+    
+    const info = await getReceAllPublishFileList(userid, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
+
 }
 
+// const recePublishFileList = async function (ctx) {
+//     const { body } = ctx.request// 绑定参数
+//     const { index } = ctx.params
+//     const { size } = ctx.params
+//     const { file_name, department_name } = ctx.request.body
+//     let query = {}
+//     if (file_name != null) {
+//         let fileid = await getFileIdByFileName(file_name)
+//         query['fileid'] = fileid
+//     }
+//     if (department_name != null) {
+//         let departmentid = await getDepartmentIdByDepartmentName(department_name)
+//         query['pubdeptid'] = departmentid
+//     }
+//     const info = await getRecePublishFileList(body.useraccount, index, size, query)
+//     ctx.body = {
+//         count: info.length,
+//         data: info,
+//         statusCode: 200,
+//     }
+// }
+
 const recePublishFileList = async function (ctx) {
-    const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
-    }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
-    }
-    const info = await getRecePublishFileList(body.useraccount, index, size,query)
+    //const { userid } = ctx.state
+    const { useraccount } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+    
+    const info = await getRecePublishFileList(useraccount, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
+
 }
 
 const approvalPublishFilelist = async function (ctx) {
     const { body } = ctx.request// 绑定参数
     const { index } = ctx.params
     const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
+    const { file_name, department_name } = ctx.request.body
+    let query = {}
+    if (file_name != null) {
+        let fileid = await getFileIdByFileName(file_name)
+        query['fileid'] = fileid
     }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
+    if (department_name != null) {
+        let departmentid = await getDepartmentIdByDepartmentName(department_name)
+        query['pubdeptid'] = departmentid
     }
     let res = await judgeWhetherUserisLeader(body.useraccount)
-    if(res===0)
-    {
+    if (res === 0) {
         ctx.body = {
             data: '本用户非部门领导，如需更改请联系安全员',
             statusCode: 403,
         }
         return
     }
-    const info = await getApprovalPublishFilelist(body.useraccount, index, size,query)
+    const info = await getApprovalPublishFilelist(body.useraccount, index, size, query)
     ctx.body = {
         count: info.length,
         data: info,
@@ -436,30 +504,30 @@ const getAllDepartment = async function (ctx) {
     //console.log(struct)
     let output
     //找到一级部门
-    for(let i=0;i<len;i++){
-        if(struct[i].fatherid===0 && struct[i].departlevel===1){
-            output=struct[i]
+    for (let i = 0; i < len; i++) {
+        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
+            output = struct[i]
             break
         }
     }
     //找到二级部门
     var arr = []
-    for(let i=0;i<len;i++){
-        if(struct[i].fatherid===output.id && struct[i].departlevel===2){
+    for (let i = 0; i < len; i++) {
+        if (struct[i].fatherid === output.id && struct[i].departlevel === 2) {
             arr.push(struct[i])
         }
     }
-    output.departments=arr
+    output.departments = arr
     //找三级部门
-    let len2=output.departments.length
-    for(let i=0;i<len2;i++){
-        arr=[]
-        for(let j=0;j<len;j++){
-            if(struct[j].fatherid===output.departments[i].id && struct[j].departlevel===3){
+    let len2 = output.departments.length
+    for (let i = 0; i < len2; i++) {
+        arr = []
+        for (let j = 0; j < len; j++) {
+            if (struct[j].fatherid === output.departments[i].id && struct[j].departlevel === 3) {
                 arr.push(struct[j])
             }
         }
-        output.departments[i].departments=arr
+        output.departments[i].departments = arr
     }
     ctx.body = {
         data: output,

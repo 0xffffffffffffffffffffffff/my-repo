@@ -21,3 +21,9 @@ CREATE TABLE `send` (
   );
   INSERT INTO send(id, fileid, userid, senddate, detail) VALUES (1, 10,101, "2021.12.28","noting to say");
 
+  INSERT INTO send(id, fileid, userid, senddate, status, fileapproval) VALUES (2, 44332797448,101, "2022.1.22","1", "0");
+
+  
+
+  
+
