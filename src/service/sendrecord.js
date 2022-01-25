@@ -2,9 +2,10 @@ const random = require('string-random')
 const { Sequelize, DataTypes } = require('sequelize')
 const SendRecord = require('../models/sendrecord')
 const { getFilesByUserIDAndHash } = require('./file')
-const { getUserIdByAccount } = require('./user')
 const File = require('../models/file')
 const Department = require('../models/department')
+const User = require('../models/user')
+const { getUserIdByAccount, getUserDepartmentIdByAccount } = require('./user')
 
 const getSendRecordAll = async function () {
     return await SendRecord.findAll()
@@ -80,7 +81,7 @@ const getWaitSendFileList = async function (userid, index, size) {
         }],
         offset: (index - 1) * size, // 设置分页
         limit: size,
-        raw:true // 不使用嵌套
+        raw: true // 不使用嵌套
     })
     return result
 }
@@ -100,7 +101,7 @@ const getSendFileList = async function (userid, index, size) {
         }],
         offset: (index - 1) * size,
         limit: size,
-        raw:true // 不使用嵌套
+        raw: true // 不使用嵌套
     })
     return result
 }
@@ -139,6 +140,90 @@ const getReceSendFileList = async function (userid, index, size) {
     return result
 }
 
+const getApprovalSendFilelist = async function (useraccount, index, size, query, filename) {
+    const departmentId = await getUserDepartmentIdByAccount(useraccount)
+
+    SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id    
+    //设置外键PublishRecord.userid->User.id
+    //SendRecord.hasMany(User, { foreignKey: 'id', sourceKey: 'userid' }) 
+    //SendRecord.hasMany(User, { foreignKey: 'useraccount', sourceKey: 'receiver' })
+    //User.hasMany(SendRecord, { foreignKey: 'receiver', sourceKey: 'useraccount' })
+    // SendRecord.hasMany(User, {
+    //     foreignKey: 'id',
+    //     sourceKey: 'userid',
+    //     //as: 'sendername'
+    //     as: { 
+    //         singular: 'sendername', 
+    //         plural: 'sendernames'
+    //     },
+    // })
+
+    SendRecord.belongsTo(User, {
+        foreignKey: 'userid',
+        targetKey: 'id',
+        as: 'sendername'
+        // as: { 
+        //     singular: 'sendername', 
+        //     plural: 'sendernames'
+        // },
+    })
+
+    SendRecord.hasMany(User, {
+        foreignKey: 'useraccount',
+        sourceKey: 'receiver',
+        as: 'receivername'
+        // as: { 
+        //     singular: 'receiver', 
+        //     plural: 'receivers'
+        // },
+    })
+  
+
+    // SendRecord.belongsTo(User, {
+    //     foreignKey: 'receiver',
+    //     targetKey: 'useraccount',
+    //     //as: 'receivername'
+    //     as: { 
+    //         singular: 'receivername', 
+    //         plural: 'receivernames'
+    //     },
+    // })
+
+    const { Op } = Sequelize
+
+    const result = await SendRecord.findAll({
+        where: {
+            [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+        },
+        include: [
+            {
+            model: File,
+            required: true,
+            attributes: ['filename', 'size', 'classification']
+        }, 
+        {
+            model: User,
+            as: 'sendername',
+            //as:   singular,  
+            required: true,
+            attributes: ['username']
+        }
+        , {
+            model: User,
+            as: 'receivername',
+            required: true,
+            attributes: ['username']
+        }
+    ],
+        offset: (index - 1) * size,
+        limit: size,
+        raw: true
+    })
+    return result
+
+    //}
+
+}
 module.exports = {
     getSendRecordAll,
     addFileSendRecord,
@@ -146,4 +231,5 @@ module.exports = {
     getSendFileList,
     getReceAllSendFileList,
     getReceSendFileList,
+    getApprovalSendFilelist
 }

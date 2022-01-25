@@ -2,6 +2,7 @@ CREATE TABLE `send` (
     `id` int(11) NOT NULL ,
     `fileid` int(11),
     `userid` int(11),
+    `senddeptid` int(11),
     `senddate` varchar(256),
     `validtime` varchar(256),
     `enddate` int(11),
@@ -19,9 +20,9 @@ CREATE TABLE `send` (
     `deletedat` datetime DEFAULT NULL,
     PRIMARY KEY (`id`)
   );
-  INSERT INTO send(id, fileid, userid, senddate, detail) VALUES (1, 10,101, "2021.12.28","noting to say");
+  INSERT INTO send(id, fileid, userid, senddeptid, senddate, receiver, detail) VALUES (1, 10,101,2, "2021.12.28","zhangsan102","noting to say");
 
-  INSERT INTO send(id, fileid, userid, senddate, status, fileapproval) VALUES (2, 44332797448,101, "2022.1.22","1", "0");
+  INSERT INTO send(id, fileid, userid, senddeptid, senddate, receiver, status, fileapproval) VALUES (2, 44332797448,102,2, "2022.1.22","zhangsan101","1", "1");
 
   
 
