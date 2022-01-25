@@ -7,6 +7,7 @@ const sequelize = new Sequelize({
     storage: sendrecordDbPath,
 })
 
+
 const SendRecord = sequelize.define('send', {
     id: {
         type: DataTypes.INTEGER,
@@ -88,5 +89,8 @@ const SendRecord = sequelize.define('send', {
         },
     ],
 })
+
+
+
 
 module.exports = SendRecord

@@ -35,6 +35,7 @@ const {
     getSendFileList,
     getReceAllSendFileList,
     getReceSendFileList,
+    getApprovalSendFilelist
 } = require('../service/sendrecord')
 
 const {
@@ -467,21 +468,14 @@ const recePublishFileList = async function (ctx) {
 
 }
 
-const approvalPublishFilelist = async function (ctx) {
-    const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const { file_name, department_name } = ctx.request.body
+const approvalSendFilelist = async function (ctx) {
+    const { userid } = ctx.state
+    const { useraccount } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
     let query = {}
-    if (file_name != null) {
-        let fileid = await getFileIdByFileName(file_name)
-        query['fileid'] = fileid
-    }
-    if (department_name != null) {
-        let departmentid = await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid'] = departmentid
-    }
-    let res = await judgeWhetherUserisLeader(body.useraccount)
+
+    let res = await judgeWhetherUserisLeader(useraccount)
     if (res === 0) {
         ctx.body = {
             data: '本用户非部门领导，如需更改请联系安全员',
@@ -489,13 +483,39 @@ const approvalPublishFilelist = async function (ctx) {
         }
         return
     }
-    const info = await getApprovalPublishFilelist(body.useraccount, index, size, query)
+    
+    const info = await getApprovalSendFilelist(useraccount, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
 }
+
+const approvalPublishFilelist = async function (ctx) {
+    const { userid } = ctx.state
+    const { useraccount } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+
+    let res = await judgeWhetherUserisLeader(useraccount)
+    if (res === 0) {
+        ctx.body = {
+            data: '本用户非部门领导，如需更改请联系安全员',
+            statusCode: 403,
+        }
+        return
+    }
+    
+    const info = await getApprovalPublishFilelist(useraccount, index, size, query, filename)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
+}
+
 const getAllDepartment = async function (ctx) {
     let res
     res = await getDepartAll()
@@ -554,6 +574,7 @@ module.exports = {
     sendFileList,
     receAllSendFileList,
     receSendFileList,
+    approvalSendFilelist,
     approvalPublishFilelist,
     getUsersByConditionPage,
     selectByCondition,
