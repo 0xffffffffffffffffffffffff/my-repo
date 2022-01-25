@@ -43,7 +43,7 @@ router.post('/filePublish', user.filePublish) // 文件发布
 router.post('/waitpublishfilelist/:index/:size', authToken, user.waitPublishFileList) // 等待发布列表（正在审核中的文件发布列表）
 router.post('/publishfilelist/:index/:size', authToken, user.publishFileList) // 文件发布列表(已发布的文件列表)
 
-router.post('/receallpubfilelist/:index/:size', authToken, user.receAllPublishFileList) // 文件接收发布全体部门列表
+router.post('/receallpubfilelist/:index/:size', authToken, user.receAllPublishFileList) // 文件接收发布全体部门列表(准备弃用)
 router.post('/recepubfilelist/:index/:size', authToken, user.recePublishFileList) // 文件接收发布部门列表
 
 // //------------------审核文件（领导）------------------

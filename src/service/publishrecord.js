@@ -7,6 +7,7 @@ const File = require('../models/file')
 const Department = require('../models/department')
 const { query } = require('koa/lib/request')
 const User = require('../models/user')
+const { getDepartmentIdAndFatherDepartmentID } = require('./department')
 
 const getPublishRecordAll = async function () {
     return await PublishRecord.findAll()
@@ -361,7 +362,9 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
 const getRecePublishFileList = async function (useraccount, index, size, query, filename) {
 
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
-    console.log("输出部门id",departmentId)
+    console.log(departmentId)
+    let deptandfartherdept = await getDepartmentIdAndFatherDepartmentID(departmentId)
+    console.log("输出部门id",deptandfartherdept)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
     //设置外键PublishRecord.userid->User.id
@@ -370,7 +373,7 @@ const getRecePublishFileList = async function (useraccount, index, size, query, 
     if (filename != null){
         const result = await PublishRecord.findAll({
             where: {
-                [Op.and]: [query, { pubdeptid: departmentId }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
+                [Op.and]: [query, { pubdeptid: {[Op.in]:deptandfartherdept} }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
             },
             include: [{
                 model: File,
@@ -398,7 +401,7 @@ const getRecePublishFileList = async function (useraccount, index, size, query, 
     }else{
         const result = await PublishRecord.findAll({
             where: {
-                [Op.and]: [query, { pubdeptid: departmentId }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
+                [Op.and]: [query, { pubdeptid: {[Op.in]:deptandfartherdept} }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
             },
             include: [{
                 model: File,
