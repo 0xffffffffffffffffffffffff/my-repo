@@ -7,8 +7,20 @@ const getDepartmentIdByDepartmentName = async function (departmentName) {
     const department = await Department.findOne({ where: { departmentName } })
     return department.getDataValue('id')
 }
-
+const getDepartmentIdAndFatherDepartmentID = async function (departmentid) {
+    let res = await Department.findOne({ where: { id:departmentid } })
+    let result=[]
+    result.push(Number(departmentid))
+    let fartherid = res.getDataValue('fatherid')
+    while(fartherid!=0){
+        result.push(fartherid)
+        res = await Department.findOne({ where: { id:fartherid } })
+        fartherid = res.getDataValue('fatherid')
+    }
+    return result
+}
 module.exports = {
     getDepartAll,
     getDepartmentIdByDepartmentName,
+    getDepartmentIdAndFatherDepartmentID
 }
