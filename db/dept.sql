@@ -16,6 +16,12 @@ CREATE TABLE `dept` (
     PRIMARY KEY (`id`)
   );
 
-INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (1, 0, 10, "guanli", 1);
-update dept set departlevel = 1;
-INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (2, 1, 10, "2级部门1", 2);
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (1, 0, 1, "公司A", 1);
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (2, 1, 2, "数据中心", 2);
+
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (3, 1, 2, "运维部", 3);
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (4, 1, 2, "研发部", 4);
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (5, 3, 2, "区块链运维", 5);
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (6, 3, 2, "大数据运维", 6);
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (7, 4, 2, "客户端研发", 7);
+INSERT INTO dept(id, fatherid, departlevel, departname, departorder) VALUES (8, 4, 2, "服务端研发", 8);

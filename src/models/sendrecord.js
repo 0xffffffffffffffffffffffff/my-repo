@@ -1,4 +1,6 @@
 const { Sequelize, DataTypes } = require('sequelize')
+const User = require('../models/user')
+
 const path = require('path')
 
 const sendrecordDbPath = path.resolve(__dirname, '../../db/sfm-server.db')
@@ -103,6 +105,17 @@ const SendRecord = sequelize.define('send', {
   })
 
 
+SendRecord.belongsTo(User, {
+    foreignKey: 'userid',
+    targetKey: 'id',
+    as: 'sendername'
+})
+
+SendRecord.belongsTo(User, {
+    targetKey: 'useraccount',
+    foreignKey: 'receiver',
+    as: 'receivername'
+})
 
 
 module.exports = SendRecord

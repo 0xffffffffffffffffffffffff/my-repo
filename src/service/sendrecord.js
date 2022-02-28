@@ -19,24 +19,7 @@ const _getClassification = function (classification) {
     }
     return 0
 }
-// `id` int(11) NOT NULL ,
-// `fileid` int(11),
-// `userid` int(11),
-// `senddate` varchar(256),
-// `validtime` varchar(256),
-// `enddate` int(11),
-// `receiver` varchar(256),
-// `status` varchar(256),
-// `detail` varchar(256),
-// `approvehis` varchar(256),
-// `comments` varchar(256),
-// `approver` varchar(256),
-// `subapprover` varchar(256),
-// `fileapproval` varchar(256),
-// `maxclass` varchar(256),
-// `createdAt` datetime DEFAULT NULL,
-// `updatedAt` datetime DEFAULT NULL,
-// `deletedat` datetime DEFAULT NULL,
+
 const addFileSendRecord = async function (userid, fileList, receivers) {
     let maxcls = 0
     let status = '0'
@@ -142,86 +125,78 @@ const getReceSendFileList = async function (userid, index, size) {
 
 const getApprovalSendFilelist = async function (useraccount, index, size, query, filename) {
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
-
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id    
     //设置外键PublishRecord.userid->User.id
-    //SendRecord.hasMany(User, { foreignKey: 'id', sourceKey: 'userid' }) 
-    //SendRecord.hasMany(User, { foreignKey: 'useraccount', sourceKey: 'receiver' })
-    //User.hasMany(SendRecord, { foreignKey: 'receiver', sourceKey: 'useraccount' })
-    // SendRecord.hasMany(User, {
-    //     foreignKey: 'id',
-    //     sourceKey: 'userid',
-    //     //as: 'sendername'
-    //     as: { 
-    //         singular: 'sendername', 
-    //         plural: 'sendernames'
-    //     },
-    // })
-
-    SendRecord.belongsTo(User, {
-        foreignKey: 'userid',
-        targetKey: 'id',
-        as: 'sendername'
-        // as: { 
-        //     singular: 'sendername', 
-        //     plural: 'sendernames'
-        // },
-    })
-
-    SendRecord.hasMany(User, {
-        foreignKey: 'useraccount',
-        sourceKey: 'receiver',
-        as: 'receivername'
-        // as: { 
-        //     singular: 'receiver', 
-        //     plural: 'receivers'
-        // },
-    })
-  
-
-    // SendRecord.belongsTo(User, {
-    //     foreignKey: 'receiver',
-    //     targetKey: 'useraccount',
-    //     //as: 'receivername'
-    //     as: { 
-    //         singular: 'receivername', 
-    //         plural: 'receivernames'
-    //     },
-    // })
-
     const { Op } = Sequelize
+    if(filename != null){
+        const result = await SendRecord.findAll({
+            where: {
+                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+            },
+            include: [
+                {
+                    model: File,
+                    required: true,
+                    attributes: ['filename', 'size', 'classification'],
+                    'where': {
+                        //模糊查询
+                        filename: { [Sequelize.Op.like]: `%${filename}%` }
+                    }
+                },
+                {
+                    model: User,
+                    as: 'sendername',
+                    required: true,
+                    attributes: ['username']
+                }
+                , {
+                    model: User,
+                    as: 'receivername',
+                    required: true,
+                    attributes: ['username']
+                }
+            ],
+            offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
+        return result
 
-    const result = await SendRecord.findAll({
-        where: {
-            [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
-        },
-        include: [
-            {
-            model: File,
-            required: true,
-            attributes: ['filename', 'size', 'classification']
-        }, 
-        {
-            model: User,
-            as: 'sendername',
-            //as:   singular,  
-            required: true,
-            attributes: ['username']
-        }
-        , {
-            model: User,
-            as: 'receivername',
-            required: true,
-            attributes: ['username']
-        }
-    ],
-        offset: (index - 1) * size,
-        limit: size,
-        raw: true
-    })
-    return result
+    }else{
+        const result = await SendRecord.findAll({
+            where: {
+                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+            },
+            include: [
+                {
+                    model: File,
+                    required: true,
+                    attributes: ['filename', 'size', 'classification']
+                },
+                {
+                    model: User,
+                    as: 'sendername',
+                    required: true,
+                    attributes: ['username']
+                }
+                , {
+                    model: User,
+                    as: 'receivername',
+                    required: true,
+                    attributes: ['username']
+                }
+            ],
+            offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
+        return result  
 
-    //}
+    }
+
+    
+
+    
 
 }
 module.exports = {

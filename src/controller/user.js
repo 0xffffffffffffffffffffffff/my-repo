@@ -49,6 +49,7 @@ const {
     downIpfs,
     getFilesPageByUserID,
     getFilesInfoByConditionPage,
+    getFileByFileNameAndUserID,
 } = require('../service/file')
 const { query } = require('koa/lib/request')
 
@@ -97,7 +98,7 @@ const getCurrentUser = async function (ctx) {
     }
 }
 const selectByCondition = async function (ctx) {
-    const { department_name, user_name, user_type } = ctx.request.body
+    const { departmentname, user_name, user_type } = ctx.request.body
     console.log(user_name, user_type)
     let query = {}
     // 前端传的是department_name，能否改成departmen_id ?
@@ -161,7 +162,14 @@ const fileList = async function (ctx) {
     // const userid = 101 // 使用zhangsan101测试
     const { userid } = ctx.state
     // const { index, size } = ctx.params
-    const files = await getFilesPageByUserID(userid)
+    const { filename } = ctx.request.body
+    let files = []
+    // 按文件名条件查询
+    if (filename != null) {
+        files = await getFileByFileNameAndUserID(userid, filename)
+    } else {
+        files = await getFilesPageByUserID(userid)
+    }
     ctx.body = {
         count: files.length,
         data: files,
@@ -233,10 +241,11 @@ const receSendFileList = async function (ctx) {
 
 // publish functions
 const filePublish = async function (ctx) {
-    const { useraccount, departmentID, fileList } = ctx.request.body// 绑定参数
+    const { useraccount } = ctx.state
+    const { departmentid, filelist } = ctx.request.body// 绑定参数
     // 判断发布权限
-    for (let i = 0; i < departmentID.length; i++) {
-        const temp = await getPublishPermission(useraccount, departmentID[i])
+    for (let i = 0; i < departmentid.length; i++) {
+        const temp = await getPublishPermission(useraccount, departmentid[i])
         if (temp === 0) {
             ctx.body = {
                 data: '权限错误',
@@ -249,16 +258,20 @@ const filePublish = async function (ctx) {
 
     // 新增发布记录(需要改为链上插入)
 
-    const res = await addFilePublishRecord(useraccount, fileList, departmentID)
+    const res = await addFilePublishRecord(useraccount, filelist, departmentid)
     ctx.body = {
         data: res,
         statusCode: 200,
     }
+
 }
 
 const checkPublishPermission = async function (ctx) {
-    const { useraccount, departmentID } = ctx.request.body
-    const result = await getPublishPermission(useraccount, departmentID)
+    const {useraccount} = ctx.state
+    //获取get请求的query参数
+    const {  departmentid } = ctx.request.query
+
+    const result = await getPublishPermission(useraccount, departmentid)
     if (result === 0) {
         ctx.body = {
             data: '无该部门发布权限',
@@ -517,12 +530,11 @@ const approvalPublishFilelist = async function (ctx) {
 }
 
 const getAllDepartment = async function (ctx) {
-    let res
-    res = await getDepartAll()
+    let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
     //console.log(struct)
-    let output
+    let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {
         if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
@@ -533,6 +545,7 @@ const getAllDepartment = async function (ctx) {
     //找到二级部门
     var arr = []
     for (let i = 0; i < len; i++) {
+        console.log('output:', output)
         if (struct[i].fatherid === output.id && struct[i].departlevel === 2) {
             arr.push(struct[i])
         }
@@ -549,8 +562,144 @@ const getAllDepartment = async function (ctx) {
         }
         output.departments[i].departments = arr
     }
+
+    
+    // let output1 = [
+    //     {
+    //         "id": "1",
+    //         "createdat": "33243",
+    //         "updatedat": "21321",
+    //         "deletedat": null,
+    //         "fatherid": "0",
+    //         "departlevel": 1,
+    //         "departname": "南京晨光集团有限责任公司",
+    //         "departdesc": "",
+    //         "departorder": 100,
+    //         "orgid": "",
+    //         "usersendfile": "open",
+    //         "userviewfile": "open",
+    //         "users": null,
+    //         "departments": [
+    //             {
+    //                 "id": "ac03f0f9-96b2-4a62-8ef5-4dc33b1f12d1",
+    //                 "createdat": "2021-03-18 15:45:14",
+    //                 "updatedat": "2021-04-07 20:39:29.015875",
+    //                 "deletedat": null,
+    //                 "fatherid": "1",
+    //                 "departlevel": 2,
+    //                 "departname": "数据中心",
+    //                 "departdesc": "",
+    //                 "departorder": 99,
+    //                 "orgid": "",
+    //                 "usersendfile": "open",
+    //                 "userviewfile": "open",
+    //                 "users": null,
+    //                 "departments": []
+    //             },
+    //             {
+    //                 "id": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
+    //                 "createdat": "2021-04-17 20:00:17",
+    //                 "updatedat": "2021-04-17 20:00:17",
+    //                 "deletedat": null,
+    //                 "fatherid": "1",
+    //                 "departlevel": 2,
+    //                 "departname": "运维部",
+    //                 "departdesc": "",
+    //                 "departorder": 99,
+    //                 "orgid": "",
+    //                 "usersendfile": "open",
+    //                 "userviewfile": "open",
+    //                 "users": null,
+    //                 "departments": [
+    //                     {
+    //                         "id": "46d6ca01-bc72-4353-b582-5fa45fe6d653",
+    //                         "createdat": "2021-04-17 20:00:40",
+    //                         "updatedat": "2021-04-17 20:00:40",
+    //                         "deletedat": null,
+    //                         "fatherid": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
+    //                         "departlevel": 3,
+    //                         "departname": "区块链运维",
+    //                         "departdesc": "",
+    //                         "departorder": 98,
+    //                         "orgid": "",
+    //                         "usersendfile": "open",
+    //                         "userviewfile": "open",
+    //                         "users": null,
+    //                         "departments": []
+    //                     },
+    //                     {
+    //                         "id": "4d96518b-b8b8-44f8-8374-0ffcfbc4f088",
+    //                         "createdat": "2021-04-17 20:00:51",
+    //                         "updatedat": "2021-04-17 20:00:51",
+    //                         "deletedat": null,
+    //                         "fatherid": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
+    //                         "departlevel": 3,
+    //                         "departname": "大数据运维",
+    //                         "departdesc": "",
+    //                         "departorder": 98,
+    //                         "orgid": "",
+    //                         "usersendfile": "open",
+    //                         "userviewfile": "open",
+    //                         "users": null,
+    //                         "departments": []
+    //                     }
+    //                 ]
+    //             },
+    //             {
+    //                 "id": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
+    //                 "createdat": "2021-04-17 19:59:04",
+    //                 "updatedat": "2021-04-17 19:59:04",
+    //                 "deletedat": null,
+    //                 "fatherid": "1",
+    //                 "departlevel": 2,
+    //                 "departname": "研发部 ",
+    //                 "departdesc": "",
+    //                 "departorder": 99,
+    //                 "orgid": "",
+    //                 "usersendfile": "open",
+    //                 "userviewfile": "open",
+    //                 "users": null,
+    //                 "departments": [
+    //                     {
+    //                         "id": "56b77882-628a-406b-b8ca-4b8a8c3db37c",
+    //                         "createdat": "2021-04-17 19:59:36",
+    //                         "updatedat": "2021-04-27 21:15:50.477996",
+    //                         "deletedat": null,
+    //                         "fatherid": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
+    //                         "departlevel": 3,
+    //                         "departname": "客户端研发",
+    //                         "departdesc": "",
+    //                         "departorder": 98,
+    //                         "orgid": "",
+    //                         "usersendfile": "open",
+    //                         "userviewfile": "open",
+    //                         "users": null,
+    //                         "departments": []
+    //                     },
+    //                     {
+    //                         "id": "9167574a-ec37-49f0-bd72-e87b4e02b23a",
+    //                         "createdat": "2021-04-17 19:59:52",
+    //                         "updatedat": "2021-04-17 19:59:52",
+    //                         "deletedat": null,
+    //                         "fatherid": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
+    //                         "departlevel": 3,
+    //                         "departname": "服务端研发",
+    //                         "departdesc": "",
+    //                         "departorder": 98,
+    //                         "orgid": "",
+    //                         "usersendfile": "open",
+    //                         "userviewfile": "open",
+    //                         "users": null,
+    //                         "departments": []
+    //                     }
+    //                 ]
+    //             }
+    //         ]
+    //     }
+    // ]
+    // console.log("对比",output1)
     ctx.body = {
-        data: output,
+        data: [output],
         statusCode: 200,
     }
 }
