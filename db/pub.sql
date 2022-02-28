@@ -15,8 +15,8 @@ CREATE TABLE `pub` (
     `subapprover` varchar(256),
     `fileapproval` varchar(256),
     `maxclass` varchar(256),
-    `createdAt` datetime DEFAULT NULL,
-    `updatedAt` datetime DEFAULT NULL,
+    `createdat` datetime DEFAULT NULL,
+    `updatedat` datetime DEFAULT NULL,
     `deletedat` datetime DEFAULT NULL,
     PRIMARY KEY (`id`)
   );

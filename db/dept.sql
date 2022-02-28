@@ -9,8 +9,8 @@ CREATE TABLE `dept` (
     `usersendfile` varchar(256),
     `userviewfile` varchar(256),
     `usersww` varchar(256),
-    `createdAt` datetime DEFAULT NULL,
-    `updatedAt` datetime DEFAULT NULL,
+    `createdat` datetime DEFAULT NULL,
+    `updatedat` datetime DEFAULT NULL,
     `deletedat` datetime DEFAULT NULL,
     `department` varchar(256),
     PRIMARY KEY (`id`)
