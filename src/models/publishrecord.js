@@ -16,88 +16,96 @@ const sequelize = new Sequelize({
 // Status 3 对应 Detail 审批不通过
 const Publishrecord = sequelize.define('pub', {
     id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        primaryKey: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      primaryKey: true
     },
     fileid: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
+      type: DataTypes.INTEGER,
+      allowNull: true
     },
     userid: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
+      type: DataTypes.INTEGER,
+      allowNull: true
     },
     publishdate: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     pubdeptid: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
+      type: DataTypes.INTEGER,
+      allowNull: true
     },
     validtime: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     enddate: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     status: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     detail: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     approveresult: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     comments: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     approvehis: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     approver: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     subapprover: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     fileapproval: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
     },
     maxclass: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
+      type: DataTypes.STRING(256),
+      allowNull: true
+    },
+    createdat: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    updatedat: {
+      type: DataTypes.DATE,
+      allowNull: true
     },
     deletedat: {
-        type: DataTypes.DATE,
-        allowNull: true,
-    },
-}, {
+      type: DataTypes.DATE,
+      allowNull: true
+    }
+  }, {
     sequelize,
     tableName: 'pub',
-    timestamps: true,
+    timestamps: false,
     indexes: [
-        {
-            name: 'PRIMARY',
-            unique: true,
-            using: 'BTREE',
-            fields: [
-                { name: 'id' },
-            ],
-        },
-    ],
-})
+      {
+        name: "PRIMARY",
+        unique: true,
+        using: "BTREE",
+        fields: [
+          { name: "id" },
+        ]
+      },
+    ]
+  });
 
 module.exports = Publishrecord

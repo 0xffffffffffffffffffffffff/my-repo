@@ -12,6 +12,7 @@ const getDepartmentIdAndFatherDepartmentID = async function (departmentid) {
     let result=[]
     result.push(Number(departmentid))
     let fartherid = res.getDataValue('fatherid')
+    //递归父部门收到的文件
     while(fartherid!=0){
         result.push(fartherid)
         res = await Department.findOne({ where: { id:fartherid } })
