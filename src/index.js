@@ -12,5 +12,5 @@ app.use(router.routes())
 app.use(router.allowedMethods())
 
 app.listen(8000)
-// rpc()
+// rpc.main()
 log('server is started.')
