@@ -442,6 +442,31 @@ const updateSendData = async function (id,fileid,userid,senddate,validtime,endda
     })
 }
 
+const insertLogData = async function (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) {
+	rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacelog(
+            {
+                id: id,
+                useraccount: useraccount,
+                username: username,
+                loginip: loginip,
+                acttime: acttime,
+                act: act,
+                description: description,
+                result: result,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('Log插入成功', res)
+        }).catch((err) => {
+            console.log('Log插入失败', err)
+        })
+    })
+}
+
 const fetchData = async function () {
     rpc.getTableRows(true, contract.sender, contract.name, 'users')
         .then((data) => {
@@ -496,5 +521,6 @@ module.exports = {
     updatePubData,
     insertSendData,
     updateSendData,
+    insertLogData,
     main,
 }
