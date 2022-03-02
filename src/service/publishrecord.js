@@ -435,10 +435,10 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, que
     //设置外键PublishRecord.userid->User.id
     PublishRecord.hasMany(User, { foreignKey: 'id', sourceKey: 'userid' })
     const { Op } = Sequelize
-    if (filename = null){
+    if (filename != null){
         const result = await PublishRecord.findAll({
             where: {
-                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid: departmentId }], // 查询条件：((status==0)and(fileapproval=!0))待审批
+                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
             },
             include: [{
                 model: File,

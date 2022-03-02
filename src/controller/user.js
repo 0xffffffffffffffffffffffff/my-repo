@@ -2,11 +2,13 @@ const url = require('url')
 
 const createError = require('http-errors')
 const fs = require('fs')
-const Duplex = require('stream').Duplex;
+const Duplex = require('stream').Duplex
 const context = require('koa/lib/context')
-const { resolve } = require('path');
+const { resolve } = require('path')
 const jwt = require('../middleware/jwt')
 const YAML = require('yamljs')
+const path = require('path')
+const moment = require('moment')
 const {
     getFileIdByFileName,
     getFilesPageByFileName
@@ -51,6 +53,10 @@ const {
     getFilesInfoByConditionPage,
     getFileByFileNameAndUserID,
 } = require('../service/file')
+
+const {
+    fileExist
+} = require('../util/path')
 const { query } = require('koa/lib/request')
 
 // user functions
@@ -144,14 +150,61 @@ const getUsersByConditionPage = async function (ctx) {
 // myspace functions
 const uploadMySpace = async function (ctx) {
     const { userid } = ctx.state
-    // const userid = 101 // 使用zhangsan101测试
-    const { filelist } = ctx.request.body
-    // const  filelist  = ctx.request.body
-    console.log(ctx.request.body, filelist)
-    for (const f of filelist) {
+    //获取文件
+    const files = ctx.request.files.files
+    //获取文件字段组成的列表(filename,classification,hash，size)
+    const filelist_string = ctx.request.body.filelist
+
+    //将string字段的文件列表转为json
+    let filelist_json = JSON.parse(filelist_string)
+    //length为上传的文件个数
+    let length = filelist_json.filelist.length
+
+    //文件信息入库
+    for (let i = 0; i < length; i++) {
+        f = filelist_json.filelist[i]
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
-        console.log('uploadMySpace', info)
     }
+
+    //读取配置文件，获取needBackUp字段
+    nativeObject = YAML.load('config.yaml')
+    jsonstr = JSON.stringify(nativeObject)
+    theJson = JSON.parse(jsonstr, null)
+
+    //根据配置文件，判断是否备份文件到本地
+    if (theJson.needBackUp === true) {
+        //备份到本地的路径名称
+        let dir = moment(Date.now()).format('YYYYMMDD')
+        //判断文件夹是否存在，若不存在则创建
+        fileExist(dir)
+        //备份文件到本地
+        //因为ctx.request.files在单个文件时无法遍历，故通过文件列表的长度进行判断
+        //若长度为1，则为单文件上传；长度大于1，为多文件上传
+        if (length == 1) {
+            //利用流来读取文件。如果读取小文件，我们可以使用fs.readFileSync读取，fs读取文件的时候，是将文件一次性读取到本地内存。
+            //而如果读取一个大文件，一次性读取会占用大量内存，效率很低，这个时候需要用流来读取。
+            //创建可读流
+            const reader = fs.createReadStream(files.path)
+
+            // 获取上传文件扩展名
+            //let filePath = path.join(__dirname, '') + `/${files.name}`
+            let filePath = path.join(dir) + `/${files.name}`
+            // 创建可写流
+            const upStream = fs.createWriteStream(filePath)
+            // 可读流通过管道写入可写流
+            reader.pipe(upStream)
+        } else {
+            for (const file of files) {
+                const reader = fs.createReadStream(file.path)
+                let filePath = path.join(__dirname, '') + `/${file.name}`
+                const upStream = fs.createWriteStream(filePath)
+                reader.pipe(upStream)
+            }
+
+        }
+
+    }
+
     ctx.body = {
         data: '文件上传成功!',
         statusCode: 200,
@@ -267,9 +320,9 @@ const filePublish = async function (ctx) {
 }
 
 const checkPublishPermission = async function (ctx) {
-    const {useraccount} = ctx.state
+    const { useraccount } = ctx.state
     //获取get请求的query参数
-    const {  departmentid } = ctx.request.query
+    const { departmentid } = ctx.request.query
 
     const result = await getPublishPermission(useraccount, departmentid)
     if (result === 0) {
@@ -355,7 +408,7 @@ const publishFileList = async function (ctx) {
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
     let query = {}
-    
+
     const info = await getPublishFileList(userid, index, size, query, filename)
     ctx.body = {
         count: info.length,
@@ -381,15 +434,22 @@ const mySpaceDownFile = async function (ctx) {
     //console.log("打印出buffer：",file) 
 
     //读取配置文件，获取needBackUp字段
-    nativeObject = YAML.load('config.yaml');
+    nativeObject = YAML.load('config.yaml')
 
-    jsonstr = JSON.stringify(nativeObject);
-    theJson = JSON.parse(jsonstr, null);
+    jsonstr = JSON.stringify(nativeObject)
+    theJson = JSON.parse(jsonstr, null)
 
     //根据配置文件，判断是否备份文件到本地
     if (theJson.needBackUp === true) {
+        //备份到本地的路径名称
+        let dir = moment(Date.now()).format('YYYYMMDD')
+        //判断文件夹是否存在，若不存在则创建
+        fileExist(dir)
         //备份文件到本地
-        fs.writeFileSync(record.filename, file)
+        dist = path.join(dir,'/',record.filename)
+        console.log("路径",dist)
+        //fs.writeFileSync(record.filename, file)
+        fs.writeFileSync(dist, file)
 
     }
 
@@ -433,7 +493,7 @@ const receAllPublishFileList = async function (ctx) {
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
     let query = {}
-    
+
     const info = await getReceAllPublishFileList(userid, index, size, query, filename)
     ctx.body = {
         count: info.length,
@@ -471,7 +531,7 @@ const recePublishFileList = async function (ctx) {
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
     let query = {}
-    
+
     const info = await getRecePublishFileList(useraccount, index, size, query, filename)
     ctx.body = {
         count: info.length,
@@ -496,7 +556,7 @@ const approvalSendFilelist = async function (ctx) {
         }
         return
     }
-    
+
     const info = await getApprovalSendFilelist(useraccount, index, size, query, filename)
     ctx.body = {
         count: info.length,
@@ -520,7 +580,7 @@ const approvalPublishFilelist = async function (ctx) {
         }
         return
     }
-    
+
     const info = await getApprovalPublishFilelist(useraccount, index, size, query, filename)
     ctx.body = {
         count: info.length,
@@ -563,7 +623,7 @@ const getAllDepartment = async function (ctx) {
         output.departments[i].departments = arr
     }
 
-    
+
     // let output1 = [
     //     {
     //         "id": "1",
