@@ -2,9 +2,10 @@ const random = require('string-random')
 const { Sequelize, DataTypes } = require('sequelize')
 const SendRecord = require('../models/sendrecord')
 const { getFilesByUserIDAndHash } = require('./file')
-const { getUserIdByAccount } = require('./user')
 const File = require('../models/file')
 const Department = require('../models/department')
+const User = require('../models/user')
+const { getUserIdByAccount, getUserDepartmentIdByAccount } = require('./user')
 
 const getSendRecordAll = async function () {
     return await SendRecord.findAll()
@@ -18,24 +19,7 @@ const _getClassification = function (classification) {
     }
     return 0
 }
-// `id` int(11) NOT NULL ,
-// `fileid` int(11),
-// `userid` int(11),
-// `senddate` varchar(256),
-// `validtime` varchar(256),
-// `enddate` int(11),
-// `receiver` varchar(256),
-// `status` varchar(256),
-// `detail` varchar(256),
-// `approvehis` varchar(256),
-// `comments` varchar(256),
-// `approver` varchar(256),
-// `subapprover` varchar(256),
-// `fileapproval` varchar(256),
-// `maxclass` varchar(256),
-// `createdAt` datetime DEFAULT NULL,
-// `updatedAt` datetime DEFAULT NULL,
-// `deletedat` datetime DEFAULT NULL,
+
 const addFileSendRecord = async function (userid, fileList, receivers) {
     let maxcls = 0
     let status = '0'
@@ -80,7 +64,7 @@ const getWaitSendFileList = async function (userid, index, size) {
         }],
         offset: (index - 1) * size, // 设置分页
         limit: size,
-        raw:true // 不使用嵌套
+        raw: true // 不使用嵌套
     })
     return result
 }
@@ -100,7 +84,7 @@ const getSendFileList = async function (userid, index, size) {
         }],
         offset: (index - 1) * size,
         limit: size,
-        raw:true // 不使用嵌套
+        raw: true // 不使用嵌套
     })
     return result
 }
@@ -139,6 +123,82 @@ const getReceSendFileList = async function (userid, index, size) {
     return result
 }
 
+const getApprovalSendFilelist = async function (useraccount, index, size, query, filename) {
+    const departmentId = await getUserDepartmentIdByAccount(useraccount)
+    SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id    
+    //设置外键PublishRecord.userid->User.id
+    const { Op } = Sequelize
+    if(filename != null){
+        const result = await SendRecord.findAll({
+            where: {
+                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+            },
+            include: [
+                {
+                    model: File,
+                    required: true,
+                    attributes: ['filename', 'size', 'classification'],
+                    'where': {
+                        //模糊查询
+                        filename: { [Sequelize.Op.like]: `%${filename}%` }
+                    }
+                },
+                {
+                    model: User,
+                    as: 'sendername',
+                    required: true,
+                    attributes: ['username']
+                }
+                , {
+                    model: User,
+                    as: 'receivername',
+                    required: true,
+                    attributes: ['username']
+                }
+            ],
+            offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
+        return result
+
+    }else{
+        const result = await SendRecord.findAll({
+            where: {
+                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+            },
+            include: [
+                {
+                    model: File,
+                    required: true,
+                    attributes: ['filename', 'size', 'classification']
+                },
+                {
+                    model: User,
+                    as: 'sendername',
+                    required: true,
+                    attributes: ['username']
+                }
+                , {
+                    model: User,
+                    as: 'receivername',
+                    required: true,
+                    attributes: ['username']
+                }
+            ],
+            offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
+        return result  
+
+    }
+
+    
+
+    
+
+}
 module.exports = {
     getSendRecordAll,
     addFileSendRecord,
@@ -146,4 +206,5 @@ module.exports = {
     getSendFileList,
     getReceAllSendFileList,
     getReceSendFileList,
+    getApprovalSendFilelist
 }

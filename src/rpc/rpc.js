@@ -479,7 +479,7 @@ const fetchData = async function () {
         })
 }
 
-const __main = async function (params) {
+const main = async function (params) {
     // 测试与区块链的连接，将区块链的第一块打印出来
     const info = await rpc.getBlock(1)
     console.log(info)
@@ -526,4 +526,5 @@ module.exports = {
     insertLogData,
     __main,
 }
+
 
