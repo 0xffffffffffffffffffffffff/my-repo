@@ -13,8 +13,8 @@ CREATE TABLE `file` (
     `filefrom` varchar(256),
     `elements` varchar(256),
     `count` int(11),
-    `createdAt` datetime DEFAULT NULL,
-    `updatedAt` datetime DEFAULT NULL,
+    `createdat` datetime DEFAULT NULL,
+    `updatedat` datetime DEFAULT NULL,
     `deletedat` datetime DEFAULT NULL,
     PRIMARY KEY (`id`)
   );
