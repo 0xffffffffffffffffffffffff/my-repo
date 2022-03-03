@@ -1,3 +1,6 @@
+/* eslint-disable no-console */
+/* eslint-disable func-names */
+/* eslint-disable no-unused-vars */
 const {
     addUser,
     updateUser,
@@ -10,7 +13,7 @@ const addUserInfo = async function (ctx) {
     const {
         id, username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip,
     } = ctx.request.body
-    const u = await addUser(id, username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip)
+    const u = await addUser(1, '0000001', 'zhangsan01', '0000001', '1234567890', 2, 'yuangong', '2', 'jimi', 2, 2, '192.168.168.168', 200, 2000, 20, '12', '1572237674282', '2', '2', '2', 'salt1')
     console.log(u)
 
     if (u != null) {

@@ -1,16 +1,13 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-console */
+/* eslint-disable no-return-await */
+/* eslint-disable func-names */
+/* eslint-disable max-len */
 const User = require('../models/user')
+const rpc = require('../rpc/rpc')
 
-const addUser = async function (id, username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
-    return await User.create({
-        id,
-        username,
-        useraccount,
-        userpassword,
-        userorder,
-        departmentid,
-        userconfidentiality,
-        userip,
-    })
+const addUser = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt) {
+    await rpc.insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
 }
 
 const updateUser = async function (id, username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
