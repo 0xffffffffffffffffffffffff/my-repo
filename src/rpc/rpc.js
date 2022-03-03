@@ -524,7 +524,7 @@ module.exports = {
     insertSendData,
     updateSendData,
     insertLogData,
-    __main,
+    main,
 }
 
 
