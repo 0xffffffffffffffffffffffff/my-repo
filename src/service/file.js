@@ -1,6 +1,9 @@
 const random = require('string-random')
 const ipfsAPI = require('ipfs-api')
 const moment = require('moment')
+const { Sequelize, DataTypes } = require('sequelize')
+const rpc = require('../rpc/rpc')
+
 
 const ipfs = ipfsAPI({ host: 'localhost', port: '5001', protocol: 'http' })
 const fs = require('fs')
@@ -19,6 +22,18 @@ const getFileIdByFileName = async function (filename) {
 const getFileByHashAndFileNameAndUserID = async function (ipfshash, filename, userid) {
     const res = await File.findOne({ where: { ipfshash, filename, userid } })
     return res.getDataValue('id')
+}
+
+const getFileByFileNameAndUserID = async function (userid, filename) {
+    let like = '%' + filename.split('').join('%') + '%'
+    const Op = Sequelize.Op;
+    const res = await File.findAll({ 
+        where: { 
+            filename: {[Op.like]: like},
+            userid
+        }
+    })
+    return res
 }
 
 const getFileByFileID = async function (id) {
@@ -41,17 +56,24 @@ const getFilesPageByUserID = async function (userid) {
     return res
 }
 
+const getFilesPageByFileName = async function (filename) {
+    // todo 分页查询
+    const res = await File.findAll({ where: { filename } })
+    return res
+}
+
 // insert functions
 const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
-    return await File.create({
-        id: random(11, { letters: false }),
-        userid,
-        filename,
-        classification,
-        ipfshash,
-        size,
-        uploaddate: moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
-    })
+    // return await File.create({
+    //     id: random(11, { letters: false }),
+    //     userid,
+    //     filename,
+    //     classification,
+    //     ipfshash,
+    //     size,
+    //     uploaddate: moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+    // })
+    // 
 }
 
 const downIpfs = async function (hashStr, getPath) {
@@ -93,6 +115,7 @@ module.exports = {
     getFileAll,
     getFileIdByFileName,
     getFileByHashAndFileNameAndUserID,
+    getFileByFileNameAndUserID,
     getFilesByUserIDAndHash,
     getFilesByUserIDAndFileID,
     getFileByFileID,
@@ -100,4 +123,5 @@ module.exports = {
     insertFileByUserID,
     downIpfs,
     getFilesInfoByConditionPage,
+    getFilesPageByFileName,
 }

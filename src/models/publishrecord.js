@@ -1,7 +1,7 @@
 const { Sequelize, DataTypes } = require('sequelize')
 const path = require('path')
 
-const publishrecordDbPath = path.resolve(__dirname, '../../db/sfm-server.db')
+const publishrecordDbPath = path.resolve(__dirname, '../../db/SFM.db')
 const sequelize = new Sequelize({
     dialect: 'sqlite',
     storage: publishrecordDbPath,
@@ -15,89 +15,88 @@ const sequelize = new Sequelize({
 // Status 2 对应 Detail 审批通过
 // Status 3 对应 Detail 审批不通过
 const Publishrecord = sequelize.define('pub', {
-    id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        primaryKey: true,
-    },
-    fileid: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    userid: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    publishdate: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    pubdeptid: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    validtime: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    enddate: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    status: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    detail: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    approveresult: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    comments: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    approvehis: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    approver: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    subapprover: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    fileapproval: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    maxclass: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    deletedat: {
-        type: DataTypes.DATE,
-        allowNull: true,
-    },
+  fileid: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  userid: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  publishdate: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  pubdeptid: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  validtime: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  enddate: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  status: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  detail: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  approveresult: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  comments: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  approvehis: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  approver: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  subapprover: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  fileapproval: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  maxclass: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  cat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  uat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  dat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  id: {
+    autoIncrement: true,
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    primaryKey: true
+  }
 }, {
-    sequelize,
-    tableName: 'pub',
-    timestamps: true,
-    indexes: [
-        {
-            name: 'PRIMARY',
-            unique: true,
-            using: 'BTREE',
-            fields: [
-                { name: 'id' },
-            ],
-        },
-    ],
-})
+  sequelize,
+  tableName: 'pub',
+  timestamps: true
+});
 
 module.exports = Publishrecord

@@ -19,14 +19,14 @@ router.post('/selectuserbycondition', user.selectByCondition)
 router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
 // router.get('/currentuser', user.getCurrentUser) // 获取登录用户信息
 
-router.post("/getuserbycondition/:index/:size", user.getUsersByConditionPage) // 多添加查询用户
-router.get("/alldepartmentlist", user.getAllDepartment)                       // 获取所有部门信息（递归）
+router.post("/getuserbycondition/:index/:size", authToken, user.getUsersByConditionPage) // 多添加查询用户
+router.get("/alldepartmentlist", authToken, user.getAllDepartment)                       // 获取所有部门信息（递归）
 
 
-router.get('/downloadfile', user.mySpaceDownFile) // 文件下载
+router.get('/downloadfile', authToken, user.mySpaceDownFile) // 文件下载
 
 // //------------------我的空间（所有用户）------------------
-router.post('/uploadmyspace',authToken, user.uploadMySpace) // 上传文件到我的空间
+router.post('/uploadmyspace', authToken, user.uploadMySpace) // 上传文件到我的空间
 router.post('/myspacelist/:index/:size', authToken, user.fileList) // 用户空间文件列表
 // router.DELETE("/deletemyspacefile", deleteMySpaceFile) // 删除发送记录
 
@@ -37,18 +37,18 @@ router.post('/sendfilelist/:index/:size', authToken, user.sendFileList) // 文�
 router.post('/recesendfilelist/:index/:size', authToken, user.receSendFileList) // 收到的文件列表（收到的文件）
 
 // //------------------发布文件(部门管理员)------------------
-router.post('/checkpublishpermission', user.checkPublishPermission) // 检查发布权限
-router.post('/filePublish', user.filePublish) // 文件发布
+router.get('/checkpublishpermission', authToken, user.checkPublishPermission) // 检查发布权限
+router.post('/filepublish', authToken, user.filePublish) // 文件发布
 
-router.post('/waitpublishfilelist/:index/:size', user.waitPublishFileList) // 等待发布列表（正在审核中的文件发布列表）
-router.post('/publishfilelist/:index/:size', user.publishFileList) // 文件发布列表(已发布的文件列表)
+router.post('/waitpublishfilelist/:index/:size', authToken, user.waitPublishFileList) // 等待发布列表（正在审核中的文件发布列表）
+router.post('/publishfilelist/:index/:size', authToken, user.publishFileList) // 文件发布列表(已发布的文件列表)
 
-router.post('/receallpubfilelist/:index/:size', user.receAllPublishFileList) // 文件接收发布全体部门列表
-router.post('/recepubfilelist/:index/:size', user.recePublishFileList) // 文件接收发布部门列表
+router.post('/receallpubfilelist/:index/:size', authToken, user.receAllPublishFileList) // 文件接收发布全体部门列表(准备弃用)
+router.post('/recepubfilelist/:index/:size', authToken, user.recePublishFileList) // 文件接收发布部门列表
 
 // //------------------审核文件（领导）------------------
-// router.post("/approval/sendfilelist/:index/:size", approvalSendFilelist)       // 文件发送审批列表
-router.post('/approval/publishfilelist/:index/:size', user.approvalPublishFilelist) // 文件发布审批列表
+router.post("/approval/sendfilelist/:index/:size", authToken, user.approvalSendFilelist)       // 文件发送审批列表
+router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPublishFilelist) // 文件发布审批列表
 // router.post("/approval/sendfile", approvalSendFile)                            // 文件发送审批
 // router.post("/approval/publishfile", approvalPublishFile)                      // 文件发布审批
 

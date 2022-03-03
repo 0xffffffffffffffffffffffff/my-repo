@@ -1,104 +1,103 @@
 const { Sequelize, DataTypes } = require('sequelize')
 const path = require('path')
 
-const userDbPath = path.resolve(__dirname, '../../db/sfm-server.db')
+const userDbPath = path.resolve(__dirname, '../../db/SFM.db')
 const sequelize = new Sequelize({
     dialect: 'sqlite',
     storage: userDbPath,
 })
 
 const User = sequelize.define('user', {
-    uuid: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        primaryKey: true,
-    },
-    username: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    useraccount: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    userpassword: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    departmentid: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    usertype: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    userstatus: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    userconfidentiality: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    publishlevel: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    userorder: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    userip: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    userspace: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    usertotalspace: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    loginfailures: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-    },
-    uppasstime: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    deletedat: {
-        type: DataTypes.DATE,
-        allowNull: true,
-    },
-    roles: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
-    salt: {
-        type: DataTypes.STRING(256),
-        allowNull: true,
-    },
+  uuid: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  username: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  useraccount: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  userpassword: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  departmentid: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  usertype: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  userstatus: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  userconfidentiality: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  publishlevel: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  userorder: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  userip: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  userspace: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  usertotalspace: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  loginfailures: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  uppasstime: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  dat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  roles: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  salt: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  cat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  uat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  id: {
+    autoIncrement: true,
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    primaryKey: true
+  }
 }, {
-    sequelize,
-    tableName: 'user',
-    timestamps: true,
-    indexes: [
-        {
-            name: 'PRIMARY',
-            unique: true,
-            using: 'BTREE',
-            fields: [
-                { name: 'id' },
-            ],
-        },
-    ],
-})
+  sequelize,
+  tableName: 'user',
+  timestamps: true
+});
 
 module.exports = User

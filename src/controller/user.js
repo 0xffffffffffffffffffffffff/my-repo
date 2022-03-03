@@ -2,13 +2,16 @@ const url = require('url')
 
 const createError = require('http-errors')
 const fs = require('fs')
-const Duplex = require('stream').Duplex;
+const Duplex = require('stream').Duplex
 const context = require('koa/lib/context')
-const { resolve } = require('path');
+const { resolve } = require('path')
 const jwt = require('../middleware/jwt')
 const YAML = require('yamljs')
+const path = require('path')
+const moment = require('moment')
 const {
-    getFileIdByFileName
+    getFileIdByFileName,
+    getFilesPageByFileName
 } = require('../service/file')
 const {
     getUserAll,
@@ -34,10 +37,11 @@ const {
     getSendFileList,
     getReceAllSendFileList,
     getReceSendFileList,
+    getApprovalSendFilelist
 } = require('../service/sendrecord')
 
 const {
-    getDepartAll, getDepartmentIdByDepartmentName,getDepartmentInfo
+    getDepartAll, getDepartmentIdByDepartmentName, getDepartmentInfo
 } = require('../service/department')
 
 const {
@@ -47,7 +51,12 @@ const {
     downIpfs,
     getFilesPageByUserID,
     getFilesInfoByConditionPage,
+    getFileByFileNameAndUserID,
 } = require('../service/file')
+
+const {
+    fileExist
+} = require('../util/path')
 const { query } = require('koa/lib/request')
 
 // user functions
@@ -88,14 +97,14 @@ const getCurrentUser = async function (ctx) {
     // const useraccount = 'zhangsan101'
     const { useraccount } = ctx.state
     const { userid } = ctx.state
-    const res = await getUserInfo(useraccount)
+    const res = await getUserInfo({ useraccount })
     ctx.body = {
         data: res.dataValues,
         statusCode: 200,
     }
 }
-const selectByCondition = async function (ctx) { 
-    const { department_name, user_name, user_type } = ctx.request.body
+const selectByCondition = async function (ctx) {
+    const { departmentname, user_name, user_type } = ctx.request.body
     console.log(user_name, user_type)
     let query = {}
     // 前端传的是department_name，能否改成departmen_id ?
@@ -103,10 +112,10 @@ const selectByCondition = async function (ctx) {
     //     query['departmentid'] = department_name 
     // }
     if (user_name != null) {
-        query['username'] = user_name 
+        query['username'] = user_name
     }
-    if (user_type != null) { 
-        query['usertype'] = user_type 
+    if (user_type != null) {
+        query['usertype'] = user_type
     }
     // console.log('getUserInfoByCondition', index, size, query, user_name)
     let info = await getUserInfoByCondition(query)
@@ -141,14 +150,61 @@ const getUsersByConditionPage = async function (ctx) {
 // myspace functions
 const uploadMySpace = async function (ctx) {
     const { userid } = ctx.state
-    // const userid = 101 // 使用zhangsan101测试
-    const { filelist } = ctx.request.body
-    // const  filelist  = ctx.request.body
-    console.log(ctx.request.body, filelist)
-    for (const f of filelist) {
+    //获取文件
+    const files = ctx.request.files.files
+    //获取文件字段组成的列表(filename,classification,hash，size)
+    const filelist_string = ctx.request.body.filelist
+
+    //将string字段的文件列表转为json
+    let filelist_json = JSON.parse(filelist_string)
+    //length为上传的文件个数
+    let length = filelist_json.filelist.length
+
+    //文件信息入库
+    for (let i = 0; i < length; i++) {
+        f = filelist_json.filelist[i]
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
-        console.log('uploadMySpace', info)
     }
+
+    //读取配置文件，获取needBackUp字段
+    nativeObject = YAML.load('config.yaml')
+    jsonstr = JSON.stringify(nativeObject)
+    theJson = JSON.parse(jsonstr, null)
+
+    //根据配置文件，判断是否备份文件到本地
+    if (theJson.needBackUp === true) {
+        //备份到本地的路径名称
+        let dir = moment(Date.now()).format('YYYYMMDD')
+        //判断文件夹是否存在，若不存在则创建
+        fileExist(dir)
+        //备份文件到本地
+        //因为ctx.request.files在单个文件时无法遍历，故通过文件列表的长度进行判断
+        //若长度为1，则为单文件上传；长度大于1，为多文件上传
+        if (length == 1) {
+            //利用流来读取文件。如果读取小文件，我们可以使用fs.readFileSync读取，fs读取文件的时候，是将文件一次性读取到本地内存。
+            //而如果读取一个大文件，一次性读取会占用大量内存，效率很低，这个时候需要用流来读取。
+            //创建可读流
+            const reader = fs.createReadStream(files.path)
+
+            // 获取上传文件扩展名
+            //let filePath = path.join(__dirname, '') + `/${files.name}`
+            let filePath = path.join(dir) + `/${files.name}`
+            // 创建可写流
+            const upStream = fs.createWriteStream(filePath)
+            // 可读流通过管道写入可写流
+            reader.pipe(upStream)
+        } else {
+            for (const file of files) {
+                const reader = fs.createReadStream(file.path)
+                let filePath = path.join(__dirname, '') + `/${file.name}`
+                const upStream = fs.createWriteStream(filePath)
+                reader.pipe(upStream)
+            }
+
+        }
+
+    }
+
     ctx.body = {
         data: '文件上传成功!',
         statusCode: 200,
@@ -159,7 +215,14 @@ const fileList = async function (ctx) {
     // const userid = 101 // 使用zhangsan101测试
     const { userid } = ctx.state
     // const { index, size } = ctx.params
-    const files = await getFilesPageByUserID(userid)
+    const { filename } = ctx.request.body
+    let files = []
+    // 按文件名条件查询
+    if (filename != null) {
+        files = await getFileByFileNameAndUserID(userid, filename)
+    } else {
+        files = await getFilesPageByUserID(userid)
+    }
     ctx.body = {
         count: files.length,
         data: files,
@@ -231,10 +294,11 @@ const receSendFileList = async function (ctx) {
 
 // publish functions
 const filePublish = async function (ctx) {
-    const { useraccount, departmentID, fileList } = ctx.request.body// 绑定参数
+    const { useraccount } = ctx.state
+    const { departmentid, filelist } = ctx.request.body// 绑定参数
     // 判断发布权限
-    for (let i = 0; i < departmentID.length; i++) {
-        const temp = await getPublishPermission(useraccount, departmentID[i])
+    for (let i = 0; i < departmentid.length; i++) {
+        const temp = await getPublishPermission(useraccount, departmentid[i])
         if (temp === 0) {
             ctx.body = {
                 data: '权限错误',
@@ -247,16 +311,20 @@ const filePublish = async function (ctx) {
 
     // 新增发布记录(需要改为链上插入)
 
-    const res = await addFilePublishRecord(useraccount, fileList, departmentID)
+    const res = await addFilePublishRecord(useraccount, filelist, departmentid)
     ctx.body = {
         data: res,
         statusCode: 200,
     }
+
 }
 
 const checkPublishPermission = async function (ctx) {
-    const { useraccount, departmentID } = ctx.request.body
-    const result = await getPublishPermission(useraccount, departmentID)
+    const { useraccount } = ctx.state
+    //获取get请求的query参数
+    const { departmentid } = ctx.request.query
+
+    const result = await getPublishPermission(useraccount, departmentid)
     if (result === 0) {
         ctx.body = {
             data: '无该部门发布权限',
@@ -270,54 +338,50 @@ const checkPublishPermission = async function (ctx) {
     }
 }
 
+
+
 const waitPublishFileList = async function (ctx) {
-    // 绑定参数
-    const { body } = ctx.request
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
-    }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
-    }
-    const info = await getWaitPublishFileList(body.useraccount, index, size,query)
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+    // if (filename != null) {
+    //     let fileid = await getFileIdByFileName(filename)
+    //     console.log(fileid)
+    //     query['fileid'] = fileid
+    // }
+
+    const info = await getWaitPublishFileList(userid, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
+
 }
 
+
+
 const publishFileList = async function (ctx) {
-    const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
-    }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
-    }
-    const info = await getPublishFileList(body.useraccount, index, size,query)
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+
+    const info = await getPublishFileList(userid, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
+
 }
+
+
 
 // 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
-     //获取url参数
+    //获取url参数
     const params = url.parse(ctx.request.url, true).query
 
     // 通过文件id得到文件信息
@@ -327,17 +391,24 @@ const mySpaceDownFile = async function (ctx) {
     let file = await downIpfs(record.ipfshash, record.filename)
 
     //console.log("打印出buffer：",file) 
-    
+
     //读取配置文件，获取needBackUp字段
-    nativeObject = YAML.load('config.yaml');
-    
-    jsonstr = JSON.stringify(nativeObject);
-    theJson = JSON.parse(jsonstr, null);
-    
+    nativeObject = YAML.load('config.yaml')
+
+    jsonstr = JSON.stringify(nativeObject)
+    theJson = JSON.parse(jsonstr, null)
+
     //根据配置文件，判断是否备份文件到本地
-    if (theJson.needBackUp === true){
+    if (theJson.needBackUp === true) {
+        //备份到本地的路径名称
+        let dir = moment(Date.now()).format('YYYYMMDD')
+        //判断文件夹是否存在，若不存在则创建
+        fileExist(dir)
         //备份文件到本地
-        fs.writeFileSync(record.filename, file)
+        dist = path.join(dir,'/',record.filename)
+        console.log("路径",dist)
+        //fs.writeFileSync(record.filename, file)
+        fs.writeFileSync(dist, file)
 
     }
 
@@ -354,43 +425,58 @@ const mySpaceDownFile = async function (ctx) {
 
 
 
+
+
 const receAllPublishFileList = async function (ctx) {
-    const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
-    }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
-    }
-    const info = await getReceAllPublishFileList(body.useraccount, index, size,query)
+    const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+
+    const info = await getReceAllPublishFileList(userid, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
+
 }
 
+
+
 const recePublishFileList = async function (ctx) {
-    const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
+    //const { userid } = ctx.state
+    const { useraccount } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+
+    const info = await getRecePublishFileList(useraccount, index, size, query, filename)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
     }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
+
+}
+
+const approvalSendFilelist = async function (ctx) {
+    const { userid } = ctx.state
+    const { useraccount } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+
+    let res = await judgeWhetherUserisLeader(useraccount)
+    if (res === 0) {
+        ctx.body = {
+            data: '本用户非部门领导，如需更改请联系安全员',
+            statusCode: 403,
+        }
+        return
     }
-    const info = await getRecePublishFileList(body.useraccount, index, size,query)
+
+    const info = await getApprovalSendFilelist(useraccount, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -399,70 +485,200 @@ const recePublishFileList = async function (ctx) {
 }
 
 const approvalPublishFilelist = async function (ctx) {
-    const { body } = ctx.request// 绑定参数
-    const { index } = ctx.params
-    const { size } = ctx.params
-    const {file_name,department_name}=ctx.request.body
-    let query={}
-    if(file_name!=null ){
-        let fileid=await getFileIdByFileName(file_name)
-        query['fileid'] = fileid 
-    }
-    if(department_name!=null){
-        let departmentid=await getDepartmentIdByDepartmentName(department_name)
-        query['pubdeptid']=departmentid
-    }
-    let res = await judgeWhetherUserisLeader(body.useraccount)
-    if(res===0)
-    {
+    const { userid } = ctx.state
+    const { useraccount } = ctx.state
+    const { index, size } = ctx.params
+    const { filename } = ctx.request.body
+    let query = {}
+
+    let res = await judgeWhetherUserisLeader(useraccount)
+    if (res === 0) {
         ctx.body = {
             data: '本用户非部门领导，如需更改请联系安全员',
             statusCode: 403,
         }
         return
     }
-    const info = await getApprovalPublishFilelist(body.useraccount, index, size,query)
+
+    const info = await getApprovalPublishFilelist(useraccount, index, size, query, filename)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
 }
+
 const getAllDepartment = async function (ctx) {
-    let res
-    res = await getDepartAll()
+    let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
     //console.log(struct)
-    let output
+    let output = {}
     //找到一级部门
-    for(let i=0;i<len;i++){
-        if(struct[i].fatherid===0 && struct[i].departlevel===1){
-            output=struct[i]
+    for (let i = 0; i < len; i++) {
+        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
+            output = struct[i]
             break
         }
     }
     //找到二级部门
     var arr = []
-    for(let i=0;i<len;i++){
-        if(struct[i].fatherid===output.id && struct[i].departlevel===2){
+    for (let i = 0; i < len; i++) {
+        console.log('output:', output)
+        if (struct[i].fatherid === output.id && struct[i].departlevel === 2) {
             arr.push(struct[i])
         }
     }
-    output.departments=arr
+    output.departments = arr
     //找三级部门
-    let len2=output.departments.length
-    for(let i=0;i<len2;i++){
-        arr=[]
-        for(let j=0;j<len;j++){
-            if(struct[j].fatherid===output.departments[i].id && struct[j].departlevel===3){
+    let len2 = output.departments.length
+    for (let i = 0; i < len2; i++) {
+        arr = []
+        for (let j = 0; j < len; j++) {
+            if (struct[j].fatherid === output.departments[i].id && struct[j].departlevel === 3) {
                 arr.push(struct[j])
             }
         }
-        output.departments[i].departments=arr
+        output.departments[i].departments = arr
     }
+
+
+    // let output1 = [
+    //     {
+    //         "id": "1",
+    //         "createdat": "33243",
+    //         "updatedat": "21321",
+    //         "deletedat": null,
+    //         "fatherid": "0",
+    //         "departlevel": 1,
+    //         "departname": "南京晨光集团有限责任公司",
+    //         "departdesc": "",
+    //         "departorder": 100,
+    //         "orgid": "",
+    //         "usersendfile": "open",
+    //         "userviewfile": "open",
+    //         "users": null,
+    //         "departments": [
+    //             {
+    //                 "id": "ac03f0f9-96b2-4a62-8ef5-4dc33b1f12d1",
+    //                 "createdat": "2021-03-18 15:45:14",
+    //                 "updatedat": "2021-04-07 20:39:29.015875",
+    //                 "deletedat": null,
+    //                 "fatherid": "1",
+    //                 "departlevel": 2,
+    //                 "departname": "数据中心",
+    //                 "departdesc": "",
+    //                 "departorder": 99,
+    //                 "orgid": "",
+    //                 "usersendfile": "open",
+    //                 "userviewfile": "open",
+    //                 "users": null,
+    //                 "departments": []
+    //             },
+    //             {
+    //                 "id": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
+    //                 "createdat": "2021-04-17 20:00:17",
+    //                 "updatedat": "2021-04-17 20:00:17",
+    //                 "deletedat": null,
+    //                 "fatherid": "1",
+    //                 "departlevel": 2,
+    //                 "departname": "运维部",
+    //                 "departdesc": "",
+    //                 "departorder": 99,
+    //                 "orgid": "",
+    //                 "usersendfile": "open",
+    //                 "userviewfile": "open",
+    //                 "users": null,
+    //                 "departments": [
+    //                     {
+    //                         "id": "46d6ca01-bc72-4353-b582-5fa45fe6d653",
+    //                         "createdat": "2021-04-17 20:00:40",
+    //                         "updatedat": "2021-04-17 20:00:40",
+    //                         "deletedat": null,
+    //                         "fatherid": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
+    //                         "departlevel": 3,
+    //                         "departname": "区块链运维",
+    //                         "departdesc": "",
+    //                         "departorder": 98,
+    //                         "orgid": "",
+    //                         "usersendfile": "open",
+    //                         "userviewfile": "open",
+    //                         "users": null,
+    //                         "departments": []
+    //                     },
+    //                     {
+    //                         "id": "4d96518b-b8b8-44f8-8374-0ffcfbc4f088",
+    //                         "createdat": "2021-04-17 20:00:51",
+    //                         "updatedat": "2021-04-17 20:00:51",
+    //                         "deletedat": null,
+    //                         "fatherid": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
+    //                         "departlevel": 3,
+    //                         "departname": "大数据运维",
+    //                         "departdesc": "",
+    //                         "departorder": 98,
+    //                         "orgid": "",
+    //                         "usersendfile": "open",
+    //                         "userviewfile": "open",
+    //                         "users": null,
+    //                         "departments": []
+    //                     }
+    //                 ]
+    //             },
+    //             {
+    //                 "id": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
+    //                 "createdat": "2021-04-17 19:59:04",
+    //                 "updatedat": "2021-04-17 19:59:04",
+    //                 "deletedat": null,
+    //                 "fatherid": "1",
+    //                 "departlevel": 2,
+    //                 "departname": "研发部 ",
+    //                 "departdesc": "",
+    //                 "departorder": 99,
+    //                 "orgid": "",
+    //                 "usersendfile": "open",
+    //                 "userviewfile": "open",
+    //                 "users": null,
+    //                 "departments": [
+    //                     {
+    //                         "id": "56b77882-628a-406b-b8ca-4b8a8c3db37c",
+    //                         "createdat": "2021-04-17 19:59:36",
+    //                         "updatedat": "2021-04-27 21:15:50.477996",
+    //                         "deletedat": null,
+    //                         "fatherid": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
+    //                         "departlevel": 3,
+    //                         "departname": "客户端研发",
+    //                         "departdesc": "",
+    //                         "departorder": 98,
+    //                         "orgid": "",
+    //                         "usersendfile": "open",
+    //                         "userviewfile": "open",
+    //                         "users": null,
+    //                         "departments": []
+    //                     },
+    //                     {
+    //                         "id": "9167574a-ec37-49f0-bd72-e87b4e02b23a",
+    //                         "createdat": "2021-04-17 19:59:52",
+    //                         "updatedat": "2021-04-17 19:59:52",
+    //                         "deletedat": null,
+    //                         "fatherid": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
+    //                         "departlevel": 3,
+    //                         "departname": "服务端研发",
+    //                         "departdesc": "",
+    //                         "departorder": 98,
+    //                         "orgid": "",
+    //                         "usersendfile": "open",
+    //                         "userviewfile": "open",
+    //                         "users": null,
+    //                         "departments": []
+    //                     }
+    //                 ]
+    //             }
+    //         ]
+    //     }
+    // ]
+    // console.log("对比",output1)
     ctx.body = {
-        data: output,
+        data: [output],
         statusCode: 200,
     }
 }
@@ -486,6 +702,7 @@ module.exports = {
     sendFileList,
     receAllSendFileList,
     receSendFileList,
+    approvalSendFilelist,
     approvalPublishFilelist,
     getUsersByConditionPage,
     selectByCondition,
