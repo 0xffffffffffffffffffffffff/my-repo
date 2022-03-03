@@ -7,4 +7,7 @@ const {
 } = require('../controller/secadmin')
 
 router.post('/updatepassword', updatePassword)
+
+
+
 module.exports = router

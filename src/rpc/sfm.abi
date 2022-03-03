@@ -28,9 +28,9 @@
                 {"name":"usertotalspace","type":"int64"},
                 {"name":"loginfailures","type":"int64"},	
                 {"name":"uppasstime","type":"string"},
-                {"name":"createdat","type":"string"},
-                {"name":"updatedat","type":"string"},
-                {"name":"deletedat","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
                 {"name":"roles","type":"string"},
                 {"name":"salt","type":"string"}
             ]
@@ -53,8 +53,9 @@
                 {"name":"departdesc","type":"string"},
                 {"name":"departorder","type":"int64"},
                 {"name":"orgid","type":"string"},
-                {"name":"createdat","type":"string"},
-                {"name":"updatedat","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
                 {"name":"usersendfile","type":"string"},
                 {"name":"userviewfile","type":"string"},
                 {"name":"usersww","type":"string"},
@@ -73,9 +74,9 @@
             "base" : "",
             "fields": [
                 {"name": "id","type": "int64"},
-                {"name": "createdat","type": "string"},
-                {"name":"updatedat","type":"string"},
-                {"name":"deletedat","type":"string"},
+                {"name": "cat","type": "string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
                 {"name":"ipfshash","type":"string"},
                 {"name":"userid","type":"int64"},
                 {"name":"filename","type":"string"},
@@ -103,9 +104,9 @@
             "base" : "",
             "fields": [
                 {"name": "id","type": "int64"},
-                {"name": "createdat","type": "string"},
-                {"name":"updatedat","type":"string"},
-                {"name":"deletedat","type":"string"},
+                {"name": "cat","type": "string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
                 {"name": "namexx","type": "string"},
                 {"name": "permission","type": "string"},
                 {"name":"path","type":"string"},
@@ -142,9 +143,9 @@
                 {"name":"subapprover","type":"string"},
                 {"name":"fileapproval","type":"string"},
                 {"name":"maxclass","type":"string"},
-                {"name":"createdat","type":"string"},
-                {"name":"updatedat","type":"string"},
-                {"name":"deletedat","type":"string"}
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"}
             ]
         },
         {
@@ -173,10 +174,34 @@
                 {"name":"subapprover","type":"string"},
                 {"name":"fileapproval","type":"string"},
                 {"name":"maxclass","type":"string"},
-                {"name":"createdat","type":"string"},
-                {"name":"updatedat","type":"string"},
-                {"name":"deletedat","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
                 {"name":"senddeptid","type":"int64"}
+            ]
+        },
+        {
+            "name": "welog_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "welog",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name":"useraccount","type":"string"},
+                {"name": "username","type": "string"},
+                {"name": "loginip","type": "string"},
+                {"name":"acttime","type":"string"},
+                {"name":"act","type":"string"},
+                {"name":"description","type":"string"},
+                {"name":"result","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"}
             ]
         }
     ],
@@ -300,6 +325,11 @@
             "name": "destorysend",
             "type": "send_index",
             "ricardian_contract": ""
+        },
+        {
+            "name": "emplacewelog",
+            "type": "welog",
+            "ricardian_contract": ""
         }
     ],
     "tables": [
@@ -341,6 +371,13 @@
         {
             "name": "sends",
             "type": "send",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "welogs",
+            "type": "welog",
             "index_type": "i64",
             "key_names": ["id"],
             "key_types": ["int64"]

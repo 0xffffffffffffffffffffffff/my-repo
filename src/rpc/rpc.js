@@ -60,7 +60,7 @@ const getContract = async function (name) {
     console.log('abi:', abi)
 }
 
-const insertUserData = async function (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,createdat,updatedat,deletedat,roles,salt) {
+const insertUserData = async function (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) {
     const text = 'test of user'
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplaceuser(
@@ -81,9 +81,9 @@ const insertUserData = async function (id, uuid,username,useraccount,userpasswor
                 usertotalspace: usertotalspace,
                 loginfailures: loginfailures,
                 uppasstime: uppasstime,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 roles: roles,
                 salt: salt,
             },
@@ -96,7 +96,7 @@ const insertUserData = async function (id, uuid,username,useraccount,userpasswor
     })
 }
 
-const updateUserData = async function (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,createdat,updatedat,deletedat,roles,salt) {
+const updateUserData = async function (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) {
     const text = 'test of user'
     rpc.contract(contract.name).then((ctx) => {
         ctx.updateuser(
@@ -117,9 +117,9 @@ const updateUserData = async function (id, uuid,username,useraccount,userpasswor
                 usertotalspace: usertotalspace,
                 loginfailures: loginfailures,
                 uppasstime: uppasstime,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 roles: roles,
                 salt: salt,
             },
@@ -132,7 +132,7 @@ const updateUserData = async function (id, uuid,username,useraccount,userpasswor
     })
 }
 
-const insertDeptData = async function (id, fatherid,departlevel,departname,departdesc,departorder,orgid,createdat,updatedat,usersendfile,userviewfile,usersww,department) {
+const insertDeptData = async function (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) {
     const text = 'test of dept'
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplacedept(
@@ -144,8 +144,9 @@ const insertDeptData = async function (id, fatherid,departlevel,departname,depar
                 departdesc: departdesc,
                 departorder: departorder,
                 orgid: orgid,
-                createdat: createdat,
-                updatedat: updatedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 usersendfile: usersendfile,
                 userviewfile: userviewfile,
                 usersww: usersww,
@@ -161,7 +162,7 @@ const insertDeptData = async function (id, fatherid,departlevel,departname,depar
 }
 
 
-const updateDeptData = async function (id, fatherid,departlevel,departname,departdesc,departorder,orgid,createdat,updatedat,usersendfile,userviewfile,usersww,department) {
+const updateDeptData = async function (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) {
     const text = 'test of dept'
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatedept(
@@ -173,8 +174,9 @@ const updateDeptData = async function (id, fatherid,departlevel,departname,depar
                 departdesc: departdesc,
                 departorder: departorder,
                 orgid: orgid,
-                createdat: createdat,
-                updatedat: updatedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 usersendfile: usersendfile,
                 userviewfile: userviewfile,
                 usersww: usersww,
@@ -190,15 +192,15 @@ const updateDeptData = async function (id, fatherid,departlevel,departname,depar
 }
 
 
-const insertFileData = async function (id,createdat,updatedat,deletedat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) {
+const insertFileData = async function (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) {
     const text = 'test of file'
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplacefile(
             {
                 id: id,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 ipfshash: ipfshash,
                 userid: userid,
                 filename: filename,
@@ -222,15 +224,15 @@ const insertFileData = async function (id,createdat,updatedat,deletedat,ipfshash
     })
 }
 
-const updateFileData = async function (id,createdat,updatedat,deletedat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) {
+const updateFileData = async function (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) {
     const text = 'test of file'
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatefile(
             {
                 id: id,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 ipfshash: ipfshash,
                 userid: userid,
                 filename: filename,
@@ -254,15 +256,15 @@ const updateFileData = async function (id,createdat,updatedat,deletedat,ipfshash
     })
 }
 
-const insertPerData = async function (id,createdat,updatedat,deletedat,namexx,permission,path,method,createby,updateby,roles) {
+const insertPerData = async function (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) {
     const text = 'test of per'
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplaceper(
             {
                 id: id,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 namexx: namexx,
                 permission: permission,
                 path: path,
@@ -280,15 +282,15 @@ const insertPerData = async function (id,createdat,updatedat,deletedat,namexx,pe
     })
 }
 
-const updatePerData = async function (id,createdat,updatedat,deletedat,namexx,permission,path,method,createby,updateby,roles) {
+const updatePerData = async function (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) {
     const text = 'test of per'
     rpc.contract(contract.name).then((ctx) => {
         ctx.updateper(
             {
                 id: id,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 namexx: namexx,
                 permission: permission,
                 path: path,
@@ -306,7 +308,7 @@ const updatePerData = async function (id,createdat,updatedat,deletedat,namexx,pe
     })
 }
 
-const insertPubData = async function (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,createdat,updatedat,deletedat) {
+const insertPubData = async function (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) {
     const text = 'test of Pub'
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplacepub(
@@ -327,9 +329,9 @@ const insertPubData = async function (id,fileid,userid,publishdate,pubdeptid,val
                 subapprover: subapprover,
                 fileapproval: fileapproval,
                 maxclass: maxclass,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
             },
             { authorization: [contract.sender] },
         ).then((res) => {
@@ -340,7 +342,7 @@ const insertPubData = async function (id,fileid,userid,publishdate,pubdeptid,val
     })
 }
 
-const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,createdat,updatedat,deletedat) {
+const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) {
     const text = 'test of Pub'
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatepub(
@@ -361,9 +363,9 @@ const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,val
                 subapprover: subapprover,
                 fileapproval: fileapproval,
                 maxclass: maxclass,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
             },
             { authorization: [contract.sender] },
         ).then((res) => {
@@ -374,7 +376,7 @@ const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,val
     })
 }
 
-const insertSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,createdat,updatedat,deletedat,senddeptid) {
+const insertSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) {
     const text = 'test of Pub'
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplacesend(
@@ -394,9 +396,9 @@ const insertSendData = async function (id,fileid,userid,senddate,validtime,endda
                 subapprover: subapprover,
                 fileapproval: fileapproval,
                 maxclass: maxclass,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 senddeptid: senddeptid,
             },
             { authorization: [contract.sender] },
@@ -408,7 +410,7 @@ const insertSendData = async function (id,fileid,userid,senddate,validtime,endda
     })
 }
 
-const updateSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,createdat,updatedat,deletedat,senddeptid) {
+const updateSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) {
     const text = 'test of Pub'
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatesend(
@@ -428,9 +430,9 @@ const updateSendData = async function (id,fileid,userid,senddate,validtime,endda
                 subapprover: subapprover,
                 fileapproval: fileapproval,
                 maxclass: maxclass,
-                createdat: createdat,
-                updatedat: updatedat,
-                deletedat: deletedat,
+                cat: cat,
+                uat: uat,
+                dat: dat,
                 senddeptid: senddeptid,
             },
             { authorization: [contract.sender] },
@@ -444,7 +446,7 @@ const updateSendData = async function (id,fileid,userid,senddate,validtime,endda
 
 const insertLogData = async function (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) {
 	rpc.contract(contract.name).then((ctx) => {
-        ctx.emplacelog(
+        ctx.emplacewelog(
             {
                 id: id,
                 useraccount: useraccount,
@@ -460,9 +462,9 @@ const insertLogData = async function (id,useraccount,username,loginip,acttime,ac
             },
             { authorization: [contract.sender] },
         ).then((res) => {
-            console.log('Log插入成功', res)
+            console.log('welog插入成功', res)
         }).catch((err) => {
-            console.log('Log插入失败', err)
+            console.log('welog插入失败', err)
         })
     })
 }
@@ -492,19 +494,19 @@ const main = async function (params) {
     await getContract('sfm')
 
     // 调用合约
-    await insertUserData(1,"0000001","zhangsan","0000001","1234567890",1,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
-    //await updateUserData(1,"0000001","update","0000001","1234567890",1,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
-    await insertDeptData(1,11,1,"测试部","node：用于测试",1,"org01","","update","send","view","users","department",)
-    //await updateDeptData(1,11,1,"update","node：用于测试",1,"org01","","update","send","view","users","department",)
-    await insertFileData(1,"createdat","updatedat","deletedat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
+    //await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
+    //await updateUserData(11,"0000001","update","0000001","1234567890",1,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
+    //await insertDeptData(1,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
+    //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
+    //await insertFileData(1,"cat","uat","dat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
     //await updateFileData(1,"createdat","updatedat","deletedat","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
-    await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
-    //await updatePerData(1,"aa","bb","11","update","33","44","55","66","77","88",)
-    await insertPubData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+    //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
+    //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
+    //await insertPubData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
     //await updatePubData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
-    await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+    //await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
-
+    await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
     // 查看合约数据
     await fetchData()
 }
@@ -524,3 +526,5 @@ module.exports = {
     insertLogData,
     main,
 }
+
+
