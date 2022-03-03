@@ -1,106 +1,65 @@
 const { Sequelize, DataTypes } = require('sequelize')
 const path = require('path')
 
-const syslogDbPath = path.resolve(__dirname, '../../db/sfm-server.db')
+const syslogDbPath = path.resolve(__dirname, '../../db/SFM.db')
 const sequelize = new Sequelize({
     dialect: 'sqlite',
     storage: syslogDbPath,
 })
 
 
-const SysLog = sequelize.define('syslog', {
-    id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      primaryKey: true
-    },
-    fileid: {
-      type: DataTypes.INTEGER,
-      allowNull: true
-    },
-    userid: {
-      type: DataTypes.INTEGER,
-      allowNull: true
-    },
-    senddeptid: {
-      type: DataTypes.INTEGER,
-      allowNull: true
-    },
-    senddate: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    validtime: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    enddate: {
-      type: DataTypes.INTEGER,
-      allowNull: true
-    },
-    receiver: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    status: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    detail: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    approvehis: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    comments: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    approver: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    subapprover: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    fileapproval: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    maxclass: {
-      type: DataTypes.STRING(256),
-      allowNull: true
-    },
-    createdat: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    updatedat: {
-      type: DataTypes.DATE,
-      allowNull: true
-    },
-    deletedat: {
-      type: DataTypes.DATE,
-      allowNull: true
-    }
-  }, {
-    sequelize,
-    tableName: 'send',
-    timestamps: false,
-    indexes: [
-      {
-        name: "PRIMARY",
-        unique: true,
-        using: "BTREE",
-        fields: [
-          { name: "id" },
-        ]
-      },
-    ]
-  })
+const SysLog = sequelize.define('welog', {
+  useraccount: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  username: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  loginip: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  acttime: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  act: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  description: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  result: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  cat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  uat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  dat: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  id: {
+    autoIncrement: true,
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    primaryKey: true
+  }
+}, {
+  sequelize,
+  tableName: 'welog',
+  timestamps: true
+});
 
 
 
