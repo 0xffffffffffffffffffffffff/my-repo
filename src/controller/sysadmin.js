@@ -8,6 +8,12 @@ const {
     getDepartAll,
 } = require('../service/department')
 
+const {
+    getUserByCondition,
+} = require('../service/user')
+
+const { Sequelize } = require('sequelize')
+
 
 // 添加用户
 const addUserInfo = async function (ctx) {
@@ -47,7 +53,7 @@ const DeleteUserInfo = async function (ctx) {
     }
 }
 
-//获取所有部门信息
+//获取所有部门信息(以嵌套结构体形式返回)  //组织机构管理模块用到这个功能(以结构体形式显示所有部门)
 const getAllDepartment = async function (ctx) {
     let res = await getDepartAll()
     let len = res.length
@@ -88,9 +94,105 @@ const getAllDepartment = async function (ctx) {
     }
 }
 
+//获取所有部门信息(以列表形式返回)  //添加用户页面和编辑用户的选择所在部门会用到这个函数
+const getDepartmentList = async function (ctx) {
+    let res = await getDepartAll()
+    let len = res.length
+    let struct = JSON.parse(JSON.stringify(res))
+    //console.log(struct)
+    let output = []
+    //遍历所有部门加入到output数组中
+    for (let i = 0; i < len; i++) {       
+            output.push(struct[i])
+    }
+    ctx.body = {
+        data: output,
+        statusCode: 200,
+    }
+}
+
+
+//获取一级部门 //添加部门时，父级机构一栏时显示
+const getTopDepartmentInfo = async function (ctx) {
+    let res = await getDepartAll()
+    let len = res.length
+    let struct = JSON.parse(JSON.stringify(res))
+    //console.log(struct)
+    let output = {}
+    //找到一级部门
+    for (let i = 0; i < len; i++) {
+        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
+            output = struct[i]
+            break
+        }
+    }
+    console.log("一级部门列表",output)
+
+    ctx.body = {
+        data: output,
+        statusCode: 200,
+    }
+}
+
+
+//获取二级部门 //添加部门时，当机构等级选择为3级时，父级机构一栏会显示二级部门
+const getDepartment = async function (ctx) {
+    let res = await getDepartAll()
+    let len = res.length
+    let struct = JSON.parse(JSON.stringify(res))
+    //console.log(struct)
+    let output = []
+    //找到一级部门
+    for (let i = 0; i < len; i++) {
+        if ( struct[i].departlevel === 2) {
+            output.push(struct[i])
+        }
+    }
+    
+    ctx.body = {
+        data: output,
+        statusCode: 200,
+    }
+}
+
+//多条件查询用户
+const getUsersByConditionPage = async function (ctx) {
+    //const { userid } = ctx.state
+    const { index, size } = ctx.params
+    const { username, useraccount} = ctx.request.body
+
+    const { Op } = Sequelize
+
+    
+    let query = []
+    
+    if (username != null) {
+        query.push({
+            username:  {[Op.like]:`%${username}%`}
+        })
+    }
+    if (useraccount != null) {
+        query.push({
+            useraccount:  {[Op.like]:`%${useraccount}%`}
+        })
+    }
+
+    const info = await getUserByCondition(index, size, query)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
+    }
+
+}
+
 module.exports = {
     addUserInfo,
     updateUsersInfo,
     DeleteUserInfo,
     getAllDepartment,
+    getTopDepartmentInfo,
+    getDepartment,
+    getUsersByConditionPage,
+    getDepartmentList
 }

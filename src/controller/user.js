@@ -9,6 +9,7 @@ const jwt = require('../middleware/jwt')
 const YAML = require('yamljs')
 const path = require('path')
 const moment = require('moment')
+const { Sequelize } = require('sequelize')
 const {
     getFileIdByFileName,
     getFilesPageByFileName
@@ -19,7 +20,8 @@ const {
     getUserInfo,
     getUserInfoByCondition,
     getPublishPermission,
-    judgeWhetherUserisLeader
+    judgeWhetherUserisLeader,
+    getUserByCondition
 } = require('../service/user')
 
 const {
@@ -103,6 +105,8 @@ const getCurrentUser = async function (ctx) {
         statusCode: 200,
     }
 }
+
+//该函数疑似无用
 const selectByCondition = async function (ctx) {
     const { departmentname, user_name, user_type } = ctx.request.body
     console.log(user_name, user_type)
@@ -124,23 +128,40 @@ const selectByCondition = async function (ctx) {
         statusCode: 200
     }
 }
+
 const getUsersByConditionPage = async function (ctx) {
     const { index, size } = ctx.params
-    const { department_name, username, usertype } = ctx.request.body
+    const { departname, username, usertype, departmentid } = ctx.request.body
     console.log(username, usertype)
-    const query = {}
-    // 前端传的是department_name，能否改成departmen_id ?
-    // if (department_name != null) {
-    //     query['departmentid'] = department_name
+    // const query = {}
+    // // 前端传的是department_name，能否改成departmen_id ?
+    // // if (department_name != null) {
+    // //     query['departmentid'] = department_name
+    // // }
+    // if (username != null) {
+    //     query.username = username
     // }
+    // if (usertype != null) {
+    //     query.usertype = usertype
+    // }
+
+    const { Op } = Sequelize
+
+    
+    let query = []
+      
     if (username != null) {
-        query.username = username
+        query.push({
+            username:  {[Op.like]:`%${username}%`}
+        })
     }
     if (usertype != null) {
-        query.usertype = usertype
+        query.push({
+            usertype:  {[Op.like]:`%${usertype}%`}
+        })
     }
-    console.log('getUserInfoByCondition', index, size, query, username)
-    const info = await getUserInfoByCondition(index, size, query)
+    //console.log('getUserInfoByCondition', index, size, query, username)
+    const info = await getUserInfoByCondition(index, size, query, departname)
     ctx.body = {
         data: info,
         statusCode: 200,

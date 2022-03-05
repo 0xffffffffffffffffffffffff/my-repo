@@ -3,6 +3,8 @@ const { Sequelize, DataTypes } = require('sequelize')
 const User = require('../models/user')
 const Department = require('../models/department')
 
+//const { Op } = Sequelize
+
 const getUserAll = async function () {
     return await User.findAll()
 }
@@ -15,15 +17,15 @@ const getUserInfo = async function (query) {
     return await User.findOne({ where: query })
 }
 
-const getUserInfoByCondition = async function (index, size, query) {
-    const result = await User.findAll({
-        where: query,
-        offset: (index - 1) * size,
-        limit: size,
-    })
-    // console.log(result)
-    return result
-}
+// const getUserInfoByCondition = async function (index, size, query) {
+//     const result = await User.findAll({
+//         where: query,
+//         offset: (index - 1) * size,
+//         limit: size,
+//     })
+//     // console.log(result)
+//     return result
+// }
 
 // 获取发布权限，若有该部门发布权限则返回1否则为0
 const getPublishPermission = async function (useraccount, id) {
@@ -49,17 +51,98 @@ const getUserDepartmentIdByAccount = async function (useraccount) {
 
 const judgeWhetherUserisLeader = async function (useraccount) {
     const { Op } = Sequelize
-    const userres = await User.findOne({ 
-        where: { useraccount :useraccount,
-                 usertype :{
-                        // 模糊查询
-                        [Op.like]:'%' +'领导' + '%'
-                      }
-        } 
+    const userres = await User.findOne({
+        where: {
+            useraccount: useraccount,
+            usertype: {
+                // 模糊查询
+                [Op.like]: '%' + '领导' + '%'
+            }
+        }
     })
     console.log(userres)
-    if (userres!=null)return 1
+    if (userres != null) return 1
     return 0
+}
+
+const getUserByCondition = async function (index, size, query) {
+    
+    //设置外键User.departmentid->Department.id
+    User.hasMany(Department, { foreignKey: 'id', sourceKey: 'departmentid' })
+    
+    const { Op } = Sequelize
+
+    const result = await User.findAll({
+        where: {
+            [Op.and]:[
+                query,
+                {[Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }]} }
+            ]
+        },
+        include: [{
+            model: Department,
+            required: true,
+            attributes: ['departname']
+        }],
+        offset: (index - 1) * size,
+        limit: size,
+        raw: true
+    })
+    return result
+
+}
+
+//比上面一个函数多传了departname，因为departname无法在user中模糊查询，故重新写如下函数
+const getUserInfoByCondition = async function (index, size, query, departname) {
+    //设置外键User.departmentid->Department.id
+    User.hasMany(Department, { foreignKey: 'id', sourceKey: 'departmentid' })
+    
+    const { Op } = Sequelize
+    if (departname != null){
+        const result = await User.findAll({
+            where: {
+                [Op.and]:[
+                    query,
+                    {[Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }]} }
+                ]
+            },
+            include: [{
+                model: Department,
+                required: true,
+                attributes: ['departname'],
+                'where': {
+                    //模糊查询
+                    departname: { [Sequelize.Op.like]: `%${departname}%` }
+                }
+            }],
+            offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
+        return result
+
+    }else{
+        const result = await User.findAll({
+            where: {
+                [Op.and]:[
+                    query,
+                    {[Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }]} }
+                ]
+            },
+            include: [{
+                model: Department,
+                required: true,
+                attributes: ['departname']
+            }],
+            offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
+        return result
+
+    }
+
+    
 }
 
 
@@ -71,5 +154,6 @@ module.exports = {
     getUserInfoByCondition,
     getPublishPermission,
     getUserDepartmentIdByAccount,
-    judgeWhetherUserisLeader
+    judgeWhetherUserisLeader,
+    getUserByCondition
 }
