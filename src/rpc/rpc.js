@@ -8,8 +8,8 @@ const log = console.log.bind(console)
 const testInfo = {
     chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',
     keyProvider: '5KQwrPbwdL6PhXujxW37FSSQZ1JiwsST4cqQzDeyXtP79zkvFD3',
-    //httpEndpoint: 'http://192.168.112.128:8888',
-    httpEndpoint: 'http://127.0.0.1:8888',
+    httpEndpoint: 'http://192.168.57.128:8888',
+    //httpEndpoint: 'http://127.0.0.1:8888',
 }
 
 // 创建 fibos rpc
@@ -506,7 +506,7 @@ const main = async function (params) {
     //await updatePubData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
     //await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
-    await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
+    //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
     // 查看合约数据
     await fetchData()
 }
@@ -524,7 +524,7 @@ module.exports = {
     insertSendData,
     updateSendData,
     insertLogData,
-    __main,
+    main,
 }
 
 
