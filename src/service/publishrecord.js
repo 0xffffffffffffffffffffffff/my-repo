@@ -8,6 +8,7 @@ const Department = require('../models/department')
 const { query } = require('koa/lib/request')
 const User = require('../models/user')
 const { getDepartmentIdAndFatherDepartmentID } = require('./department')
+const rpc = require('../rpc/rpc')
 
 const getPublishRecordAll = async function () {
     return await PublishRecord.findAll()
@@ -43,15 +44,8 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
         const fileid = await getFileIdByFileName(fileList[i].filename)
         console.log(fileid)
         for (let j = 0; j < departmentId.length; j++) {
-            await PublishRecord.create({
-                id: random(11, { letters: false }),
-                userid,
-                fileid,
-                pubdeptid: departmentId[j],
-                status,
-                maxclassification: maxcls,
-                fileapproval,
-            })
+            let id = Number(random(11, {letters: false}))
+            await rpc.insertPubData(id,fileList[i].fileid,userid,Date.now().toString(),departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"")
         }
     }
     // 需要改为链上的添加，id通过雪花id生成

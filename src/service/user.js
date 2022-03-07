@@ -49,6 +49,11 @@ const getUserDepartmentIdByAccount = async function (useraccount) {
     return userres.getDataValue('departmentid')
 }
 
+// user.id->user.departmentid
+const getUserDepartmentIdById = async function (id) {
+    const userres = await User.findOne({ where: { id } })
+    return userres.getDataValue('departmentid')
+}
 const judgeWhetherUserisLeader = async function (useraccount) {
     const { Op } = Sequelize
     const userres = await User.findOne({
@@ -155,5 +160,6 @@ module.exports = {
     getPublishPermission,
     getUserDepartmentIdByAccount,
     judgeWhetherUserisLeader,
-    getUserByCondition
+    getUserByCondition,
+    getUserDepartmentIdById
 }
