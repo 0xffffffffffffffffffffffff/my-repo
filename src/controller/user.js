@@ -131,23 +131,11 @@ const selectByCondition = async function (ctx) {
 
 const getUsersByConditionPage = async function (ctx) {
     const { index, size } = ctx.params
-    const { departname, username, usertype, departmentid } = ctx.request.body
+    const { departname, username, usertype } = ctx.request.body
     console.log(username, usertype)
-    // const query = {}
-    // // 前端传的是department_name，能否改成departmen_id ?
-    // // if (department_name != null) {
-    // //     query['departmentid'] = department_name
-    // // }
-    // if (username != null) {
-    //     query.username = username
-    // }
-    // if (usertype != null) {
-    //     query.usertype = usertype
-    // }
-
+    
     const { Op } = Sequelize
 
-    
     let query = []
       
     if (username != null) {
