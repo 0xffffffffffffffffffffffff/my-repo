@@ -39,7 +39,8 @@ const {
     getSendFileList,
     getReceAllSendFileList,
     getReceSendFileList,
-    getApprovalSendFilelist
+    getApprovalSendFilelist,
+    approveSendFile
 } = require('../service/sendrecord')
 
 const {
@@ -702,6 +703,41 @@ const getAllDepartment = async function (ctx) {
         statusCode: 200,
     }
 }
+// publish functions
+const approvalSendFile = async function (ctx) {
+    const { useraccount } = ctx.state
+    const { sendrecordid, comments, result } = ctx.request.body// 绑定参数
+    // 判断审批权限
+    if(judgeWhetherUserisLeader(useraccount)){
+        console.log('权限检查通过')
+    }else{
+        ctx.body = {
+            data: "非部门管理员",
+            statusCode: 403,
+        }
+    }
+    
+    const res = await approveSendFile(useraccount,sendrecordid, comments, result)
+
+    if(res=="审批记录已更新，请刷新页面"){
+        ctx.body = {
+            data: "审批记录已更新，请刷新页面",
+            statusCode: 202,
+        }
+    }else if(res=="审批完成"){
+        ctx.body = {
+            data: "审批完成",
+            statusCode: 200,
+        }
+    }else{
+        if(res=="审批超时"){
+            ctx.body = {
+                data: "审批超时",
+                statusCode: 500,
+            }
+        }
+    }
+}
 module.exports = {
     userAll,
     userLogin,
@@ -726,5 +762,6 @@ module.exports = {
     approvalPublishFilelist,
     getUsersByConditionPage,
     selectByCondition,
-    getAllDepartment
+    getAllDepartment,
+    approvalSendFile
 }

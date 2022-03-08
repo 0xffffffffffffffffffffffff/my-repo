@@ -48,7 +48,7 @@ router.post('/recepubfilelist/:index/:size', authToken, user.recePublishFileList
 // //------------------审核文件（领导）------------------
 router.post("/approval/sendfilelist/:index/:size", authToken, user.approvalSendFilelist)       // 文件发送审批列表
 router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPublishFilelist) // 文件发布审批列表
-// router.post("/approval/sendfile", approvalSendFile)                            // 文件发送审批
+router.post("/approval/sendfile", authToken, user.approvalSendFile)                            // 文件发送审批
 // router.post("/approval/publishfile", approvalPublishFile)                      // 文件发布审批
 
 // router.get('/alldepart', depertall)

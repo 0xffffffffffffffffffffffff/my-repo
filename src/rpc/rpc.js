@@ -412,6 +412,7 @@ const insertSendData = async function (id,fileid,userid,senddate,validtime,endda
 
 const updateSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) {
     const text = 'test of Pub'
+    console.log(id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid)
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatesend(
             {
@@ -514,7 +515,7 @@ const main = async function (params) {
 const init = async function (params) {
 
     // 初始化一些测试数据
-    await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"领导","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     await insertUserData(2,"0000002","zhangsan02","0000002","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     await insertUserData(3,"0000003","zhangsan03","0000003","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     await insertUserData(4,"0000004","zhangsan04","0000004","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
@@ -532,7 +533,7 @@ const init = async function (params) {
     //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
     //await insertPubData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
     //await updatePubData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
-    //await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+    await insertSendData(1,1,1,Date.now().toString(),"","","zhangsan02","1","","","","","","1","1",Date.now().toString(),Date.now().toString(),"",1)
     //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
     // 查看合约数据
