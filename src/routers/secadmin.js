@@ -28,7 +28,7 @@ router.post("/getallusers2/:index/:size",authToken, secadmin.getUsersByCondition
 
 
 
-// secadmin.GET("/alldepartmentlist", handlers.GetAllDepartment) // 查询部门信息，以递归的形式返回（包括一级部门）
+router.get("/alldepartmentlist", authToken, secadmin.getAllDepartment) // 查询部门信息，以递归的形式返回（包括一级部门）
 
 
 
