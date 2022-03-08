@@ -65,7 +65,6 @@ const judgeWhetherUserisLeader = async function (useraccount) {
             }
         }
     })
-    console.log(userres)
     if (userres != null) return 1
     return 0
 }
@@ -231,5 +230,6 @@ module.exports = {
     judgeWhetherUserisLeader,
     getUserByCondition,
     getUserDepartmentIdById,
-    getUserInfoByConditionPage
+    getUserInfoByConditionPage,
+
 }

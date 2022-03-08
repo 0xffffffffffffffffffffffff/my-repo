@@ -210,6 +210,30 @@ const checkSendRecord = async function (confirm) {
     }
     return false
 }
+const approveSendFile = async function (useraccount,sendrecordid, comments, result) {
+    const { Op } = Sequelize
+    const fresult = await SendRecord.findAll({
+        where: { id:sendrecordid, status: '1',[Op.not]: { fileapproval: '0'}} // 查询条件：status为1为待审批
+    })
+    console.log(fresult)
+    console.log(fresult.length)
+    if(fresult.length===0){
+        return "审批记录已更新，请刷新页面"
+    }
+    let time = Date.now().toString()
+    if(result==="通过"){
+        await rpc.updateSendData(sendrecordid,0,0,"","","","","2","审批通过","",comments,useraccount+",","","","","",time,"",0)
+    }else{
+        await rpc.updateSendData(sendrecordid,0,0,"","","","","3","审批不通过","",comments,useraccount+",","","","","",time,"",0)
+    }
+    for(let i=0;i<10;i++){
+        if(await SendRecord.findOne({where:{id:sendrecordid,uat:time}}).length!=0){
+            return "审批完成"
+        }
+        sleep.msleep(100)
+    }
+    return "审批超时"
+}
 module.exports = {
     getSendRecordAll,
     addFileSendRecord,
@@ -218,5 +242,6 @@ module.exports = {
     getReceAllSendFileList,
     getReceSendFileList,
     getApprovalSendFilelist,
-    checkSendRecord
+    checkSendRecord,
+    approveSendFile
 }
