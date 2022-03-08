@@ -259,7 +259,6 @@ const sendRecordAll = async function (ctx) {
 }
 
 const fileSend = async function (ctx) {
-    // const userid = 101 // 使用zhangsan101测试
     const { userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
     const res = await addFileSendRecord(userid, filelist, receiver)

@@ -35,12 +35,12 @@ const addFileSendRecord = async function (userid, fileList, receivers) {
     }
     var did=getUserDepartmentIdById(userid)
     for (let i = 0; i < fileList.length; i++) {
-        console.log(fileList[i].filename)
+        //console.log(fileList[i].filename)
         const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
-        console.log(fileid)
+        //console.log(fileid)
         for (let j = 0; j < receivers.length; j++) {
             let id = Number(random(11, {letters: false}))
-            rpc.insertSendData(id,fileList[i].fileid,userid,Date.now().toString(),"","",receivers[j],status,"","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"",did)
+            rpc.insertSendData(id,fileid,userid,Date.now().toString(),"","",receivers[j],status,"","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"",did)
         }
     }
     // 需要改为链上的添加，id通过雪花id生成
