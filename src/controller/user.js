@@ -1,5 +1,5 @@
 const url = require('url')
-
+const sleep = require('sleep');
 const createError = require('http-errors')
 const fs = require('fs')
 const Duplex = require('stream').Duplex
@@ -250,10 +250,18 @@ const fileSend = async function (ctx) {
     const { userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
     const res = await addFileSendRecord(userid, filelist, receiver)
-    ctx.body = {
-        data: res,
-        statusCode: 200,
+    if(res=="添加发送记录失败"){
+        ctx.body = {
+            data: "文件发送失败",
+            statusCode: 500,
+        }
+    }else{
+        ctx.body = {
+            data: "文件发送成功",
+            statusCode: 200,
+        }
     }
+    
 }
 
 const waitSendFileList = async function (ctx) {
@@ -316,15 +324,19 @@ const filePublish = async function (ctx) {
         }
     }
     console.log('权限检查通过')
-
-    // 新增发布记录(需要改为链上插入)
-
+    
     const res = await addFilePublishRecord(useraccount, filelist, departmentid)
-    ctx.body = {
-        data: res,
-        statusCode: 200,
+    if(res=="添加发布记录失败"){
+        ctx.body = {
+            data: "文件发布失败",
+            statusCode: 500,
+        }
+    }else{
+        ctx.body = {
+            data: "文件发布成功",
+            statusCode: 200,
+        }
     }
-
 }
 
 const checkPublishPermission = async function (ctx) {

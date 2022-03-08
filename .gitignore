@@ -105,3 +105,5 @@ dist
 
 # database files
 db/*.db
+db/data*
+

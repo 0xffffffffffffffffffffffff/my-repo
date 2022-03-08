@@ -5,6 +5,7 @@ const { getFilesByUserIDAndHash } = require('./file')
 const File = require('../models/file')
 const Department = require('../models/department')
 const User = require('../models/user')
+const sleep = require('sleep');
 const { getUserIdByAccount, getUserDepartmentIdByAccount, getUserDepartmentIdById } = require('./user')
 const rpc = require('../rpc/rpc')
 const getSendRecordAll = async function () {
@@ -33,18 +34,22 @@ const addFileSendRecord = async function (userid, fileList, receivers) {
             status = '1'
         }
     }
-    var did=getUserDepartmentIdById(userid)
+    var did=await getUserDepartmentIdById(userid)
+    var confirm=[]//待确认数组
     for (let i = 0; i < fileList.length; i++) {
         //console.log(fileList[i].filename)
         const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
         //console.log(fileid)
         for (let j = 0; j < receivers.length; j++) {
             let id = Number(random(11, {letters: false}))
-            rpc.insertSendData(id,fileid,userid,Date.now().toString(),"","",receivers[j],status,"","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"",did)
+            confirm.push(id)
+            await rpc.insertSendData(id,fileid,userid,Date.now().toString(),"","",receivers[j],status,"","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"",did)//rpc调用创建记录
         }
     }
-    // 需要改为链上的添加，id通过雪花id生成
-    return '添加记录成功'
+    if(await checkSendRecord(confirm)){
+        return "添加发送记录成功"
+    }
+    return "添加发送记录失败"
 }
 
 const getWaitSendFileList = async function (userid, index, size) {
@@ -187,10 +192,23 @@ const getApprovalSendFilelist = async function (useraccount, index, size, query,
 
     }
 
-    
 
+}
+const checkSendRecord = async function (confirm) {
     
-
+    for(let i=0;i<10;i++){
+        var flag = 1
+        for(let j=0;j<confirm.length;j++){
+            if(await SendRecord.findOne({where:{id:confirm[j]}}).length==0){
+                flag=0
+            }
+        }
+        if(flag==1){
+            return true
+        }
+        sleep.msleep(100)
+    }
+    return false
 }
 module.exports = {
     getSendRecordAll,
@@ -199,5 +217,6 @@ module.exports = {
     getSendFileList,
     getReceAllSendFileList,
     getReceSendFileList,
-    getApprovalSendFilelist
+    getApprovalSendFilelist,
+    checkSendRecord
 }
