@@ -5,8 +5,8 @@ const { getFilesByUserIDAndHash } = require('./file')
 const File = require('../models/file')
 const Department = require('../models/department')
 const User = require('../models/user')
-const { getUserIdByAccount, getUserDepartmentIdByAccount } = require('./user')
-
+const { getUserIdByAccount, getUserDepartmentIdByAccount, getUserDepartmentIdById } = require('./user')
+const rpc = require('../rpc/rpc')
 const getSendRecordAll = async function () {
     return await SendRecord.findAll()
 }
@@ -33,21 +33,14 @@ const addFileSendRecord = async function (userid, fileList, receivers) {
             status = '1'
         }
     }
-
+    var did=getUserDepartmentIdById(userid)
     for (let i = 0; i < fileList.length; i++) {
-        console.log(fileList[i].filename)
+        //console.log(fileList[i].filename)
         const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
-        console.log(fileid)
+        //console.log(fileid)
         for (let j = 0; j < receivers.length; j++) {
-            await SendRecord.create({
-                id: random(11, { letters: false }),
-                userid,
-                fileid,
-                receiver: receivers[i],
-                status,
-                maxclassification: maxcls,
-                fileapproval,
-            })
+            let id = Number(random(11, {letters: false}))
+            rpc.insertSendData(id,fileid,userid,Date.now().toString(),"","",receivers[j],status,"","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"",did)
         }
     }
     // 需要改为链上的添加，id通过雪花id生成

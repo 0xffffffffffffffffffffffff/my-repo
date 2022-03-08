@@ -16,7 +16,7 @@ const { authToken } = require('../middleware/jwt')
 
 
 
-//router.post('/adduser', addUserInfo)
+router.post('/adduser', sysadmin.addUserInfo)
 
 //router.post('/updateuser', updateUsersInfo)
 
