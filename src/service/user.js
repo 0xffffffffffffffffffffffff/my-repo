@@ -71,17 +71,17 @@ const judgeWhetherUserisLeader = async function (useraccount) {
 }
 
 const getUserByCondition = async function (index, size, query) {
-    
+
     //设置外键User.departmentid->Department.id
     User.hasMany(Department, { foreignKey: 'id', sourceKey: 'departmentid' })
-    
+
     const { Op } = Sequelize
 
     const result = await User.findAll({
         where: {
-            [Op.and]:[
+            [Op.and]: [
                 query,
-                {[Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }]} }
+                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
             ]
         },
         include: [{
@@ -97,18 +97,19 @@ const getUserByCondition = async function (index, size, query) {
 
 }
 
-//比上面一个函数多传了departname，因为departname无法在user中模糊查询，故重新写如下函数
+//sysadmin下的多条件查询用户
+//比user端的多条件查询用户多传了departname，因为departname无法在user中模糊查询，故重新写如下函数
 const getUserInfoByCondition = async function (index, size, query, departname) {
     //设置外键User.departmentid->Department.id
     User.hasMany(Department, { foreignKey: 'id', sourceKey: 'departmentid' })
-    
+
     const { Op } = Sequelize
-    if (departname != null){
+    if (departname != null) {
         const result = await User.findAll({
             where: {
-                [Op.and]:[
+                [Op.and]: [
                     query,
-                    {[Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }]} }
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
                 ]
             },
             include: [{
@@ -126,12 +127,12 @@ const getUserInfoByCondition = async function (index, size, query, departname) {
         })
         return result
 
-    }else{
+    } else {
         const result = await User.findAll({
             where: {
-                [Op.and]:[
+                [Op.and]: [
                     query,
-                    {[Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }]} }
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
                 ]
             },
             include: [{
@@ -147,7 +148,75 @@ const getUserInfoByCondition = async function (index, size, query, departname) {
 
     }
 
-    
+
+}
+
+//secadmin下的多条件查询用户
+//需要在前端同时获取部门名和机构名（父级部门名），故需要将department表定义自身关联
+const getUserInfoByConditionPage = async function (index, size, query, departname) {
+    //外键定义在model层（全局）
+
+    const { Op } = Sequelize
+    if (departname != null) {
+        const result = await User.findAll({
+            where: {
+                [Op.and]: [
+                    query,
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+                ]
+            }
+            ,
+            include: [
+                {
+                    model: Department,
+                    include: [{
+                        model: Department,
+                        as: 'fatherdepart',
+                        attributes: ['departname']
+                    }],
+                    as: 'userdepart',
+                    required: true,
+                    attributes: ['departname']
+                }
+            ],
+            offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
+        return result
+
+    } else {
+
+        const result = await User.findAll({
+            where: {
+                [Op.and]: [
+                    query,
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+                ]
+            }
+            ,
+            include: [
+                {
+                    model: Department,
+                    include: [{
+                        model: Department,
+                        as: 'fatherdepart',
+                        attributes: ['departname']
+                    }],
+                    as: 'userdepart',
+                    required: true,
+                    attributes: ['departname']
+                }
+            ],
+            offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
+        return result
+
+    }
+
+
 }
 
 
@@ -161,5 +230,6 @@ module.exports = {
     getUserDepartmentIdByAccount,
     judgeWhetherUserisLeader,
     getUserByCondition,
-    getUserDepartmentIdById
+    getUserDepartmentIdById,
+    getUserInfoByConditionPage
 }
