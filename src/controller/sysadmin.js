@@ -175,12 +175,12 @@ const getUsersByConditionPage = async function (ctx) {
     
     let query = []
     
-    if (username != null) {
+    if (username != null && username != "") {
         query.push({
             username:  {[Op.like]:`%${username}%`}
         })
     }
-    if (useraccount != null) {
+    if (useraccount != null && useraccount != "") {
         query.push({
             useraccount:  {[Op.like]:`%${useraccount}%`}
         })
