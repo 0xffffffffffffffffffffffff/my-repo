@@ -7,6 +7,7 @@ const File = require('../models/file')
 const Department = require('../models/department')
 const { query } = require('koa/lib/request')
 const User = require('../models/user')
+const sleep = require('sleep');
 const { getDepartmentIdAndFatherDepartmentID } = require('./department')
 const rpc = require('../rpc/rpc')
 
@@ -38,18 +39,23 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
     }
 
     const userid = await getUserIdByAccount(useraccount)
-
+    var confirm =[]
     for (let i = 0; i < fileList.length; i++) {
-        console.log(fileList[i].filename)
+        //console.log(fileList[i].filename)
         const fileid = await getFileIdByFileName(fileList[i].filename)
-        console.log(fileid)
+        //console.log(fileid)
         for (let j = 0; j < departmentId.length; j++) {
             let id = Number(random(11, {letters: false}))
-            await rpc.insertPubData(id,fileList[i].fileid,userid,Date.now().toString(),departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"")
+            confirm.push(id)
+            await rpc.insertPubData(id,fileid,userid,Date.now().toString(),departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"")
         }
     }
+    //console.log(Date.now()+"rpc")
+    if(await checkPublishPermission(confirm)){
+        return "添加发布记录成功"
+    }
     // 需要改为链上的添加，id通过雪花id生成
-    return '添加记录成功'
+    return '添加发布记录失败'
 }
 
 // const getWaitPublishFileList = async function (useraccount, index, size,query) {
@@ -484,6 +490,24 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, que
     }
     
 }
+
+const checkPublishPermission = async function (confirm) {
+    
+    //console.log(Date.now()+"sql")
+    for(let i=0;i<10;i++){
+        var flag = 1
+        for(let j=0;j<confirm.length;j++){
+            if(await PublishRecord.findOne({where:{id:confirm[j]}}).length==0){
+                flag=0
+            }
+        }
+        if(flag==1){
+            return true
+        }
+        sleep.msleep(100)
+    }
+    return false
+}
 module.exports = {
     getPublishRecordAll,
     addFilePublishRecord,
@@ -491,7 +515,8 @@ module.exports = {
     getPublishFileList,
     getReceAllPublishFileList,
     getRecePublishFileList,
-    getApprovalPublishFilelist
+    getApprovalPublishFilelist,
+    checkPublishPermission
 }
 
 
