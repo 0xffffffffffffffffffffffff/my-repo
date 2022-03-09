@@ -344,6 +344,7 @@ const insertPubData = async function (id,fileid,userid,publishdate,pubdeptid,val
 
 const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) {
     const text = 'test of Pub'
+    //console.log(id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid)
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatepub(
             {
@@ -378,6 +379,7 @@ const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,val
 
 const insertSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) {
     const text = 'test of Pub'
+    //console.log(id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid)
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplacesend(
             {
@@ -531,8 +533,7 @@ const init = async function (params) {
     //await updateFileData(1,"createdat","updatedat","deletedat","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
     //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
     //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
-    //await insertPubData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
-    //await updatePubData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+    //await insertPubData(1,1,1,Date.now().toString(),1,"","","1","","","","","","","2","",Date.now().toString(),Date.now().toString(),"")
     await insertSendData(1,1,1,Date.now().toString(),"","","zhangsan02","1","","","","","","1","1",Date.now().toString(),Date.now().toString(),"",1)
     //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
