@@ -4,3 +4,6 @@ version: 2.0
 # 是否需要备份文件
 # 布尔类，转换为1或0
 needBackUp: true
+
+#导出日志和导出excel的位置
+output_path: output/

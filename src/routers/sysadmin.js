@@ -12,9 +12,6 @@ const { authToken } = require('../middleware/jwt')
 
 
 
-// const { authToken } = require('../middleware/jwt')
-
-
 
 router.post('/adduser', sysadmin.addUserInfo)
 
@@ -23,7 +20,7 @@ router.post('/adduser', sysadmin.addUserInfo)
 // router.delete('/deleteuser', DeleteUserInfo)
 
 // router.GET("/importuser",  AddUserExcel)            // 查询部门信息，以列表的形式返回
-// router.GET("/exportuser",  ExportUserExcel)         // 导出用户信息
+router.get("/exportuser",  authToken, sysadmin.exportUserExcel)         // 导出用户信息
 router.get("/topdepartment",  authToken, sysadmin.getTopDepartmentInfo) //添加部门时显示一级部门
 
 router.get("/getdepartmentlist",  authToken, sysadmin.getDepartmentList)       // 查询部门信息，以列表的形式返回 //添加用户时选择所在部门
