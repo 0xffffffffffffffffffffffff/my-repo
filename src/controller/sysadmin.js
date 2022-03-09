@@ -13,9 +13,20 @@ const {
 
 const {
     getUserByCondition,
+    getAllUserExceptAdmin,
+    exportExcel
 } = require('../service/user')
 
+
+const {
+    fileExist
+} = require('../util/path')
+
 const { Sequelize } = require('sequelize')
+const fs = require('fs')
+const json2xls = require('json2xls')
+const moment = require('moment')
+const YAML = require('yamljs')
 
 
 // 添加用户
@@ -195,6 +206,43 @@ const getUsersByConditionPage = async function (ctx) {
 
 }
 
+//导出用户数据为excel表
+const exportUserExcel = async function (ctx) {
+
+    //获取除三员外的所有用户信息，以json形式返回
+    const user = await getAllUserExceptAdmin()
+
+    //获取当前时间
+    let date = moment(Date.now()).format('YYYY年MM月DD日')
+
+    let fileName = `${date}用户数据`
+
+    //读取配置文件，获取output_path字段
+    nativeObject = YAML.load('config.yaml')
+    jsonstr = JSON.stringify(nativeObject)
+    theJson = JSON.parse(jsonstr, null)
+    let filePath = theJson.output_path
+
+    //将用户数据导出为excel表，excel表在output_path路径下
+    const fileSize = await exportExcel(user, date, filePath)
+    
+    //读取文件发送给前端
+    let xlsx = fs.readFileSync(`${filePath}/${date}用户数据.xlsx`)
+
+    ctx.body = xlsx
+
+    //encodeURIComponent将文件名中的中文进行转码
+    ctx.set({
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': 'attachment; filename=' + encodeURIComponent(fileName)+ ".xlsx",
+        'Content-Length': fileSize
+    });
+
+    
+     
+
+}
+
 module.exports = {
     addUserInfo,
     updateUsersInfo,
@@ -203,5 +251,6 @@ module.exports = {
     getTopDepartmentInfo,
     getDepartment,
     getUsersByConditionPage,
-    getDepartmentList
+    getDepartmentList,
+    exportUserExcel
 }

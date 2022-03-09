@@ -3,6 +3,17 @@ const { Sequelize, DataTypes } = require('sequelize')
 const User = require('../models/user')
 const Department = require('../models/department')
 
+
+const {
+    fileExist
+} = require('../util/path')
+
+
+const fs = require('fs')
+const json2xls = require('json2xls')
+const moment = require('moment')
+const YAML = require('yamljs')
+
 //const { Op } = Sequelize
 
 const getUserAll = async function () {
@@ -219,6 +230,78 @@ const getUserInfoByConditionPage = async function (index, size, query, departnam
 
 }
 
+//getAllUserExceptAdmin
+const getAllUserExceptAdmin = async function() {
+
+    //设置外键User.departmentid->Department.id
+    User.hasMany(Department, { foreignKey: 'id', sourceKey: 'departmentid' })
+
+    const { Op } = Sequelize
+
+    const result = await User.findAll({
+        where: {
+            [Op.and]: [
+                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+            ]
+        },
+        include: [{
+            model: Department,
+            required: true,
+            attributes: ['departname']
+        }],
+        raw: true
+    })
+    return result
+
+}
+
+const exportExcel = async function(user, date, filePath) {
+
+    const jsonArray = []
+    let cnt = 0
+    
+    console.log(date)
+    user.forEach(function (item) {
+        let temp = {
+            '序号': cnt++,
+            '用户名': item.username,
+            '账号': item.useraccount,
+            '用户部门': item['depts.departname'],
+            '用户类型': item.usertype,
+            '用户密集': item.userconfidentiality,
+            '排序值': item.userorder,
+            '登录IP': item.userip
+        }
+
+        jsonArray.push(temp)
+    });
+
+    
+
+    //判断文件夹是否存在，若不存在则创建
+    fileExist(filePath)
+
+    
+
+    let file = json2xls(jsonArray)
+    //console.log("xls文件",file)
+
+    
+    
+
+    fs.writeFileSync(`${filePath}/${date}用户数据.xlsx`, file, 'binary')
+
+    
+    let info = fs.statSync(`${filePath}/${date}用户数据.xlsx`)
+    console.log("文件信息",info)
+
+    let fileSize = info.size
+    return fileSize
+
+}
+
+
+
 
 module.exports = {
     getUserAll,
@@ -231,5 +314,7 @@ module.exports = {
     judgeWhetherUserisLeader,
     getUserByCondition,
     getUserDepartmentIdById,
-    getUserInfoByConditionPage
+    getUserInfoByConditionPage,
+    getAllUserExceptAdmin,
+    exportExcel
 }
