@@ -25,19 +25,19 @@ router.get("/alldepartmentlist", authToken, user.getAllDepartment)              
 router.get('/downloadfile', authToken, user.mySpaceDownFile) // 文件下载
 
 // //------------------我的空间（所有用户）------------------
-router.post('/uploadmyspace', authToken, user.uploadMySpace) // 上传文件到我的空间 rpc完成,待确认
+router.post('/uploadmyspace', authToken, user.uploadMySpace) // 上传文件到我的空间 rpc参数待确认
 router.post('/myspacelist/:index/:size', authToken, user.fileList) // 用户空间文件列表
 // router.DELETE("/deletemyspacefile", deleteMySpaceFile) // 删除发送记录
 
 // //------------------发送文件（所有用户）------------------
-router.post('/filesend', authToken, user.fileSend) // 多文件文件发送 rpc完成,待确认
+router.post('/filesend', authToken, user.fileSend) // 多文件文件发送 
 router.post('/waitsendfilelist/:index/:size', authToken, user.waitSendFileList) // 等待发送列表（正在审核中的文件发送列表）
 router.post('/sendfilelist/:index/:size', authToken, user.sendFileList) // 文件发送列表（已经发送的文件）
 router.post('/recesendfilelist/:index/:size', authToken, user.receSendFileList) // 收到的文件列表（收到的文件）
 
 // //------------------发布文件(部门管理员)------------------
 router.get('/checkpublishpermission', authToken, user.checkPublishPermission) // 检查发布权限
-router.post('/filepublish', authToken, user.filePublish) // 文件发布 rpc完成,待确认
+router.post('/filepublish', authToken, user.filePublish) // 文件发布 
 
 router.post('/waitpublishfilelist/:index/:size', authToken, user.waitPublishFileList) // 等待发布列表（正在审核中的文件发布列表）
 router.post('/publishfilelist/:index/:size', authToken, user.publishFileList) // 文件发布列表(已发布的文件列表)
@@ -49,7 +49,7 @@ router.post('/recepubfilelist/:index/:size', authToken, user.recePublishFileList
 router.post("/approval/sendfilelist/:index/:size", authToken, user.approvalSendFilelist)       // 文件发送审批列表
 router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPublishFilelist) // 文件发布审批列表
 router.post("/approval/sendfile", authToken, user.approvalSendFile)                            // 文件发送审批
-// router.post("/approval/publishfile", approvalPublishFile)                      // 文件发布审批
+router.post("/approval/publishfile",authToken, user.approvalPublishFile)                      // 文件发布审批
 
 // router.get('/alldepart', depertall)
 // router.get('/allfile', fileall)

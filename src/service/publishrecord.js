@@ -51,7 +51,7 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
         }
     }
     //console.log(Date.now()+"rpc")
-    if(await checkPublishPermission(confirm)){
+    if(await checkPublishRecord(confirm)){
         return "添加发布记录成功"
     }
     // 需要改为链上的添加，id通过雪花id生成
@@ -491,7 +491,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, que
     
 }
 
-const checkPublishPermission = async function (confirm) {
+const checkPublishRecord = async function (confirm) {
     
     //console.log(Date.now()+"sql")
     for(let i=0;i<10;i++){
@@ -508,6 +508,28 @@ const checkPublishPermission = async function (confirm) {
     }
     return false
 }
+const approvePublishFile = async function (useraccount,publishrecordid, comments, result) {
+    const { Op } = Sequelize
+    const fresult = await PublishRecord.findAll({
+        where: { id:publishrecordid, status: '1',[Op.not]: { fileapproval: '0'}} // 查询条件：status为1为待审批
+    })
+    if(fresult.length===0){
+        return "审批记录已更新，请刷新页面"
+    }
+    let time = Date.now().toString()
+    if(result==="通过"){
+        await rpc.updatePubData(publishrecordid,0,0,"",0,"","","2","审批通过","",comments,"",useraccount+",","","","","",time,"")
+    }else{
+        await rpc.updatePubData(publishrecordid,0,0,"",0,"","","3","审批不通过","",comments,"",useraccount+",","","","","",time,"")
+    }
+    for(let i=0;i<10;i++){
+        if(await PublishRecord.findAll({where:{id:publishrecordid,uat:time}}).length!=0){
+            return "审批完成"
+        }
+        sleep.msleep(100)
+    }
+    return "审批超时"
+}
 module.exports = {
     getPublishRecordAll,
     addFilePublishRecord,
@@ -516,7 +538,8 @@ module.exports = {
     getReceAllPublishFileList,
     getRecePublishFileList,
     getApprovalPublishFilelist,
-    checkPublishPermission
+    checkPublishRecord,
+    approvePublishFile
 }
 
 
