@@ -314,10 +314,7 @@ module.exports = {
     getUserByCondition,
     getUserDepartmentIdById,
     getUserInfoByConditionPage,
-<<<<<<< HEAD
     getAllUserExceptAdmin,
     exportExcel
-=======
 
->>>>>>> 2a870c4c1a4b5a6cf72fc3397b7162eeaf1fad58
 }
