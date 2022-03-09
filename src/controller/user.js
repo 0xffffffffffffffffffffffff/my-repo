@@ -1,5 +1,5 @@
 const url = require('url')
-
+const sleep = require('sleep');
 const createError = require('http-errors')
 const fs = require('fs')
 const Duplex = require('stream').Duplex
@@ -30,7 +30,8 @@ const {
     getPublishFileList,
     getReceAllPublishFileList,
     getRecePublishFileList,
-    getApprovalPublishFilelist
+    getApprovalPublishFilelist,
+    approvePublishFile
 } = require('../service/publishrecord')
 
 const {
@@ -39,7 +40,8 @@ const {
     getSendFileList,
     getReceAllSendFileList,
     getReceSendFileList,
-    getApprovalSendFilelist
+    getApprovalSendFilelist,
+    approveSendFile
 } = require('../service/sendrecord')
 
 const {
@@ -250,10 +252,18 @@ const fileSend = async function (ctx) {
     const { userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
     const res = await addFileSendRecord(userid, filelist, receiver)
-    ctx.body = {
-        data: res,
-        statusCode: 200,
+    if(res=="添加发送记录失败"){
+        ctx.body = {
+            data: "文件发送失败",
+            statusCode: 500,
+        }
+    }else{
+        ctx.body = {
+            data: "文件发送成功",
+            statusCode: 200,
+        }
     }
+    
 }
 
 const waitSendFileList = async function (ctx) {
@@ -316,15 +326,19 @@ const filePublish = async function (ctx) {
         }
     }
     console.log('权限检查通过')
-
-    // 新增发布记录(需要改为链上插入)
-
+    
     const res = await addFilePublishRecord(useraccount, filelist, departmentid)
-    ctx.body = {
-        data: res,
-        statusCode: 200,
+    if(res=="添加发布记录失败"){
+        ctx.body = {
+            data: "文件发布失败",
+            statusCode: 500,
+        }
+    }else{
+        ctx.body = {
+            data: "文件发布成功",
+            statusCode: 200,
+        }
     }
-
 }
 
 const checkPublishPermission = async function (ctx) {
@@ -690,6 +704,76 @@ const getAllDepartment = async function (ctx) {
         statusCode: 200,
     }
 }
+
+const approvalSendFile = async function (ctx) {
+    const { useraccount } = ctx.state
+    const { sendrecordid, comments, result } = ctx.request.body// 绑定参数
+    // 判断审批权限
+    if(judgeWhetherUserisLeader(useraccount)){
+        console.log('权限检查通过')
+    }else{
+        ctx.body = {
+            data: "非部门管理员",
+            statusCode: 403,
+        }
+    }
+    
+    const res = await approveSendFile(useraccount,sendrecordid, comments, result)
+
+    if(res=="审批记录已更新，请刷新页面"){
+        ctx.body = {
+            data: "审批记录已更新，请刷新页面",
+            statusCode: 202,
+        }
+    }else if(res=="审批完成"){
+        ctx.body = {
+            data: "审批完成",
+            statusCode: 200,
+        }
+    }else{
+        if(res=="审批超时"){
+            ctx.body = {
+                data: "审批超时",
+                statusCode: 500,
+            }
+        }
+    }
+}
+const approvalPublishFile = async function (ctx) {
+    const { useraccount } = ctx.state
+    const { publishrecordid, comments, result } = ctx.request.body// 绑定参数
+    // 判断审批权限
+    if(judgeWhetherUserisLeader(useraccount)){
+        console.log('权限检查通过')
+    }else{
+        ctx.body = {
+            data: "非部门管理员",
+            statusCode: 403,
+        }
+    }
+    
+    const res = await approvePublishFile(useraccount,publishrecordid, comments, result)
+
+    if(res=="审批记录已更新，请刷新页面"){
+        ctx.body = {
+            data: "审批记录已更新，请刷新页面",
+            statusCode: 202,
+        }
+    }else if(res=="审批完成"){
+        ctx.body = {
+            data: "审批完成",
+            statusCode: 200,
+        }
+    }else{
+        if(res=="审批超时"){
+            ctx.body = {
+                data: "审批超时",
+                statusCode: 500,
+            }
+        }
+    }
+}
+
 module.exports = {
     userAll,
     userLogin,
@@ -714,5 +798,7 @@ module.exports = {
     approvalPublishFilelist,
     getUsersByConditionPage,
     selectByCondition,
-    getAllDepartment
+    getAllDepartment,
+    approvalSendFile,
+    approvalPublishFile
 }

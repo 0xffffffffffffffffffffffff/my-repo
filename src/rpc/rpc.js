@@ -8,8 +8,8 @@ const log = console.log.bind(console)
 const testInfo = {
     chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',
     keyProvider: '5KQwrPbwdL6PhXujxW37FSSQZ1JiwsST4cqQzDeyXtP79zkvFD3',
-    httpEndpoint: 'http://192.168.57.128:8888',
-    //httpEndpoint: 'http://127.0.0.1:8888',
+    //httpEndpoint: 'http://192.168.57.128:8888',
+    httpEndpoint: 'http://127.0.0.1:8888',
 }
 
 // 创建 fibos rpc
@@ -344,6 +344,7 @@ const insertPubData = async function (id,fileid,userid,publishdate,pubdeptid,val
 
 const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) {
     const text = 'test of Pub'
+    //console.log(id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid)
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatepub(
             {
@@ -378,6 +379,7 @@ const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,val
 
 const insertSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) {
     const text = 'test of Pub'
+    //console.log(id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid)
     rpc.contract(contract.name).then((ctx) => {
         ctx.emplacesend(
             {
@@ -412,6 +414,7 @@ const insertSendData = async function (id,fileid,userid,senddate,validtime,endda
 
 const updateSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) {
     const text = 'test of Pub'
+    console.log(id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid)
     rpc.contract(contract.name).then((ctx) => {
         ctx.updatesend(
             {
@@ -514,7 +517,7 @@ const main = async function (params) {
 const init = async function (params) {
 
     // 初始化一些测试数据
-    await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"领导","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     await insertUserData(2,"0000002","zhangsan02","0000002","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     await insertUserData(3,"0000003","zhangsan03","0000003","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     await insertUserData(4,"0000004","zhangsan04","0000004","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
@@ -526,13 +529,12 @@ const init = async function (params) {
     //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
     
     await insertFileData(1,Date.now().toString(),Date.now().toString(),"","QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc",1,"icudtl.dat","1024","ez","uploaddate","核心商密",1,"sendrecords","publishrecords","filefrom","elements",1,)
-    await insertFileData(1,Date.now().toString(),Date.now().toString(),"","QmQwZA2x9gV4kKLet6hSPcLbjFLAWafGXYqNBwhLguCANH",1,"libEGL.dll","1024","ez","uploaddate","核心商密",1,"sendrecords","publishrecords","filefrom","elements",1,)
+    await insertFileData(2,Date.now().toString(),Date.now().toString(),"","QmQwZA2x9gV4kKLet6hSPcLbjFLAWafGXYqNBwhLguCANH",1,"libEGL.dll","1024","ez","uploaddate","核心商密",1,"sendrecords","publishrecords","filefrom","elements",1,)
     //await updateFileData(1,"createdat","updatedat","deletedat","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
     //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
     //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
-    //await insertPubData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
-    //await updatePubData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
-    //await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+    //await insertPubData(1,1,1,Date.now().toString(),1,"","","1","","","","","","","2","",Date.now().toString(),Date.now().toString(),"")
+    await insertSendData(1,1,1,Date.now().toString(),"","","zhangsan02","1","","","","","","1","1",Date.now().toString(),Date.now().toString(),"",1)
     //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
     // 查看合约数据
