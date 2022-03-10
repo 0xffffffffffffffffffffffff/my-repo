@@ -275,18 +275,10 @@ const exportExcel = async function(user, date, filePath) {
         jsonArray.push(temp)
     });
 
-    
-
     //判断文件夹是否存在，若不存在则创建
     fileExist(filePath)
 
-    
-
     let file = json2xls(jsonArray)
-    //console.log("xls文件",file)
-
-    
-    
 
     fs.writeFileSync(`${filePath}/${date}用户数据.xlsx`, file, 'binary')
 

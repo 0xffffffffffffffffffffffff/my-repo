@@ -18,24 +18,22 @@ const {
 } = require('../service/user')
 
 
-const {
-    fileExist
-} = require('../util/path')
-
 const { Sequelize } = require('sequelize')
 const fs = require('fs')
 const json2xls = require('json2xls')
 const moment = require('moment')
 const YAML = require('yamljs')
+const XLSX = require('xlsx')
 
 
 // 添加用户
 const addUserInfo = async function (ctx) {
-    const { body } = ctx.request
+    //const { body } = ctx.request
+    
     const {
-        id, username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip,
+        username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip
     } = ctx.request.body
-    const u = await addUser(1, '0000001', 'zhangsan01', '0000001', '1234567890', 2, 'yuangong', '2', 'jimi', 2, 2, '192.168.168.168', 200, 2000, 20, '12', '1572237674282', '2', '2', '2', 'salt1')
+    const u = await addUser(username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip)
     
 
     if (u === "创建用户超时") {
@@ -238,10 +236,23 @@ const exportUserExcel = async function (ctx) {
         'Content-Length': fileSize
     });
 
-    
-     
-
 }
+
+// const addUserExcel = async function (ctx) {
+//     path = "./userdata.xlsx"
+//     const workbook = XLSX.readFile(path)
+//     const sheetNameList = workbook.SheetNames
+//     const worksheet = workbook.Sheets[sheetNameList[0]]
+//     const userData = XLSX.utils.sheet_to_json(worksheet)
+//     let length = userData.length
+//     for(let i=0;i< length-1;i++){
+
+//     }
+
+    
+//     console.log(userData[0].序号)
+
+// }
 
 module.exports = {
     addUserInfo,
@@ -252,5 +263,6 @@ module.exports = {
     getDepartment,
     getUsersByConditionPage,
     getDepartmentList,
-    exportUserExcel
+    exportUserExcel,
+    addUserExcel
 }
