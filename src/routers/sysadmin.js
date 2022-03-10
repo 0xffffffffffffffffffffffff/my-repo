@@ -13,13 +13,13 @@ const { authToken } = require('../middleware/jwt')
 
 
 
-router.post('/adduser', sysadmin.addUserInfo)
+router.post('/adduser', authToken, sysadmin.addUserInfo)
 
 //router.post('/updateuser', updateUsersInfo)
 
 // router.delete('/deleteuser', DeleteUserInfo)
 
-// router.GET("/importuser",  AddUserExcel)            // 查询部门信息，以列表的形式返回
+//router.get("/importuser",  authToken, sysadmin.addUserExcel)            // 查询部门信息，以列表的形式返回
 router.get("/exportuser",  authToken, sysadmin.exportUserExcel)         // 导出用户信息
 router.get("/topdepartment",  authToken, sysadmin.getTopDepartmentInfo) //添加部门时显示一级部门
 
@@ -31,7 +31,7 @@ router.post("/alldepartmentlist",  authToken, sysadmin.getAllDepartment)       /
 // router.DELETE("/deletedepartment",  DeleteDepartment)      //删除部门信息
 
 // //add users
-// router.POST("/adduser",  AddUserInfo)
+router.post("/adduser",  authToken, sysadmin.addUserInfo)
 
 // //see users page by condition
 router.post("/getallusers/:index/:size", authToken, sysadmin.getUsersByConditionPage)
@@ -42,11 +42,7 @@ router.post("/getallusers/:index/:size", authToken, sysadmin.getUsersByCondition
 // //delete users
 // router.DELETE("/deleteuser",  DeleteUserInfo)
 
-// // batch import users by excel
-// router.PUT("/importusers",  ImportUsersInfo)
 
-// router.GET("/getuserconfig",  GetGlobalConfig)
 
-// router.PUT("/updateuserconfig",  UpdateGlobalConfig)
 
 module.exports = router

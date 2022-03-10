@@ -7,3 +7,6 @@ needBackUp: true
 
 #导出日志和导出excel的位置
 output_path: output/
+
+#用户空间大小，单位B
+usertotalspace: 21474836480
