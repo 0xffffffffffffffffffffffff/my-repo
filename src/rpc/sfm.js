@@ -17,16 +17,16 @@ exports.updateuser = (id, uuid,username,useraccount,userpassword,departmentid,us
     if(username!="")itr.data.username = username;
     if(useraccount!="")itr.data.useraccount=useraccount;
     if(userpassword!="")itr.data.userpassword=userpassword;
-    if(departmentid!=0)itr.data.departmentid=departmentid;
+    if(departmentid!=-1)itr.data.departmentid=departmentid;
     if(usertype!="")itr.data.usertype=usertype;
     if(userstatus!="")itr.data.userstatus=userstatus;
     if(userconfidentiality!="")itr.data.userconfidentiality=userconfidentiality;
-    if(publishlevel!=0)itr.data.publishlevel=publishlevel;
-    if(userorder!=0)itr.data.userorder=userorder;
+    if(publishlevel!=-1)itr.data.publishlevel=publishlevel;
+    if(userorder!=-1)itr.data.userorder=userorder;
     if(userip!="")itr.data.userip=userip;
-    if(userspace!=0)itr.data.userspace=userspace;
-    if(usertotalspace!=0)itr.data.usertotalspace=usertotalspace;
-    if(loginfailures!=0)itr.data.loginfailures=loginfailures;
+    if(userspace!=-1)itr.data.userspace=userspace;
+    if(usertotalspace!=-1)itr.data.usertotalspace=usertotalspace;
+    if(loginfailures!=-1)itr.data.loginfailures=loginfailures;
     if(uppasstime!="")itr.data.uppasstime=uppasstime;
     if(cat!="")itr.data.cat=cat;
     if(uat!="")itr.data.uat=uat;
@@ -60,11 +60,11 @@ exports.finddept = (id) => {
 exports.updatedept = (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) => {
     var depts = db.depts(action.account, action.account);
     var itr = depts.find(id);
-    if(fatherid!=0)itr.data.fatherid=fatherid;
-    if(departlevel!=0)itr.data.departlevel=departlevel;
+    if(fatherid!=-1)itr.data.fatherid=fatherid;
+    if(departlevel!=-1)itr.data.departlevel=departlevel;
     if(departname!="")itr.data.departname=departname;
     if(departdesc!="")itr.data.departdesc=departdesc;
-    if(departorder!=0)itr.data.departorder=departorder;
+    if(departorder!=-1)itr.data.departorder=departorder;
     if(orgid!="")itr.data.orgid=orgid;
     if(cat!="")itr.data.cat=cat;
     if(uat!="")itr.data.uat=uat;
@@ -91,6 +91,9 @@ exports.emplacefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploadd
         id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count
     });
     console.log('file#', id, ' created');
+    console.log(id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count);
+    console.log(cat);
+    console.log(cat.length);
 }
 
 
@@ -106,20 +109,21 @@ exports.updatefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploadda
     if(uat!="")itr.data.uat=uat;
     if(dat!="")itr.data.dat=dat;
     if(ipfshash!="")itr.data.ipfshash=ipfshash;
-    if(userid!=0)itr.data.userid=userid;
+    if(userid!=-1)itr.data.userid=userid;
     if(filename!="")itr.data.filename=filename;
     if(size!="")itr.data.size=size;
     if(type!="")itr.data.type=type;
     if(uploaddate!="")itr.data.uploaddate=uploaddate;
     if(classification!="")itr.data.classification=classification;
-    if(version!=0)itr.data.version=version;
+    if(version!=-1)itr.data.version=version;
     if(sendrecords!="")itr.data.sendrecords=sendrecords;
     if(publishrecords!="")itr.data.publishrecords=publishrecords;
     if(filefrom!="")itr.data.filefrom=filefrom;
     if(elements!="")itr.data.elements=elements;
-    if(count!=0)itr.data.count=count;
+    if(count!=-1)itr.data.count=count;
     itr.update(action.account);
     console.log('File#', id, ' updated');
+    
 }
 
 exports.destoryfile = (id) => {
@@ -201,8 +205,8 @@ exports.updatepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,st
 
     var pubs = db.pubs(action.account, action.account);
     var itr = pubs.find(id);
-    if(fileid!=0)itr.data.fileid=fileid;
-    if(userid!=0)itr.data.userid=userid;
+    if(fileid!=-1)itr.data.fileid=fileid;
+    if(userid!=-1)itr.data.userid=userid;
     if(publishdate!="")itr.data.publishdate=publishdate;
     if(pubdeptid!="")itr.data.pubdeptid=pubdeptid;
     if(validtime!="")itr.data.validtime=validtime;
@@ -260,8 +264,8 @@ exports.updatesend = (id,fileid,userid,senddate,validtime,enddate,receiver,statu
 
     var sends = db.sends(action.account, action.account);
     var itr = sends.find(id);
-    if(fileid!=0)itr.data.fileid=fileid;
-    if(userid!=0)itr.data.userid=userid;
+    if(fileid!=-1)itr.data.fileid=fileid;
+    if(userid!=-1)itr.data.userid=userid;
     if(senddate!="")itr.data.senddate=senddate;
     if(validtime!="")itr.data.validtime=validtime;
     if(enddate!="")itr.data.enddate=enddate;
@@ -277,7 +281,7 @@ exports.updatesend = (id,fileid,userid,senddate,validtime,enddate,receiver,statu
     if(cat!="")itr.data.cat=cat;
     if(uat!="")itr.data.uat=uat;
     if(dat!="")itr.data.dat=dat;
-    if(senddeptid!=0)itr.data.senddeptid=senddeptid;
+    if(senddeptid!=-1)itr.data.senddeptid=senddeptid;
     itr.update(action.account);
     console.log('send#', id, ' updated');
 }
@@ -299,4 +303,39 @@ exports.emplacewelog = (id,useraccount,username,loginip,acttime,act,description,
     });
     console.log('welog#', id, ' created');
 
+}
+
+exports.emplaceconf = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => {
+    var configs = db.configs(action.account, action.account);
+    configs.emplace(action.account, {
+
+        id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal
+
+    });
+    console.log('config#', id, ' created');
+
+}
+
+exports.findconfig = (id) => {
+    var configs = db.configs(id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal);
+    console.log(configs.find(id))
+}
+
+exports.updateconfig = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => { 
+    var configs = db.configs(action.account, action.account);
+    var itr = configs.find(id);
+    if(pwdlen!=-1)itr.data.pwdlen=pwdlen;
+    if(pwdnum!=-1)itr.data.pwdnum=pwdnum;
+    if(pwdvp!=-1)itr.data.pwdvp=pwdvp;
+    if(validityst!="")itr.data.validityst=validityst;
+    if(usersf!="")itr.data.usersf=usersf;
+    if(defaultcu!="")itr.data.defaultcu=defaultcu;
+    if(userrf!="")itr.data.userrf=userrf; 
+    if(filemvp!=-1)itr.data.filemvp=filemvp;
+    if(usermc!="")itr.data.usermc=usermc;
+    if(filemc!="")itr.data.filemc=filemc;
+    if(sendal!=-1)itr.data.sendal=sendal;
+    if(publishal!=-1)itr.data.publishal=publishal;
+    itr.update(action.account);
+    console.log('config#', id, ' updated');
 }

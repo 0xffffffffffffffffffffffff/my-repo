@@ -203,6 +203,32 @@
                 {"name":"uat","type":"string"},
                 {"name":"dat","type":"string"}
             ]
+        },
+        {
+            "name": "config_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "config",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name":"pwdlen","type":"int64"},
+                {"name":"pwdnum","type":"int64"},
+                {"name": "pwdvp","type": "int64"},
+                {"name": "validityst","type": "string"},
+                {"name":"usersf","type":"string"},
+                {"name":"defaultcu","type":"string"},
+                {"name":"userrf","type":"string"},
+                {"name":"filemvp","type":"int64"},
+                {"name":"usermc","type":"string"},
+                {"name":"filemc","type":"string"},
+                {"name":"sendal","type":"int64"},
+                {"name":"publishal","type":"int64"}
+            ]
         }
     ],
     "actions": [
@@ -299,7 +325,7 @@
         {
             "name": "updatepub",
             "type": "pub",
-            "ricardian_contract": ""
+            "ricardian_contract": ""	
         },
         {
             "name": "destorypub",
@@ -329,6 +355,21 @@
         {
             "name": "emplacewelog",
             "type": "welog",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplaceconf",
+            "type": "config",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findconfig",
+            "type": "config_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updateconfig",
+            "type": "config",
             "ricardian_contract": ""
         }
     ],
@@ -378,6 +419,13 @@
         {
             "name": "welogs",
             "type": "welog",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "configs",
+            "type": "config",
             "index_type": "i64",
             "key_names": ["id"],
             "key_types": ["int64"]

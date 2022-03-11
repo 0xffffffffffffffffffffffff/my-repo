@@ -8,8 +8,8 @@ const log = console.log.bind(console)
 const testInfo = {
     chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',
     keyProvider: '5KQwrPbwdL6PhXujxW37FSSQZ1JiwsST4cqQzDeyXtP79zkvFD3',
-    httpEndpoint: 'http://192.168.57.128:8888',
-    //httpEndpoint: 'http://127.0.0.1:8888',
+    //httpEndpoint: 'http://192.168.57.128:8000',
+    httpEndpoint: 'http://127.0.0.1:8888',
 }
 
 // 创建 fibos rpc
@@ -184,9 +184,9 @@ const updateDeptData = async function (id, fatherid,departlevel,departname,depar
             },
             { authorization: [contract.sender] },
         ).then((res) => {
-            console.log('Dept更新成功', res)
+            console.log('dept更新成功', res)
         }).catch((err) => {
-            console.log('Dept更新失败', err)
+            console.log('dept更新失败', err)
         })
     })
 }
@@ -469,6 +469,62 @@ const insertLogData = async function (id,useraccount,username,loginip,acttime,ac
     })
 }
 
+const insertConfigData = async function (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) {
+    const text = 'test of config'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplaceconf(
+            {
+                id: id,
+                pwdlen: pwdlen,
+                pwdnum: pwdnum,
+                pwdvp: pwdvp,
+                validityst: validityst,
+                usersf: usersf,
+                defaultcu: defaultcu,
+                userrf: userrf,
+                filemvp: filemvp,
+                usermc: usermc,
+                filemc: filemc,
+                sendal: sendal,
+                publishal: publishal,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('config插入成功', res)
+        }).catch((err) => {
+            console.log('config插入失败', err)
+        })
+    })
+}
+
+const updateConfigData = async function (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) {
+    const text = 'test of config'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updateconfig(
+            {
+                id: id,
+                pwdlen: pwdlen,
+                pwdnum: pwdnum,
+                pwdvp: pwdvp,
+                validityst: validityst,
+                usersf: usersf,
+                defaultcu: defaultcu,
+                userrf: userrf,
+                filemvp: filemvp,
+                usermc: usermc,
+                filemc: filemc,
+                sendal: sendal,
+                publishal: publishal,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('config更新成功', res)
+        }).catch((err) => {
+            console.log('config更新失败', err)
+        })
+    })
+}
+
 const fetchData = async function () {
     rpc.getTableRows(true, contract.sender, contract.name, 'users')
         .then((data) => {
@@ -495,18 +551,20 @@ const main = async function (params) {
 
     // 调用合约
     //await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
-    //await updateUserData(11,"0000001","update","0000001","1234567890",1,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
+    //await updateUserData(1,"","update","0000001","1234567890",0,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
     //await insertDeptData(1,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
-    //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
+    //await updateDeptData(1,0,2,"update","node：ceshi",1,"org01","","update","send","view","users","department","ww",)
     //await insertFileData(1,"cat","uat","dat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
-    //await updateFileData(1,"createdat","updatedat","deletedat","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
+    //await updateFileData(1,"","","","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
     //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
-    //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
-    //await insertPubData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
-    //await updatePubData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+    //await updatePerData(1,"","update","11","22","33","44","55","66","77","88",)
+    //await insertPubData(1,2,2,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+    //await updatePubData(1,-1,3,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
     //await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
-    //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+    //await updateSendData(1,-1,2,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
+    //await insertConfigData(1,1,1,1,"ww","ww","ww","ww",1,"ww","ww",1,1,)
+    //await updateConfigData(1,-1,2,3,"update","ww","ww","ww",1,"ww","ww",1,1,)
     // 查看合约数据
     await fetchData()
 }
@@ -524,7 +582,8 @@ module.exports = {
     insertSendData,
     updateSendData,
     insertLogData,
+    insertConfigData,
+    updateConfigData,
     main,
 }
-
 
