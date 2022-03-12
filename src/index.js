@@ -8,7 +8,8 @@ const bodyParser = require('koa-body')
 const log = console.log.bind(console)
 const router = require('./routers/index')
 const rpc = require('./rpc/rpc')
-
+const { loadConfig } = require('./util/config')
+loadConfig()
 app.use(bodyParser({
     enableTypes: ['json', 'form', 'text'],
     multipart: true, // ***** 就是这个 (是否支持 multipart-formdate 的表单)
@@ -19,7 +20,6 @@ app.use(bodyParser({
 }))
 app.use(router.routes())
 app.use(router.allowedMethods())
-
 app.listen(8000)
-//rpc.main()
+// rpc.main()
 log('server is started.')

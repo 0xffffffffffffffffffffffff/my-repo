@@ -28,7 +28,7 @@ const { Sequelize } = require('sequelize')
 const fs = require('fs')
 const json2xls = require('json2xls')
 const moment = require('moment')
-const YAML = require('yamljs')
+const { getConfig } = require('../util/config')
 const XLSX = require('xlsx')
 
 
@@ -292,10 +292,8 @@ const exportUserExcel = async function (ctx) {
     let fileName = `${date}用户数据`
 
     //读取配置文件，获取output_path字段
-    nativeObject = YAML.load('config.yaml')
-    jsonstr = JSON.stringify(nativeObject)
-    theJson = JSON.parse(jsonstr, null)
-    let filePath = theJson.output_path
+    const config = getConfig()
+    let filePath = config.output_path
 
     //将用户数据导出为excel表，excel表在output_path路径下
     const fileSize = await exportExcel(user, date, filePath)
@@ -389,4 +387,5 @@ module.exports = {
     updateDepartmentInfo,
     deleteDepartment,
     updatePassword
+    // addUserExcel,
 }
