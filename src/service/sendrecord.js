@@ -5,7 +5,7 @@ const { getFilesByUserIDAndHash } = require('./file')
 const File = require('../models/file')
 const Department = require('../models/department')
 const User = require('../models/user')
-const sleep = require('sleep');
+//const sleep = require('sleep');
 const { getUserIdByAccount, getUserDepartmentIdByAccount, getUserDepartmentIdById } = require('./user')
 const rpc = require('../rpc/rpc')
 const getSendRecordAll = async function () {
@@ -206,7 +206,7 @@ const checkSendRecord = async function (confirm) {
         if(flag==1){
             return true
         }
-        sleep.msleep(100)
+        //sleep.msleep(100)
     }
     return false
 }
@@ -230,7 +230,7 @@ const approveSendFile = async function (useraccount,sendrecordid, comments, resu
         if(await SendRecord.findOne({where:{id:sendrecordid,uat:time}}).length!=0){
             return "审批完成"
         }
-        sleep.msleep(100)
+        //sleep.msleep(100)
     }
     return "审批超时"
 }

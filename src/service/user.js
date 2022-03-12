@@ -240,7 +240,8 @@ const getAllUserExceptAdmin = async function() {
     const result = await User.findAll({
         where: {
             [Op.and]: [
-                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
+                {dat : null}
             ]
         },
         include: [{
