@@ -12,7 +12,6 @@ const {
 const fs = require('fs')
 const json2xls = require('json2xls')
 const moment = require('moment')
-const YAML = require('yamljs')
 
 //const { Op } = Sequelize
 

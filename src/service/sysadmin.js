@@ -6,9 +6,8 @@
 const User = require('../models/user')
 const Department = require('../models/department')
 const rpc = require('../rpc/rpc')
-//var sleep = require('sleep');
-const YAML = require('yamljs')
-const random = require('string-random')
+var sleep = require('sleep')
+const { getConfig } = require('../util/config')
 
 const {
     getTimeInfo
@@ -58,10 +57,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
 
 
     //读取配置文件，获取usertotalspace字段
-    nativeObject = YAML.load('config.yaml')
-    jsonstr = JSON.stringify(nativeObject)
-    theJson = JSON.parse(jsonstr, null)
-
+    const config = getConfig()
     
     //设置需要添加的各字段
     let id = Number(random(11, {letters: false}))
@@ -102,8 +98,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
 
 
     //判断是否超时
-    let i=0
-    for (i = 0; i < 10; i++) {
+    for (let i = 0; i < 10; i++) {
         if (User.findOne({ where: { id } }).length != 0) {
             console.log("成功创建用户")
             return true

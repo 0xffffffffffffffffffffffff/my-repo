@@ -4,11 +4,17 @@ const router = new Router()
 const user = require('../controller/user')
 const { authToken } = require('../middleware/jwt')
 
-router.get('/all', user.userAll)
-router.get('/info', authToken, user.userInfo)
-// router.get('/info', user.userInfo)
+router.use(async (ctx, next) => {
+    const userIP = ctx.request.ip
+    ctx.state.userIP = userIP
+    console.log('User IP ', userIP)
+    await next()
+})
+
 router.post('/login', user.userLogin)
+router.get('/info', authToken, user.userInfo)
 //router.post('/selectuserbycondition', user.selectByCondition)
+// router.get('/all', user.userAll)
 // router.get('/alldepart', depertall)
 // router.get('/allfile', fileall)
 
@@ -51,7 +57,5 @@ router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPu
 router.post("/approval/sendfile", authToken, user.approvalSendFile)                            // 文件发送审批
 router.post("/approval/publishfile",authToken, user.approvalPublishFile)                      // 文件发布审批
 
-// router.get('/alldepart', depertall)
-// router.get('/allfile', fileall)
 router.get('/allsendrecord', user.sendRecordAll)
 module.exports = router

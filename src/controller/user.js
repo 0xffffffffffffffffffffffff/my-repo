@@ -1,12 +1,9 @@
 const url = require('url')
-//const sleep = require('sleep');
-const createError = require('http-errors')
 const fs = require('fs')
-const Duplex = require('stream').Duplex
-const context = require('koa/lib/context')
 const { resolve } = require('path')
 const jwt = require('../middleware/jwt')
-const YAML = require('yamljs')
+const { getConfig } = require('../util/config')
+const { insertSysLog } = require('../service/syslog')
 const path = require('path')
 const moment = require('moment')
 const { Sequelize } = require('sequelize')
@@ -61,7 +58,6 @@ const {
 const {
     fileExist
 } = require('../util/path')
-const { query } = require('koa/lib/request')
 
 // user functions
 const userAll = async function (ctx) {
@@ -71,13 +67,16 @@ const userAll = async function (ctx) {
 const userLogin = async function (ctx) {
     const { useraccount, userpassword } = ctx.request.body
     console.log('ctx.request.body', ctx.request.body)
-    console.log('ctx.request', ctx.request)
     const u = await getUser(useraccount, userpassword)
     console.log('userLogin', u)
     if (u != null) {
         const userid = u.getDataValue('id')
         const token = jwt.setToken(userid, useraccount)
         console.log('userid:', userid, 'login.')
+        const config = getConfig()
+        if (config.log.needLog && config.log.userLogin) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
+        }
         ctx.body = {
             data: {
                 token,
@@ -85,6 +84,9 @@ const userLogin = async function (ctx) {
             statusCode: 200,
         }
     } else {
+        if (config.log.needLog && config.log.userLogin) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login fail', 'fail')
+        }
         ctx.body = 'login failed.\n'
     }
 }
@@ -98,7 +100,6 @@ const userInfo = async function (ctx) {
 
 // getCurrentUser 获取当前登录的用户信息
 const getCurrentUser = async function (ctx) {
-    // const useraccount = 'zhangsan101'
     const { useraccount } = ctx.state
     const { userid } = ctx.state
     const res = await getUserInfo({ useraccount })
@@ -135,19 +136,19 @@ const getUsersByConditionPage = async function (ctx) {
     const { index, size } = ctx.params
     const { departname, username, usertype } = ctx.request.body
     console.log(username, usertype)
-    
+
     const { Op } = Sequelize
 
     let query = []
-      
+
     if (username != null) {
         query.push({
-            username:  {[Op.like]:`%${username}%`}
+            username: { [Op.like]: `%${username}%` }
         })
     }
     if (usertype != null) {
         query.push({
-            usertype:  {[Op.like]:`%${usertype}%`}
+            usertype: { [Op.like]: `%${usertype}%` }
         })
     }
     //console.log('getUserInfoByCondition', index, size, query, username)
@@ -160,7 +161,7 @@ const getUsersByConditionPage = async function (ctx) {
 
 // myspace functions
 const uploadMySpace = async function (ctx) {
-    const { userid } = ctx.state
+    const { useraccount, userid } = ctx.state
     //获取文件
     const files = ctx.request.files.files
     //获取文件字段组成的列表(filename,classification,hash，size)
@@ -177,13 +178,9 @@ const uploadMySpace = async function (ctx) {
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
     }
 
-    //读取配置文件，获取needBackUp字段
-    nativeObject = YAML.load('config.yaml')
-    jsonstr = JSON.stringify(nativeObject)
-    theJson = JSON.parse(jsonstr, null)
-
+    const config = getConfig()
     //根据配置文件，判断是否备份文件到本地
-    if (theJson.needBackUp === true) {
+    if (config.needBackUp === true) {
         //备份到本地的路径名称
         let dir = moment(Date.now()).format('YYYYMMDD')
         //判断文件夹是否存在，若不存在则创建
@@ -214,6 +211,10 @@ const uploadMySpace = async function (ctx) {
 
         }
 
+    }
+
+    if (config.log.needLog && config.log.userUpload) {
+        insertSysLog(useraccount, "", ctx.state.userIP, 'userUpload', 'user upload success', 'success')
     }
 
     ctx.body = {
@@ -249,21 +250,39 @@ const sendRecordAll = async function (ctx) {
 }
 
 const fileSend = async function (ctx) {
-    const { userid } = ctx.state
+    const { useraccount, userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
-    const res = await addFileSendRecord(userid, filelist, receiver)
-    if(res=="添加发送记录失败"){
+
+    const fileSendConfig = getConfig().fileSend
+    const usersf = fileSendConfig.usersf
+    if (usersf === 'open') {
+        const res = await addFileSendRecord(userid, filelist, receiver)
+        if (res == "添加发送记录失败") {
+            if (config.log.needLog && config.log.userSend) {
+                insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send fail', 'fail')
+            }
+            ctx.body = {
+                data: "文件发送失败",
+                statusCode: 500,
+            }
+        } else {
+            if (config.log.needLog && config.log.userSend) {
+                insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send success', 'success')
+            }
+            ctx.body = {
+                data: "文件发送成功",
+                statusCode: 200,
+            }
+        }
+
+    } else {
         ctx.body = {
-            data: "文件发送失败",
+            data: "全局设置用户禁止发送",
             statusCode: 500,
         }
-    }else{
-        ctx.body = {
-            data: "文件发送成功",
-            statusCode: 200,
-        }
     }
-    
+
+
 }
 
 const waitSendFileList = async function (ctx) {
@@ -302,11 +321,20 @@ const receAllSendFileList = async function (ctx) {
 const receSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getReceSendFileList(userid, index, size)
-    ctx.body = {
-        count: info.length,
-        data: info,
-        statusCode: 200,
+    const fileSendConfig = getConfig().fileSend
+    const userrf = fileSendConfig.userrf
+    if (userrf === 'open') {
+        const info = await getReceSendFileList(userid, index, size)
+        ctx.body = {
+            count: info.length,
+            data: info,
+            statusCode: 200,
+        }
+    } else {
+        ctx.body = {
+            data: '全局设置禁止用户接收文件',
+            statusCode: 500,
+        }
     }
 }
 
@@ -326,14 +354,14 @@ const filePublish = async function (ctx) {
         }
     }
     console.log('权限检查通过')
-    
+
     const res = await addFilePublishRecord(useraccount, filelist, departmentid)
-    if(res=="添加发布记录失败"){
+    if (res == "添加发布记录失败") {
         ctx.body = {
             data: "文件发布失败",
             statusCode: 500,
         }
-    }else{
+    } else {
         ctx.body = {
             data: "文件发布成功",
             statusCode: 200,
@@ -403,6 +431,8 @@ const publishFileList = async function (ctx) {
 
 // 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
+    const { useraccount } = ctx.state
+
     //获取url参数
     const params = url.parse(ctx.request.url, true).query
 
@@ -415,23 +445,23 @@ const mySpaceDownFile = async function (ctx) {
     //console.log("打印出buffer：",file) 
 
     //读取配置文件，获取needBackUp字段
-    nativeObject = YAML.load('config.yaml')
-
-    jsonstr = JSON.stringify(nativeObject)
-    theJson = JSON.parse(jsonstr, null)
-
+    const config = getConfig()
     //根据配置文件，判断是否备份文件到本地
-    if (theJson.needBackUp === true) {
+    if (config.needBackUp === true) {
         //备份到本地的路径名称
         let dir = moment(Date.now()).format('YYYYMMDD')
         //判断文件夹是否存在，若不存在则创建
         fileExist(dir)
         //备份文件到本地
-        dist = path.join(dir,'/',record.filename)
-        console.log("路径",dist)
+        dist = path.join(dir, '/', record.filename)
+        console.log("路径", dist)
         //fs.writeFileSync(record.filename, file)
         fs.writeFileSync(dist, file)
 
+    }
+
+    if (config.log.needLog && config.log.userDownload) {
+        insertSysLog(useraccount, "", ctx.state.userIP, 'userDownload', 'user download success', 'success')
     }
 
     ctx.body = file
@@ -709,29 +739,29 @@ const approvalSendFile = async function (ctx) {
     const { useraccount } = ctx.state
     const { sendrecordid, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限
-    if(judgeWhetherUserisLeader(useraccount)){
+    if (judgeWhetherUserisLeader(useraccount)) {
         console.log('权限检查通过')
-    }else{
+    } else {
         ctx.body = {
             data: "非部门管理员",
             statusCode: 403,
         }
     }
-    
-    const res = await approveSendFile(useraccount,sendrecordid, comments, result)
 
-    if(res=="审批记录已更新，请刷新页面"){
+    const res = await approveSendFile(useraccount, sendrecordid, comments, result)
+
+    if (res == "审批记录已更新，请刷新页面") {
         ctx.body = {
             data: "审批记录已更新，请刷新页面",
             statusCode: 202,
         }
-    }else if(res=="审批完成"){
+    } else if (res == "审批完成") {
         ctx.body = {
             data: "审批完成",
             statusCode: 200,
         }
-    }else{
-        if(res=="审批超时"){
+    } else {
+        if (res == "审批超时") {
             ctx.body = {
                 data: "审批超时",
                 statusCode: 500,
@@ -739,33 +769,34 @@ const approvalSendFile = async function (ctx) {
         }
     }
 }
+
 const approvalPublishFile = async function (ctx) {
     const { useraccount } = ctx.state
     const { publishrecordid, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限
-    if(judgeWhetherUserisLeader(useraccount)){
+    if (judgeWhetherUserisLeader(useraccount)) {
         console.log('权限检查通过')
-    }else{
+    } else {
         ctx.body = {
             data: "非部门管理员",
             statusCode: 403,
         }
     }
-    
-    const res = await approvePublishFile(useraccount,publishrecordid, comments, result)
 
-    if(res=="审批记录已更新，请刷新页面"){
+    const res = await approvePublishFile(useraccount, publishrecordid, comments, result)
+
+    if (res == "审批记录已更新，请刷新页面") {
         ctx.body = {
             data: "审批记录已更新，请刷新页面",
             statusCode: 202,
         }
-    }else if(res=="审批完成"){
+    } else if (res == "审批完成") {
         ctx.body = {
             data: "审批完成",
             statusCode: 200,
         }
-    }else{
-        if(res=="审批超时"){
+    } else {
+        if (res == "审批超时") {
             ctx.body = {
                 data: "审批超时",
                 statusCode: 500,
