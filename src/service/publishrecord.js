@@ -7,7 +7,7 @@ const File = require('../models/file')
 const Department = require('../models/department')
 const { query } = require('koa/lib/request')
 const User = require('../models/user')
-const sleep = require('sleep');
+//const sleep = require('sleep');
 const { getDepartmentIdAndFatherDepartmentID } = require('./department')
 const rpc = require('../rpc/rpc')
 
@@ -504,7 +504,7 @@ const checkPublishRecord = async function (confirm) {
         if(flag==1){
             return true
         }
-        sleep.msleep(100)
+        //sleep.msleep(100)
     }
     return false
 }
@@ -526,7 +526,7 @@ const approvePublishFile = async function (useraccount,publishrecordid, comments
         if(await PublishRecord.findAll({where:{id:publishrecordid,uat:time}}).length!=0){
             return "审批完成"
         }
-        sleep.msleep(100)
+        //sleep.msleep(100)
     }
     return "审批超时"
 }

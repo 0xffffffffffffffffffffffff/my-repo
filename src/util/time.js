@@ -16,7 +16,8 @@ const getTimeInfo = async function () {
         Seconds = date.getSeconds()
     
     
-    let time = Year + "-" + Month + "-" + Day + " " + Hour + ":" + Minutes + ":" + Seconds
+    let time = `${Year}-${Month}-${Day} ${Hour}:${Minutes}:${Seconds}`
+    console.log(time)
     return time;
      
 }
