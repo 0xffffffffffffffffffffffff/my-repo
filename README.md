@@ -18,6 +18,19 @@
     npm install
     npm run start
     ```
+## RPC更新后的项目运行
+0. 确保已经安装 `sfm-fibos` 和 `sfm-server`在同一级目录
+1. `sfm-fibos`需安装相应的依赖，具体可以查询<https://github.com/dfpp/sfm-fibos>
+2. `sfm-server`通过npm安装相关以依赖，
+    ```
+    su  //进入root
+    npm install
+    npm install sqlite3
+    npm install sleep
+    ```
+3. 先进入`sfm-fibos/fibos`输入命令`sudo fibos start_fibos/node.js`启动fibos
+4. 再另一个终端中进入`sfm-server/db`输入命令`sudo fibos ../../sfm-fibos/fibos/tracker/index.js`启动tracker
+5. 在`sfm-server`目录下通过 `npm run start`启动本项目
 
 ## 提交过程
 
@@ -30,3 +43,4 @@
 - \[+\]： 添加新功能
 - \[!\]：修复bug
 - \[*\]：常规调整与更改，如重构代码、注释的增删改等
+

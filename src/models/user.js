@@ -1,5 +1,6 @@
 const { Sequelize, DataTypes } = require('sequelize')
-const path = require('path')
+const path = require('path');
+const Department = require('./department');
 
 const userDbPath = path.resolve(__dirname, '../../db/SFM.db')
 const sequelize = new Sequelize({
@@ -99,5 +100,24 @@ const User = sequelize.define('user', {
   tableName: 'user',
   timestamps: true
 });
+
+
+User.belongsTo(Department, {
+  foreignKey: 'departmentid',
+  targetKey: 'id',
+  as: 'userdepart'
+})
+
+// User.belongsTo(Department, {
+//   foreignKey: 'departmentid',
+//   //targetKey: 'id',  
+//   as: 'fatherdepart'
+// })
+
+Department.belongsTo(Department, {
+  foreignKey: 'fatherid',
+  targetKey: 'id',  
+  as: 'fatherdepart'
+})
 
 module.exports = User
