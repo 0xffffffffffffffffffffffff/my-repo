@@ -222,9 +222,9 @@ const approveSendFile = async function (useraccount,sendrecordid, comments, resu
     }
     let time = Date.now().toString()
     if(result==="通过"){
-        await rpc.updateSendData(sendrecordid,0,0,"","","","","2","审批通过","",comments,useraccount+",","","","","",time,"",0)
+        await rpc.updateSendData(sendrecordid,-1,-1,"","","","","2","审批通过","",comments,useraccount+",","","","","",time,"",-1)
     }else{
-        await rpc.updateSendData(sendrecordid,0,0,"","","","","3","审批不通过","",comments,useraccount+",","","","","",time,"",0)
+        await rpc.updateSendData(sendrecordid,-1,-1,"","","","","3","审批不通过","",comments,useraccount+",","","","","",time,"",-1)
     }
     for(let i=0;i<10;i++){
         if(await SendRecord.findOne({where:{id:sendrecordid,uat:time}}).length!=0){
