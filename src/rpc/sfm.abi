@@ -1,0 +1,434 @@
+{
+    "version": "eosio::abi/1.0",
+    "structs": [
+        {
+            "name": "user_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "user",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "uuid","type": "string"},
+                {"name": "username","type": "string"},
+                {"name":"useraccount","type":"string"},
+                {"name":"userpassword","type":"string"},
+                {"name":"departmentid","type":"int64"},
+                {"name":"usertype","type":"string"},
+                {"name":"userstatus","type":"string"},
+                {"name":"userconfidentiality","type":"string"},
+                {"name":"publishlevel","type":"int64"},
+                {"name":"userorder","type":"int64"},
+                {"name":"userip","type":"string"},
+                {"name":"userspace","type":"int64"},
+                {"name":"usertotalspace","type":"int64"},
+                {"name":"loginfailures","type":"int64"},	
+                {"name":"uppasstime","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
+                {"name":"roles","type":"string"},
+                {"name":"salt","type":"string"}
+            ]
+        },
+        {
+            "name": "dept_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "dept",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "fatherid","type": "int64"},
+                {"name": "departlevel","type": "int64"},
+                {"name":"departname","type":"string"},
+                {"name":"departdesc","type":"string"},
+                {"name":"departorder","type":"int64"},
+                {"name":"orgid","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
+                {"name":"usersendfile","type":"string"},
+                {"name":"userviewfile","type":"string"},
+                {"name":"usersww","type":"string"},
+                {"name":"department","type":"string"}
+            ]
+        },
+        {
+            "name": "file_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "file",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "cat","type": "string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
+                {"name":"ipfshash","type":"string"},
+                {"name":"userid","type":"int64"},
+                {"name":"filename","type":"string"},
+                {"name":"size","type":"string"},
+                {"name":"type","type":"string"},
+                {"name":"uploaddate","type":"string"},
+                {"name":"classification","type":"string"},
+                {"name":"version","type":"int64"},
+                {"name":"sendrecords","type":"string"},
+                {"name":"publishrecords","type":"string"},
+                {"name":"filefrom","type":"string"},
+                {"name":"elements","type":"string"},
+                {"name":"count","type":"int64"}
+            ]
+        },
+        {
+            "name": "permission_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "permission",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "cat","type": "string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
+                {"name": "namexx","type": "string"},
+                {"name": "permission","type": "string"},
+                {"name":"path","type":"string"},
+                {"name":"method","type":"string"},
+                {"name":"createby","type":"string"},
+                {"name":"updateby","type":"string"},
+                {"name":"roles","type":"string"}
+            ]
+        },
+        {
+            "name": "pub_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "pub",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "fileid","type": "int64"},
+                {"name":"userid","type":"int64"},
+                {"name":"publishdate","type":"string"},
+                {"name": "pubdeptid","type": "string"},
+                {"name": "validtime","type": "string"},
+                {"name":"enddate","type":"string"},
+                {"name":"status","type":"string"},
+                {"name":"detail","type":"string"},
+                {"name":"approveresult","type":"string"},
+                {"name":"comments","type":"string"},
+                {"name":"approvehis","type":"string"},
+                {"name":"approver","type":"string"},
+                {"name":"subapprover","type":"string"},
+                {"name":"fileapproval","type":"string"},
+                {"name":"maxclass","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"}
+            ]
+        },
+        {
+            "name": "send_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "send",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "fileid","type": "int64"},
+                {"name":"userid","type":"int64"},
+                {"name":"senddate","type":"string"},
+                {"name": "validtime","type": "string"},
+                {"name": "enddate","type": "string"},
+                {"name":"receiver","type":"string"},
+                {"name":"status","type":"string"},
+                {"name":"detail","type":"string"},
+                {"name":"approvehis","type":"string"},
+                {"name":"comments","type":"string"},
+                {"name":"approver","type":"string"},
+                {"name":"subapprover","type":"string"},
+                {"name":"fileapproval","type":"string"},
+                {"name":"maxclass","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
+                {"name":"senddeptid","type":"int64"}
+            ]
+        },
+        {
+            "name": "welog_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "welog",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name":"useraccount","type":"string"},
+                {"name": "username","type": "string"},
+                {"name": "loginip","type": "string"},
+                {"name":"acttime","type":"string"},
+                {"name":"act","type":"string"},
+                {"name":"description","type":"string"},
+                {"name":"result","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"}
+            ]
+        },
+        {
+            "name": "config_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "config",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name":"pwdlen","type":"int64"},
+                {"name":"pwdnum","type":"int64"},
+                {"name": "pwdvp","type": "int64"},
+                {"name": "validityst","type": "string"},
+                {"name":"usersf","type":"string"},
+                {"name":"defaultcu","type":"string"},
+                {"name":"userrf","type":"string"},
+                {"name":"filemvp","type":"int64"},
+                {"name":"usermc","type":"string"},
+                {"name":"filemc","type":"string"},
+                {"name":"sendal","type":"int64"},
+                {"name":"publishal","type":"int64"}
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "name": "emplaceuser",
+            "type": "user",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "finduser",
+            "type": "user_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updateuser",
+            "type": "user",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destoryuser",
+            "type": "user_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplacedept",
+            "type": "dept",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "finddept",
+            "type": "dept_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatedept",
+            "type": "dept",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destorydept",
+            "type": "dept_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplacefile",
+            "type": "file",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findfile",
+            "type": "file_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatefile",
+            "type": "file",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destoryfile",
+            "type": "file_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplaceper",
+            "type": "permission",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findper",
+            "type": "permission_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updateper",
+            "type": "permission",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destoryper",
+            "type": "permission_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplacepub",
+            "type": "pub",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findpub",
+            "type": "pub_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatepub",
+            "type": "pub",
+            "ricardian_contract": ""	
+        },
+        {
+            "name": "destorypub",
+            "type": "pub_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplacesend",
+            "type": "send",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findsend",
+            "type": "send_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatesend",
+            "type": "send",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destorysend",
+            "type": "send_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplacewelog",
+            "type": "welog",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "emplaceconf",
+            "type": "config",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findconfig",
+            "type": "config_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updateconfig",
+            "type": "config",
+            "ricardian_contract": ""
+        }
+    ],
+    "tables": [
+        {
+            "name": "users",
+            "type": "user",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "depts",
+            "type": "dept",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "files",
+            "type": "file",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "permissions",
+            "type": "permission",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "pubs",
+            "type": "pub",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "sends",
+            "type": "send",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "welogs",
+            "type": "welog",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "configs",
+            "type": "config",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        }
+    ]
+}

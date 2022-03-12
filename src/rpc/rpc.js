@@ -1,0 +1,615 @@
+// 引入 fibos.js
+const FIBOS = require('fibos.js')
+const fs = require('fs')
+
+const log = console.log.bind(console)
+
+// fibos信息
+const testInfo = {
+    chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',
+    keyProvider: '5KQwrPbwdL6PhXujxW37FSSQZ1JiwsST4cqQzDeyXtP79zkvFD3',
+    //httpEndpoint: 'http://192.168.57.128:8000',
+    httpEndpoint: 'http://127.0.0.1:8888',
+}
+
+// 创建 fibos rpc
+const rpc = FIBOS(testInfo)
+
+// 创建合约账户
+const createAccount = async function (name) {
+    try {
+        const user = await rpc.getAccount(name)
+        console.log('链上已存在此用户: ', user)
+    } catch (error) {
+        const user = await rpc.newaccount({
+            creator: 'eosio',
+            name,
+            owner: 'FO6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV',
+            active: 'FO6MRyAjQq8ud7hVNYcfnVPJqcVpscN5So8BhtHuGYqET5GDW5CV',
+        })
+        console.log('创建用户成功')
+        console.log(user)
+    }
+}
+
+const contract = {
+    name: 'sfm',
+    sender: 'sfm',
+    code: fs.readFileSync(`${__dirname}/sfm.wasm`),
+    abi: JSON.parse(fs.readFileSync(`${__dirname}/sfm.abi`, 'utf-8')),
+}
+
+// 部署合约
+const deployContract = async function () {
+    // setcode
+    const { code } = contract
+    await rpc.setcode(contract.name, 0, 0, code)
+
+    // setabi
+    const { abi } = contract
+    await rpc.setabi(contract.name, abi)
+}
+
+const getContract = async function (name) {
+    // getcode
+    const code = await rpc.getCode(name, true)
+    console.log('code:', code)
+
+    // getabi
+    const abi = await rpc.getAbi(name, true)
+    console.log('abi:', abi)
+}
+
+const insertUserData = async function (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) {
+    const text = 'test of user'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplaceuser(
+            {
+                id: id,
+                uuid: uuid,
+                username: username,
+                useraccount: useraccount,
+                userpassword: userpassword,
+                departmentid: departmentid,
+                usertype: usertype,
+                userstatus: userstatus,
+                userconfidentiality: userconfidentiality,
+                publishlevel: publishlevel,
+                userorder: userorder,
+                userip: userip,
+                userspace: userspace,
+                usertotalspace: usertotalspace,
+                loginfailures: loginfailures,
+                uppasstime: uppasstime,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                roles: roles,
+                salt: salt,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('User插入成功', res)
+        }).catch((err) => {
+            console.log('User插入失败', err)
+        })
+    })
+}
+
+const updateUserData = async function (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) {
+    const text = 'test of user'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updateuser(
+            {
+                id: id,
+                uuid: uuid,
+                username: username,
+                useraccount: useraccount,
+                userpassword: userpassword,
+                departmentid: departmentid,
+                usertype: usertype,
+                userstatus: userstatus,
+                userconfidentiality: userconfidentiality,
+                publishlevel: publishlevel,
+                userorder: userorder,
+                userip: userip,
+                userspace: userspace,
+                usertotalspace: usertotalspace,
+                loginfailures: loginfailures,
+                uppasstime: uppasstime,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                roles: roles,
+                salt: salt,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('User更新成功', res)
+        }).catch((err) => {
+            console.log('User更新失败', err)
+        })
+    })
+}
+
+const insertDeptData = async function (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) {
+    const text = 'test of dept'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacedept(
+            {
+                id: id,
+                fatherid: fatherid,
+                departlevel: departlevel,
+                departname: departname,
+                departdesc: departdesc,
+                departorder: departorder,
+                orgid: orgid,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                usersendfile: usersendfile,
+                userviewfile: userviewfile,
+                usersww: usersww,
+                department: department,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('Dept插入成功', res)
+        }).catch((err) => {
+            console.log('Dept插入失败', err)
+        })
+    })
+}
+
+
+const updateDeptData = async function (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) {
+    const text = 'test of dept'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updatedept(
+            {
+                id: id,
+                fatherid: fatherid,
+                departlevel: departlevel,
+                departname: departname,
+                departdesc: departdesc,
+                departorder: departorder,
+                orgid: orgid,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                usersendfile: usersendfile,
+                userviewfile: userviewfile,
+                usersww: usersww,
+                department: department,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('dept更新成功', res)
+        }).catch((err) => {
+            console.log('dept更新失败', err)
+        })
+    })
+}
+
+
+const insertFileData = async function (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) {
+    const text = 'test of file'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacefile(
+            {
+                id: id,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                ipfshash: ipfshash,
+                userid: userid,
+                filename: filename,
+                size: size,
+                type: type,
+                uploaddate: uploaddate,
+                classification: classification,
+                version: version,
+                sendrecords: sendrecords,
+                publishrecords: publishrecords,
+                filefrom: filefrom,
+                elements: elements,
+                count: count,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('File插入成功', res)
+        }).catch((err) => {
+            console.log('File插入失败', err)
+        })
+    })
+}
+
+const updateFileData = async function (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) {
+    const text = 'test of file'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updatefile(
+            {
+                id: id,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                ipfshash: ipfshash,
+                userid: userid,
+                filename: filename,
+                size: size,
+                type: type,
+                uploaddate: uploaddate,
+                classification: classification,
+                version: version,
+                sendrecords: sendrecords,
+                publishrecords: publishrecords,
+                filefrom: filefrom,
+                elements: elements,
+                count: count,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('File更新成功', res)
+        }).catch((err) => {
+            console.log('File更新失败', err)
+        })
+    })
+}
+
+const insertPerData = async function (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) {
+    const text = 'test of per'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplaceper(
+            {
+                id: id,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                namexx: namexx,
+                permission: permission,
+                path: path,
+                method: method,
+                createby: createby,
+                updateby: updateby,
+                roles: roles,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('Per插入成功', res)
+        }).catch((err) => {
+            console.log('Per插入失败', err)
+        })
+    })
+}
+
+const updatePerData = async function (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) {
+    const text = 'test of per'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updateper(
+            {
+                id: id,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                namexx: namexx,
+                permission: permission,
+                path: path,
+                method: method,
+                createby: createby,
+                updateby: updateby,
+                roles: roles,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('Per更新成功', res)
+        }).catch((err) => {
+            console.log('Per更新失败', err)
+        })
+    })
+}
+
+const insertPubData = async function (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) {
+    const text = 'test of Pub'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacepub(
+            {
+                id: id,
+                fileid: fileid,
+                userid: userid,
+                publishdate: publishdate,
+                pubdeptid: pubdeptid,
+                validtime: validtime,
+                enddate: enddate,
+                status: status,
+                detail: detail,
+                approveresult: approveresult,
+                comments: comments,
+                approvehis: approvehis,
+                approver: approver,
+                subapprover: subapprover,
+                fileapproval: fileapproval,
+                maxclass: maxclass,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('Pub插入成功', res)
+        }).catch((err) => {
+            console.log('Pub插入失败', err)
+        })
+    })
+}
+
+const updatePubData = async function (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) {
+    const text = 'test of Pub'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updatepub(
+            {
+                id: id,
+                fileid: fileid,
+                userid: userid,
+                publishdate: publishdate,
+                pubdeptid: pubdeptid,
+                validtime: validtime,
+                enddate: enddate,
+                status: status,
+                detail: detail,
+                approveresult: approveresult,
+                comments: comments,
+                approvehis: approvehis,
+                approver: approver,
+                subapprover: subapprover,
+                fileapproval: fileapproval,
+                maxclass: maxclass,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('Pub更新成功', res)
+        }).catch((err) => {
+            console.log('Pub更新失败', err)
+        })
+    })
+}
+
+const insertSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) {
+    const text = 'test of Pub'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacesend(
+            {
+                id: id,
+                fileid: fileid,
+                userid: userid,
+                senddate: senddate,
+                validtime: validtime,
+                enddate: enddate,
+                receiver: receiver,
+                status: status,
+                detail: detail,
+                approvehis: approvehis,
+                comments: comments,
+                approver: approver,
+                subapprover: subapprover,
+                fileapproval: fileapproval,
+                maxclass: maxclass,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                senddeptid: senddeptid,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('Send插入成功', res)
+        }).catch((err) => {
+            console.log('Send插入失败', err)
+        })
+    })
+}
+
+const updateSendData = async function (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) {
+    const text = 'test of Pub'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updatesend(
+            {
+                id: id,
+                fileid: fileid,
+                userid: userid,
+                senddate: senddate,
+                validtime: validtime,
+                enddate: enddate,
+                receiver: receiver,
+                status: status,
+                detail: detail,
+                approvehis: approvehis,
+                comments: comments,
+                approver: approver,
+                subapprover: subapprover,
+                fileapproval: fileapproval,
+                maxclass: maxclass,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                senddeptid: senddeptid,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('Send更新成功', res)
+        }).catch((err) => {
+            console.log('Send更新失败', err)
+        })
+    })
+}
+
+const insertLogData = async function (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) {
+	rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacewelog(
+            {
+                id: id,
+                useraccount: useraccount,
+                username: username,
+                loginip: loginip,
+                acttime: acttime,
+                act: act,
+                description: description,
+                result: result,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('welog插入成功', res)
+        }).catch((err) => {
+            console.log('welog插入失败', err)
+        })
+    })
+}
+
+const insertConfigData = async function (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) {
+    const text = 'test of config'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplaceconf(
+            {
+                id: id,
+                pwdlen: pwdlen,
+                pwdnum: pwdnum,
+                pwdvp: pwdvp,
+                validityst: validityst,
+                usersf: usersf,
+                defaultcu: defaultcu,
+                userrf: userrf,
+                filemvp: filemvp,
+                usermc: usermc,
+                filemc: filemc,
+                sendal: sendal,
+                publishal: publishal,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('config插入成功', res)
+        }).catch((err) => {
+            console.log('config插入失败', err)
+        })
+    })
+}
+
+const updateConfigData = async function (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) {
+    const text = 'test of config'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updateconfig(
+            {
+                id: id,
+                pwdlen: pwdlen,
+                pwdnum: pwdnum,
+                pwdvp: pwdvp,
+                validityst: validityst,
+                usersf: usersf,
+                defaultcu: defaultcu,
+                userrf: userrf,
+                filemvp: filemvp,
+                usermc: usermc,
+                filemc: filemc,
+                sendal: sendal,
+                publishal: publishal,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('config更新成功', res)
+        }).catch((err) => {
+            console.log('config更新失败', err)
+        })
+    })
+}
+
+const fetchData = async function () {
+    rpc.getTableRows(true, contract.sender, contract.name, 'users')
+        .then((data) => {
+            log({ todos: data.rows })
+        })
+        .catch((e) => {
+            log(e)
+        })
+}
+
+const main = async function (params) {
+    // 测试与区块链的连接，将区块链的第一块打印出来
+    const info = await rpc.getBlock(1)
+    console.log(info)
+
+    // 创建用户
+    await createAccount('sfm')
+
+    // 部署合约
+    await deployContract()
+
+    // 查看合约
+    await getContract('sfm')
+
+    // 调用合约
+    //await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
+    //await updateUserData(1,"","update","0000001","1234567890",0,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
+    //await insertDeptData(1,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
+    //await updateDeptData(1,0,2,"update","node：ceshi",1,"org01","","update","send","view","users","department","ww",)
+    //await insertFileData(1,"cat","uat","dat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
+    //await updateFileData(1,"","","","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
+    //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
+    //await updatePerData(1,"","update","11","22","33","44","55","66","77","88",)
+    //await insertPubData(1,2,2,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+    //await updatePubData(1,-1,3,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+    //await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+    //await updateSendData(1,-1,2,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+    //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
+    //await insertConfigData(1,1,1,1,"ww","ww","ww","ww",1,"ww","ww",1,1,)
+    //await updateConfigData(1,-1,2,3,"update","ww","ww","ww",1,"ww","ww",1,1,)
+    // 查看合约数据
+    await fetchData()
+}
+const init = async function (params) {
+
+    // 初始化一些测试数据
+    await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"领导","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(2,"0000002","zhangsan02","0000002","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(3,"0000003","zhangsan03","0000003","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(4,"0000004","zhangsan04","0000004","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(5,"0000005","zhangsan05","0000005","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    
+    await insertDeptData(1,0,1,"main","ceshi",1,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
+    await insertDeptData(2,1,2,"submain","node：ceshi",2,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
+    await insertDeptData(3,1,2,"submain2","node：ceshi",3,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
+    //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
+    
+    await insertFileData(1,Date.now().toString(),Date.now().toString(),"","QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc",1,"icudtl.dat","1024","ez","uploaddate","核心商密",1,"sendrecords","publishrecords","filefrom","elements",1,)
+    await insertFileData(2,Date.now().toString(),Date.now().toString(),"","QmQwZA2x9gV4kKLet6hSPcLbjFLAWafGXYqNBwhLguCANH",1,"libEGL.dll","1024","ez","uploaddate","核心商密",1,"sendrecords","publishrecords","filefrom","elements",1,)
+    //await updateFileData(1,"createdat","updatedat","deletedat","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
+    //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
+    //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
+    //await insertPubData(1,1,1,Date.now().toString(),1,"","","1","","","","","","","2","",Date.now().toString(),Date.now().toString(),"")
+    await insertSendData(1,1,1,Date.now().toString(),"","","zhangsan02","1","","","","","","1","1",Date.now().toString(),Date.now().toString(),"",1)
+    //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+    //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
+    // 查看合约数据
+
+}
+module.exports = {
+    insertUserData,
+    updateUserData,
+    insertDeptData,
+    updateDeptData,
+    insertFileData,
+    updateFileData,
+    insertPerData,
+    updatePerData,
+    insertPubData,
+    updatePubData,
+    insertSendData,
+    updateSendData,
+    insertLogData,
+    insertConfigData,
+    updateConfigData,
+    main,
+}
+
