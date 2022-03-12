@@ -518,9 +518,9 @@ const approvePublishFile = async function (useraccount,publishrecordid, comments
     }
     let time = Date.now().toString()
     if(result==="通过"){
-        await rpc.updatePubData(publishrecordid,0,0,"",0,"","","2","审批通过","",comments,"",useraccount+",","","","","",time,"")
+        await rpc.updatePubData(publishrecordid,-1,-1,"",-1,"","","2","审批通过","",comments,"",useraccount+",","","","","",time,"")
     }else{
-        await rpc.updatePubData(publishrecordid,0,0,"",0,"","","3","审批不通过","",comments,"",useraccount+",","","","","",time,"")
+        await rpc.updatePubData(publishrecordid,-1,-1,"",-1,"","","3","审批不通过","",comments,"",useraccount+",","","","","",time,"")
     }
     for(let i=0;i<10;i++){
         if(await PublishRecord.findAll({where:{id:publishrecordid,uat:time}}).length!=0){
