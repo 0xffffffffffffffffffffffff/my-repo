@@ -8,7 +8,6 @@ const {
     addDepartInfo,
     updateDepartInfo,
     deleteDepartmentInfo,
-    updateUserPassword
 } = require('../service/sysadmin')
 
 const {
@@ -18,7 +17,8 @@ const {
 const {
     getUserByCondition,
     getAllUserExceptAdmin,
-    exportExcel
+    exportExcel,
+    updateUserPassword
 } = require('../service/user')
 
 

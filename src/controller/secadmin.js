@@ -1,9 +1,10 @@
 const {
+    getUserInfoByConditionPage,
     updateUserPassword,
-} = require('../service/secamdin')
-
-const {
-    getUserInfoByConditionPage
+    resetPassword,
+    getExceptionUsers,
+    RemoveException,
+    getUserIdByAccount
 } = require('../service/user')
 
 const {
@@ -14,20 +15,62 @@ const {
     getSysLogListPage,
 } = require('../service/syslog')
 
+const {
+    GetAllUserConfig,
+    updateConfig
+} = require('../service/globalconfig')
+
 const { Sequelize } = require('sequelize')
 
 const { getConfig, setConfig } = require('../util/config')
 
+// 更新用户密码
 const updatePassword = async function (ctx) {
-    const { useraccount, newpassword } = ctx.request.body
-    const u = await updateUserPassword(useraccount, newpassword)
-    console.log(u)
-    if (u != null) {
-        ctx.body = 'update succeed.\n'
-    } else {
-        ctx.body = 'update failed.\n'
-    }
+
+   
+    const {
+        useraccount, userpassword, new_password
+    } = ctx.request.body
+
+     
+    const u = await updateUserPassword(useraccount, userpassword, new_password)
+
+    if (u == true){
+        ctx.body = {
+            data: "更新用户成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: u,
+            statusCode: 500,
+        }
+    }   
 }
+
+//重置密码（用户管理-权限设置-重置密码）
+const resetUserPassword = async function (ctx) {
+
+   
+    const {
+        useraccount
+    } = ctx.request.body
+       
+    const u = await resetPassword(useraccount)
+
+    if (u == true){
+        ctx.body = {
+            data: "重置用户成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: u,
+            statusCode: 500,
+        }
+    }   
+}
+
 
 //多条件查询用户 //姓名，账号，部门，密集
 const getUsersByConditionPage = async function (ctx) {
@@ -66,6 +109,18 @@ const getUsersByConditionPage = async function (ctx) {
         statusCode: 200,
     }
 }
+
+//多条件查询用户 //姓名，账号，部门，密集
+const getAllExceptionUsers = async function (ctx) {
+    const { index, size } = ctx.params
+
+    const info = await getExceptionUsers(index, size)
+    ctx.body = {
+        data: info,
+        statusCode: 200,
+    }
+}
+
 
 //获取所有部门信息(以嵌套结构体形式返回)  //组织机构管理模块用到这个功能(以结构体形式显示所有部门)
 const getAllDepartment = async function (ctx) {
@@ -147,10 +202,63 @@ const globalFileSendSetting = async function (ctx) {
     }
 }
 
+//获取全局配置（用户管理-认证设置）
+const getGlobalConfig = async function (ctx) {
+    
+    const info = await GetAllUserConfig()
+    ctx.body = {
+        data: info,
+        statusCode: 200,
+    }
+}
+
+
+// 更新全局配置（用户管理-认证设置）
+const updateGlobalConfig = async function (ctx) {
+
+    const {
+        id, pwdlen, pwdnum, pwdvp
+    } = ctx.request.body
+    
+    const u = await updateConfig(id, pwdlen, pwdnum, pwdvp)
+
+
+    ctx.body = {
+        data: "更新全局配置成功",
+        statusCode: 200,
+    }
+}
+
+
+
+const removeExceptionUser = async function (ctx) {
+
+    const {user_account} = ctx.params
+    //const {account} = ctx.request.body
+    //const {account} = ctx.request.query
+
+    console.log("账号",user_account)
+    
+    const u = await RemoveException(user_account)
+
+
+    ctx.body = {
+        data: "解除锁定成功",
+        statusCode: 200,
+    }
+}
+
+
+
 module.exports = {
     updatePassword,
     getUsersByConditionPage,
     getAllDepartment,
     getSyslogList,
     globalFileSendSetting,
+    getGlobalConfig,
+    updateGlobalConfig,
+    resetUserPassword,
+    getAllExceptionUsers,
+    removeExceptionUser
 }
