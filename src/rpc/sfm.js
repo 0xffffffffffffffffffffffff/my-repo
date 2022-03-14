@@ -339,3 +339,38 @@ exports.updateconfig = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userr
     itr.update(action.account);
     console.log('config#', id, ' updated');
 }
+
+
+exports.emplacerole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,users) => {
+    var roles = db.roles(action.account, action.account);
+    roles.emplace(action.account, {
+
+        id,cat,uat,dat,name,info,creatby,updateby,permissions,users
+
+    });
+    console.log('role#', id, ' created');
+
+
+}
+
+exports.findrole = (id) => {
+    var roles = db.roles(id,cat,uat,dat,name,info,creatby,updateby,permissions,users);
+    console.log(roles.find(id))
+}
+
+
+exports.updaterole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,users) => { 
+    var roles = db.roles(action.account, action.account);
+    var itr = roles.find(id);
+    if(cat!="")itr.data.cat=cat;
+    if(uat!="")itr.data.uat=uat;
+    if(dat!="")itr.data.dat=dat;
+    if(name!="")itr.data.name=name; 
+    if(info!="")itr.data.info=info;
+    if(creatby!="")itr.data.creatby=creatby;
+    if(updateby!="")itr.data.updateby=updateby;
+    if(permissions!="")itr.data.permissions=permissions;
+    if(users!="")itr.data.users=users;
+    itr.update(action.account);
+    console.log('role#', id, ' updated');
+}

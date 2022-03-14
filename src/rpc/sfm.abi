@@ -229,6 +229,29 @@
                 {"name":"sendal","type":"int64"},
                 {"name":"publishal","type":"int64"}
             ]
+        },
+        {
+            "name": "role_index",
+            "base": "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "role",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "cat","type": "string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
+                {"name":"name","type":"string"},
+                {"name":"info","type":"string"},
+                {"name":"creatby","type":"string"},
+                {"name":"updateby","type":"string"},
+                {"name":"permissions","type":"string"},
+                {"name":"users","type":"string"}
+            ]
         }
     ],
     "actions": [
@@ -371,6 +394,21 @@
             "name": "updateconfig",
             "type": "config",
             "ricardian_contract": ""
+        },
+        {
+            "name": "emplacerole",
+            "type": "role",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findrole",
+            "type": "role_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updaterole",
+            "type": "role",
+            "ricardian_contract": ""
         }
     ],
     "tables": [
@@ -426,6 +464,13 @@
         {
             "name": "configs",
             "type": "config",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+                {
+            "name": "roles",
+            "type": "role",
             "index_type": "i64",
             "key_names": ["id"],
             "key_types": ["int64"]

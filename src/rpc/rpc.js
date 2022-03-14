@@ -525,6 +525,56 @@ const updateConfigData = async function (id,pwdlen,pwdnum,pwdvp,validityst,users
     })
 }
 
+const insertRoleData = async function (id,cat,uat,dat,name,info,creatby,updateby,permissions,users) {
+    const text = 'test of role'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacerole(
+            {
+                id: id,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                name: name,
+                info: info,
+                creatby: creatby,
+                updateby: updateby,
+                permissions: permissions,
+                users: users,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('role插入成功', res)
+        }).catch((err) => {
+            console.log('role插入失败', err)
+        })
+    })
+}
+
+const updateRoleData = async function (id,cat,uat,dat,name,info,creatby,updateby,permissions,users) {
+    const text = 'test of role'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updaterole(
+            {
+                id: id,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                name: name,
+                info: info,
+                creatby: creatby,
+                updateby: updateby,
+                permissions: permissions,
+                users: users,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('role更新成功', res)
+        }).catch((err) => {
+            console.log('role更新失败', err)
+        })
+    })
+}
+
 const fetchData = async function () {
     rpc.getTableRows(true, contract.sender, contract.name, 'users')
         .then((data) => {
@@ -565,6 +615,8 @@ const main = async function (params) {
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
     //await insertConfigData(1,1,1,1,"ww","ww","ww","ww",1,"ww","ww",1,1,)
     //await updateConfigData(1,-1,2,3,"update","ww","ww","ww",1,"ww","ww",1,1,)
+    //await insertRoleData(1,"ww","ww","ww","ww","ww","ww","ww","per","user",)
+    //await updateRoleData(1,"","ff","ff","ff","ff","ff","ff","per","user",)
     // 查看合约数据
     await fetchData()
 }
@@ -610,6 +662,8 @@ module.exports = {
     insertLogData,
     insertConfigData,
     updateConfigData,
+    insertRoleData,
+    updateRoleData,
     main,
 }
 
