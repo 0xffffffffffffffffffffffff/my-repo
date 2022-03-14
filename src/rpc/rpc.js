@@ -618,6 +618,7 @@ const main = async function (params) {
     //await insertRoleData(1,"ww","ww","ww","ww","ww","ww","ww","per","user",)
     //await updateRoleData(1,"","ff","ff","ff","ff","ff","ff","per","user",)
     // 查看合约数据
+    await init()
     await fetchData()
 }
 const init = async function (params) {

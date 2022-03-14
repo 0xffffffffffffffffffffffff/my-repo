@@ -5,9 +5,11 @@ const { getFilesByUserIDAndHash } = require('./file')
 const File = require('../models/file')
 const Department = require('../models/department')
 const User = require('../models/user')
+const util = require('../util/time')
 //const sleep = require('sleep');
 const { getUserIdByAccount, getUserDepartmentIdByAccount, getUserDepartmentIdById } = require('./user')
 const rpc = require('../rpc/rpc')
+const { updatefile } = require('../rpc/sfm')
 const getSendRecordAll = async function () {
     return await SendRecord.findAll()
 }
@@ -22,28 +24,25 @@ const _getClassification = function (classification) {
 }
 
 const addFileSendRecord = async function (userid, fileList, receivers) {
-    let maxcls = 0
-    let status = '0'
-    let fileapproval = '0'
-    // 密级填充
+    var did=await getUserDepartmentIdById(userid)
+    var confirm=[]//待确认数组
     for (let i = 0; i < fileList.length; i++) {
+        const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
+        let maxcls = 0
+        let status = '0'
+        let fileapproval = '0'
+        // 密级填充
         const temp = _getClassification(fileList[i].classification)
         if (temp > maxcls) {
             maxcls = temp
             fileapproval = '1'
             status = '1'
         }
-    }
-    var did=await getUserDepartmentIdById(userid)
-    var confirm=[]//待确认数组
-    for (let i = 0; i < fileList.length; i++) {
-        //console.log(fileList[i].filename)
-        const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
-        //console.log(fileid)
         for (let j = 0; j < receivers.length; j++) {
             let id = Number(random(11, {letters: false}))
+            let time = await util.getTimeInfo()
             confirm.push(id)
-            await rpc.insertSendData(id,fileid,userid,Date.now().toString(),"","",receivers[j],status,"","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"",did)//rpc调用创建记录
+            await rpc.insertSendData(id,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did)//rpc调用创建记录
         }
     }
     if(await checkSendRecord(confirm)){
@@ -195,7 +194,6 @@ const getApprovalSendFilelist = async function (useraccount, index, size, query,
 
 }
 const checkSendRecord = async function (confirm) {
-    
     for(let i=0;i<10;i++){
         var flag = 1
         for(let j=0;j<confirm.length;j++){
@@ -220,7 +218,7 @@ const approveSendFile = async function (useraccount,sendrecordid, comments, resu
     if(fresult.length===0){
         return "审批记录已更新，请刷新页面"
     }
-    let time = Date.now().toString()
+    let time = await util.getTimeInfo()
     if(result==="通过"){
         await rpc.updateSendData(sendrecordid,-1,-1,"","","","","2","审批通过","",comments,useraccount+",","","","","",time,"",-1)
     }else{
