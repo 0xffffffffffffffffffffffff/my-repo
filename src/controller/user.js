@@ -42,7 +42,7 @@ const {
 } = require('../service/sendrecord')
 
 const {
-    getDepartAll, getDepartmentIdByDepartmentName, getDepartmentInfo
+    getDepartAll, getDepartmentIdByDepartmentName, getDepartmentInfo, getDepartmentNameByDepartmentId
 } = require('../service/department')
 
 const {
@@ -345,23 +345,46 @@ const filePublish = async function (ctx) {
     // 判断发布权限
     for (let i = 0; i < departmentid.length; i++) {
         const temp = await getPublishPermission(useraccount, departmentid[i])
+        let depname= await getDepartmentNameByDepartmentId(departmentid[i])
+        let description='get department publishpermission:' + depname //日志具体描述
         if (temp === 0) {
+            if (config.log.needLog && config.log.userPublish) {
+                insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission',description, 'fail')
+            }
             ctx.body = {
                 data: '权限错误',
                 statusCode: 403,
             }
             return
         }
+        if (config.log.needLog && config.log.userPublish) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission',description, 'success')
+        }
     }
     console.log('权限检查通过')
-
+    
+    
+    //插入记录
     const res = await addFilePublishRecord(useraccount, filelist, departmentid)
+
+    //日志信息
+    let description2=''
+    for(let i=0;i<filelist.length;i++){
+        description2=description2+filelist[i].filename+' '
+    }
+    description="file:"+description2+" department:"+departmentid //日志描述
     if (res == "添加发布记录失败") {
+        if (config.log.needLog && config.log.userPublish){
+            insertSysLog(useraccount, "", ctx.state.userIP, 'filePublish',description, 'fail')
+        }
         ctx.body = {
             data: "文件发布失败",
             statusCode: 500,
         }
     } else {
+        if (config.log.needLog && config.log.userPublish){
+            insertSysLog(useraccount, "", ctx.state.userIP, 'filePublish',description, 'success')
+        }
         ctx.body = {
             data: "文件发布成功",
             statusCode: 200,
@@ -375,12 +398,21 @@ const checkPublishPermission = async function (ctx) {
     const { departmentid } = ctx.request.query
 
     const result = await getPublishPermission(useraccount, departmentid)
+    
+    let depname= await getDepartmentNameByDepartmentId(departmentid)
+    let description='get department publishpermission:' + depname //日志具体描述
     if (result === 0) {
+        if (config.log.needLog && config.log.userPublish) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission',description, 'fail')
+        }
         ctx.body = {
             data: '无该部门发布权限',
             statusCode: 403,
         }
     } else {
+        if (config.log.needLog && config.log.userPublish) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission',description, 'success')
+        }
         ctx.body = {
             data: '成功获取该部门发布权限',
             statusCode: 200,
@@ -391,7 +423,7 @@ const checkPublishPermission = async function (ctx) {
 
 
 const waitPublishFileList = async function (ctx) {
-    const { userid } = ctx.state
+    const { userid,useraccount } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
     let query = {}
@@ -402,6 +434,10 @@ const waitPublishFileList = async function (ctx) {
     // }
 
     const info = await getWaitPublishFileList(userid, index, size, query, filename)
+    //日志
+    //if (config.log.needLog && config.log.userPublish) {
+    //    insertSysLog(useraccount, "", ctx.state.userIP, 'getWaitPublishFileList','getWaitPublishFileList', 'success')
+    //}
     ctx.body = {
         count: info.length,
         data: info,
@@ -521,11 +557,17 @@ const approvalSendFilelist = async function (ctx) {
 
     let res = await judgeWhetherUserisLeader(useraccount)
     if (res === 0) {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess','getLeaderaccess', 'fail')
+        }
         ctx.body = {
             data: '本用户非部门领导，如需更改请联系安全员',
             statusCode: 403,
         }
         return
+    }
+    if (config.log.needLog && config.log.userPermission) {
+        insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
     }
 
     const info = await getApprovalSendFilelist(useraccount, index, size, query, filename)
@@ -545,11 +587,17 @@ const approvalPublishFilelist = async function (ctx) {
 
     let res = await judgeWhetherUserisLeader(useraccount)
     if (res === 0) {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess','getLeaderaccess', 'fail')
+        }
         ctx.body = {
             data: '本用户非部门领导，如需更改请联系安全员',
             statusCode: 403,
         }
         return
+    }
+    if (config.log.needLog && config.log.userPermission) {
+        insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
     }
 
     const info = await getApprovalPublishFilelist(useraccount, index, size, query, filename)
@@ -740,27 +788,42 @@ const approvalSendFile = async function (ctx) {
     const { sendrecordid, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限
     if (judgeWhetherUserisLeader(useraccount)) {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
+        }
         console.log('权限检查通过')
     } else {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'fail')
+        }
         ctx.body = {
-            data: "非部门管理员",
+            data: "非部门领导",
             statusCode: 403,
         }
+        return
     }
 
     const res = await approveSendFile(useraccount, sendrecordid, comments, result)
-
+    let description = ''
+    description  = sendrecordid+' '+comments+' '+result//日志细节
+    console.log(description)
     if (res == "审批记录已更新，请刷新页面") {
         ctx.body = {
             data: "审批记录已更新，请刷新页面",
             statusCode: 202,
         }
     } else if (res == "审批完成") {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP,'approveSendFile',description, 'success')
+        }
         ctx.body = {
             data: "审批完成",
             statusCode: 200,
         }
     } else {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP,'approveSendFile',sendrecordid.toString+comments+result, 'fail')
+        }
         if (res == "审批超时") {
             ctx.body = {
                 data: "审批超时",
@@ -775,14 +838,22 @@ const approvalPublishFile = async function (ctx) {
     const { publishrecordid, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限
     if (judgeWhetherUserisLeader(useraccount)) {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
+        }
         console.log('权限检查通过')
     } else {
         ctx.body = {
             data: "非部门管理员",
             statusCode: 403,
         }
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'fail')
+        }
+        return
     }
-
+    let description = ''
+    description  = publishrecordid+' '+comments+' '+result//日志细节
     const res = await approvePublishFile(useraccount, publishrecordid, comments, result)
 
     if (res == "审批记录已更新，请刷新页面") {
@@ -791,11 +862,17 @@ const approvalPublishFile = async function (ctx) {
             statusCode: 202,
         }
     } else if (res == "审批完成") {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP,'approvePublishFile',description, 'success')
+        }
         ctx.body = {
             data: "审批完成",
             statusCode: 200,
         }
     } else {
+        if (config.log.needLog && config.log.userPermission) {
+            insertSysLog(useraccount, "", ctx.state.userIP,'approvePublishFile',description, 'fail')
+        }
         if (res == "审批超时") {
             ctx.body = {
                 data: "审批超时",
