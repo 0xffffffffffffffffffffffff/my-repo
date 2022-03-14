@@ -57,7 +57,11 @@ const getUserIdByAccount = async function (useraccount) {
     const userres = await User.findOne({ where: { useraccount } })
     return userres.getDataValue('id')
 }
-
+// user.account->user.username
+const getUsernameByAccount = async function (useraccount) {
+    const userres = await User.findOne({ where: { useraccount } })
+    return userres.getDataValue('username')
+}
 // user.account->user.departmentid
 const getUserDepartmentIdByAccount = async function (useraccount) {
     const userres = await User.findOne({ where: { useraccount } })
@@ -383,6 +387,7 @@ const RemoveException = async function (useraccount) {
 module.exports = {
     getUserAll,
     getUser,
+    getUsernameByAccount,
     getUserIdByAccount,
     getUserInfo,
     getUserInfoByCondition,
