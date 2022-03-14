@@ -2,11 +2,16 @@ const random = require('string-random')
 const { Sequelize, DataTypes } = require('sequelize')
 const User = require('../models/user')
 const Department = require('../models/department')
+const Config = require('../models/config')
 
 
 const {
     fileExist
 } = require('../util/path')
+
+const {
+    getTimeInfo
+} = require('../util/time')
 
 
 const fs = require('fs')
@@ -295,6 +300,87 @@ const exportExcel = async function(user, date, filePath) {
 
 }
 
+const updateUserPassword = async function (useraccount, userpassword, newpassword) {
+
+    //1.获取全局配置(只有一条数据，所以id是1)
+    let config = await Config.findOne({ where: {id: 1}})
+    console.log("配置文件",config)
+
+    //2.全局配置验证（新密码不小于PwdLen）
+    if (config.pwdlen < userpassword.length){
+        console.log("密码长度过短")
+        return "密码长度过短"
+
+    }
+
+    //3.原密码错误
+    let user = await User.findOne({ where: { useraccount} })
+    if(user.userpassword != userpassword ){
+        console.log("原密码输入错误")
+        return "原密码输入错误"
+    }
+
+    let uppasstime = await getTimeInfo()
+    let loginfailures = 1
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        userpassword : newpassword,
+        uppasstime,
+        loginfailures
+    }))
+    return true
+}
+
+const resetPassword = async function (useraccount) {
+
+    let userpassword = "1234567890"
+    let uppasstime = await getTimeInfo()
+    let loginfailures = 1
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        userpassword,
+        uppasstime,
+        loginfailures
+    }))
+    return true
+}
+
+const getExceptionUsers = async function() {
+
+    //设置外键User.departmentid->Department.id
+    User.hasMany(Department, { foreignKey: 'id', sourceKey: 'departmentid' })
+
+    const { Op } = Sequelize
+
+    const result = await User.findAll({
+        where: {
+            [Op.and]: [
+                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
+                {dat : null},
+                {userstatus : "异常"}
+            ]
+        },
+        include: [{
+            model: Department,
+            required: true,
+            attributes: ['departname']
+        }],
+        raw: true
+    })
+    return result
+
+}
+
+
+const RemoveException = async function (useraccount) {
+
+    let userstatus = "在线"
+    let loginfailures = 1
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        userstatus,
+        loginfailures
+    }))
+    return true
+}
+
 
 
 
@@ -312,6 +398,10 @@ module.exports = {
     getUserDepartmentIdById,
     getUserInfoByConditionPage,
     getAllUserExceptAdmin,
-    exportExcel
+    exportExcel,
+    updateUserPassword,
+    resetPassword,
+    getExceptionUsers,
+    RemoveException
 
 }

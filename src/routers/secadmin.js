@@ -4,16 +4,16 @@ const secadmin = require('../controller/secadmin')
 const { authToken } = require('../middleware/jwt')
 
 // 修改用户密码
-router.post('/updatepassword', secadmin.updatePassword)
-// router.put("/updatepassword", authToken, secadmin.UpdatePassword)
 
-// router.post("/resetpassword", secadmin.resetUserPassword)
+router.put("/updatepassword", authToken, secadmin.updatePassword)
+
+router.put("/resetpassword", authToken, secadmin.resetUserPassword)
 // // 更新用户信息
 // router.put("/updateuser", secadmin.updateUsersInfo)
 // //查询所有被锁定的用户
-// router.get("/getexceptionuser/:index/:size", secadmin.getAllExceptionUsers)
+router.get("/getexceptionuser/:index/:size", secadmin.getAllExceptionUsers)
 // //解除指定用户的锁定
-// router.put("/removeexceptionuser/:user_account", secadmin.removeExceptionUser)
+router.put("/removeexceptionuser/:user_account", secadmin.removeExceptionUser)
 
 //see users page by condition
 router.post("/getallusers2/:index/:size",authToken, secadmin.getUsersByConditionPage)
@@ -55,5 +55,9 @@ router.put("/filesendsetting", secadmin.globalFileSendSetting)
 
 router.get("/sysloglist", secadmin.getSyslogList)
 // router.get("/exportlog", secadmin.exportSysLog)
+
+router.get("/getuserconfig", secadmin.getGlobalConfig)
+
+router.put("/updateuserconfig", secadmin.updateGlobalConfig)
 
 module.exports = router
