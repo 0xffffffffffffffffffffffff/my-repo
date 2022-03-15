@@ -10,6 +10,7 @@ const {
 
 const {
     getDepartAll,
+    getDepartmentByID
 } = require('../service/department')
 
 const {
@@ -310,6 +311,27 @@ const exportSysLog = async function (ctx) {
 
 }
 
+
+const getDepartmentFileSetting = async function (ctx) {
+    //const { userid } = ctx.state
+    const { department_id } = ctx.params
+    
+
+    if (department_id == 0 || department_id == null){
+        ctx.body = {
+            data: "获取前端参数失败",
+            statusCode: 500
+        }
+    }
+
+    const info = await getDepartmentByID(department_id)
+    ctx.body = {
+        data: info,
+        statusCode: 200,
+    }
+
+}
+
 module.exports = {
     updatePassword,
     getUsersByConditionPage,
@@ -322,5 +344,6 @@ module.exports = {
     getAllExceptionUsers,
     removeExceptionUser,
     updateUsersInfo,
-    exportSysLog
+    exportSysLog,
+    getDepartmentFileSetting
 }
