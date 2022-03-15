@@ -382,6 +382,13 @@ const RemoveException = async function (useraccount) {
 }
 
 
+const updateUserSpace = async function (useraccount, usertotalspace) {
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        usertotalspace
+    }))
+}
+
+
 
 
 module.exports = {
@@ -402,6 +409,7 @@ module.exports = {
     updateUserPassword,
     resetPassword,
     getExceptionUsers,
-    RemoveException
+    RemoveException,
+    updateUserSpace
 
 }

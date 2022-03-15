@@ -9,7 +9,7 @@ router.put("/updatepassword", authToken, secadmin.updatePassword)
 
 router.put("/resetpassword", authToken, secadmin.resetUserPassword)
 // // 更新用户信息
-// router.put("/updateuser", secadmin.updateUsersInfo)
+router.put("/updateuser", secadmin.updateUsersInfo)
 // //查询所有被锁定的用户
 router.get("/getexceptionuser/:index/:size", secadmin.getAllExceptionUsers)
 // //解除指定用户的锁定
@@ -54,7 +54,7 @@ router.put("/filesendsetting", secadmin.globalFileSendSetting)
 // router.get("/adminiplist", secadmin.adminIPList)
 
 router.get("/sysloglist", secadmin.getSyslogList)
-// router.get("/exportlog", secadmin.exportSysLog)
+router.get("/exportlog", secadmin.exportSysLog)
 
 router.get("/getuserconfig", secadmin.getGlobalConfig)
 
