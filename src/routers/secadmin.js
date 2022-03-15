@@ -32,14 +32,13 @@ router.get("/alldepartmentlist", authToken, secadmin.getAllDepartment) // 查询
 // router.post("/adminpublishlevel", secadmin.adminPublishLevelSetting)                 // 管理员发布等级设置
 
 
-// // get global setting
-// router.get("/getglobalconfig", secadmin.getGlobalConfig)
+
 
 // // global user file send setting
 router.put("/filesendsetting", secadmin.globalFileSendSetting)
 
 // // get department user file setting
-// router.get("/getdepartfilesetting/:department_id", secadmin.getDepartmentFileSetting)
+router.get("/getdepartfilesetting/:department_id", secadmin.getDepartmentFileSetting)
 // //department user file setting
 // router.put("/departfilesetting", secadmin.departmentFileSetting)
 
@@ -57,7 +56,7 @@ router.get("/sysloglist", secadmin.getSyslogList)
 router.get("/exportlog", secadmin.exportSysLog)
 
 router.get("/getuserconfig", secadmin.getGlobalConfig)
-
 router.put("/updateuserconfig", secadmin.updateGlobalConfig)
+router.get("/getglobalconfig", secadmin.getGlobalConfig)
 
 module.exports = router

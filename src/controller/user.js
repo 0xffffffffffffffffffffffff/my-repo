@@ -75,7 +75,7 @@ const userLogin = async function (ctx) {
         console.log('userid:', userid, 'login.')
         const config = getConfig()
         if (config.log.needLog && config.log.userLogin) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
+            //insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
         }
         ctx.body = {
             data: {
@@ -85,7 +85,7 @@ const userLogin = async function (ctx) {
         }
     } else {
         if (config.log.needLog && config.log.userLogin) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login fail', 'fail')
+            //insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login fail', 'fail')
         }
         ctx.body = 'login failed.\n'
     }
