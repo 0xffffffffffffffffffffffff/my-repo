@@ -13,10 +13,13 @@ const {
     getTimeInfo
 } = require('../util/time')
 
+const {
+    judgeValidIP
+} = require('../util/ip')
+
 
 const fs = require('fs')
 const json2xls = require('json2xls')
-const moment = require('moment')
 
 //const { Op } = Sequelize
 
@@ -465,7 +468,6 @@ const deleteDepartAdminOrLeader = async function (useraccount,departmentid,user_
     let str = user.usertype
     var arr = str.toString().split(",")
 
-    console.log("aaaaaaabbb",user_type)
     let usertype = ""
     // 此用户只有一个职位，赋值为普通用户
     if (arr.length == 1){
@@ -478,7 +480,7 @@ const deleteDepartAdminOrLeader = async function (useraccount,departmentid,user_
             usertype = "管理员"
         }
     }
-    console.log("bbbbbbbbbaaaa",usertype)
+   
 
     
     let uat = await getTimeInfo()
@@ -519,6 +521,65 @@ const publicLevelSetting = async function (useraccount,publishlevel) {
 }
 
 
+const getAdminIP = async function() {
+
+    const { Op } = Sequelize
+   
+    let sysadmin = await User.findOne({
+        where:
+        {
+            useraccount: "sysadmin",
+            dat: null
+        }
+    })
+    let sysadmin_ip = sysadmin.userip == null ? "" : sysadmin.userip
+
+    let secadmin = await User.findOne({
+        where:
+        {
+            useraccount: "secadmin",
+            dat: null
+        }
+    })
+    let secadmin_ip = secadmin.userip == null ? "" : secadmin.userip
+
+    let auditor = await User.findOne({
+        where:
+        {
+            useraccount: "auditor",
+            dat: null
+        }
+    })
+    let auditor_ip = auditor.userip == null ? "" : auditor.userip
+    
+
+    let result = {"sys_admin":`${sysadmin_ip}`,"sec_admin":`${secadmin_ip}`,"auditor":`${auditor_ip}`}
+
+    return result
+
+}
+
+
+const updateIP = async function (useraccount, userip) {
+    //判断IP地址是否合法
+    if(userip != "" && judgeValidIP(userip) == false ){
+        return "IP地址不合法"
+    }
+        
+    //查询用户是否存在
+    let user = await User.findOne({ where: { useraccount } })
+    if (user == null){
+        return "用户不存在"
+    }
+    let uat = await getTimeInfo()
+    user.update({
+        userip,
+        uat
+    })
+    return "成功"
+}
+
+
 
 module.exports = {
     getUserAll,
@@ -542,5 +603,7 @@ module.exports = {
     updateUserSpace,
     updateDepartAdmin,
     deleteDepartAdminOrLeader,
-    publicLevelSetting
+    publicLevelSetting,
+    getAdminIP,
+    updateIP
 }
