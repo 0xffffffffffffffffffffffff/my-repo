@@ -3,7 +3,7 @@ const {
     updateUserPassword,
     resetPassword,
     getExceptionUsers,
-    RemoveException,
+    removeException,
     getUserIdByAccount,
     updateUserSpace,
     updateDepartAdmin,
@@ -30,7 +30,7 @@ const {
 
 const { Sequelize } = require('sequelize')
 
-const { getConfig, setConfig } = require('../util/config')
+const { getYamlConfig, setYamlConfig } = require('../util/config')
 
 const fs = require('fs')
 const json2xls = require('json2xls')
@@ -193,23 +193,23 @@ const getSyslogList = async function (ctx) {
 
 const globalFileSendSetting = async function (ctx) {
     const { user_send_file, default_choose_user, user_receive_file } = ctx.query
-    const { fileSend } = getConfig()
+    const { fileSend } = getYamlConfig()
     if (user_send_file != null) {
-        setConfig({
+        setYamlConfig({
             fileSend: Object.assign(fileSend, {
                 usersf: user_send_file
             }) 
         })
     }
     if (default_choose_user != null) {
-        setConfig({
+        setYamlConfig({
             fileSend: Object.assign(fileSend, {
                 defaultcu: default_choose_user
             }) 
         })
     }
     if (user_receive_file != null) {
-        setConfig({
+        setYamlConfig({
             fileSend: Object.assign(fileSend, {
                 userrf: user_receive_file
             }) 
@@ -254,7 +254,7 @@ const removeExceptionUser = async function (ctx) {
 
     console.log("账号",user_account)
     
-    const u = await RemoveException(user_account)
+    const u = await removeException(user_account)
 
 
     ctx.body = {
@@ -296,7 +296,7 @@ const exportSysLog = async function (ctx) {
     let fileName = `日志${date}`
 
     //读取配置文件，获取output_path字段
-    const config = getConfig()
+    const config = getYamlConfig()
     let filePath = config.output_path
 
     //将用户数据导出为excel表，excel表在output_path路径下

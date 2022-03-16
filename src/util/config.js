@@ -1,31 +1,31 @@
 const YAML = require('yamljs')
 const fs = require('fs')
 
-const loadConfig = function () {
+const loadYamlConfig = function () {
     const config = YAML.load('config.yaml')
     global.config = config
 }
 
-const saveConfig = function () {
+const saveYamlConfig = function () {
     const config = YAML.stringify(global.config) 
     fs.writeFileSync('config.yaml', config)
 }
 
-const getConfig = function () {
+const getYamlConfig = function () {
     if (!global.config) {
-        loadConfig()
+        loadYamlConfig()
     }
     return global.config
 }
 
-const setConfig = function (newConfig) {
+const setYamlConfig = function (newConfig) {
     global.config = Object.assign(global.config, newConfig)
-    saveConfig()
+    saveYamlConfig()
 }
 
 module.exports = {
-    loadConfig,
-    saveConfig,
-    getConfig,
-    setConfig,
+    loadYamlConfig,
+    saveYamlConfig,
+    getYamlConfig,
+    setYamlConfig,
 }

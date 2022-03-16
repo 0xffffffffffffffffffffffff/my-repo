@@ -63,9 +63,11 @@ router.get("/getdepartfilesetting/:department_id", secadmin.getDepartmentFileSet
 // router.put("/updateadminip", secadmin.updateAdminIP)
 // router.get("/adminiplist", secadmin.adminIPList)
 
-//
+router.get("/sysloglist", secadmin.getSyslogList)
+router.get("/exportlog", secadmin.exportSysLog)
+
+// get global setting
 router.get("/getuserconfig", secadmin.getGlobalConfig)
-//
 router.put("/updateuserconfig", secadmin.updateGlobalConfig)
 //
 router.get("/getglobalconfig", secadmin.getGlobalConfig)

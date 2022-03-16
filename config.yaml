@@ -11,12 +11,4 @@ log:
     userSend: true
     userPublish: true
     userPermission: true
-    
-validitySetting:
-    pwdlen: 6
-    loginnum: 5
-    pwdvp: 365
-fileSend:
-    usersf: open
-    defaultcu: close
-    userrf: open
+
