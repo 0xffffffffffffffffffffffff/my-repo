@@ -322,7 +322,13 @@ const updateUserPassword = async function (useraccount, userpassword, newpasswor
 
     let uppasstime = await getTimeInfo()
     let loginfailures = 1
+    // User.findOne({ where: { useraccount } }).then((user) => user.update({
+    //     userpassword : newpassword,
+    //     uppasstime,
+    //     loginfailures
+    // }))
     await rpc.updateUserData(user.id,"","","",newpassword,-1,"","","",-1,-1,"",-1,-1,loginfailures,uppasstime,"","","","","")
+
     return true
 }
 
@@ -331,6 +337,11 @@ const resetPassword = async function (useraccount) {
     let userpassword = "1234567890"
     let uppasstime = await getTimeInfo()
     let loginfailures = 1
+    // User.findOne({ where: { useraccount } }).then((user) => user.update({
+    //     userpassword,
+    //     uppasstime,
+    //     loginfailures
+    // }))
     let user = await User.findOne({ where: { useraccount } })
     await rpc.updateUserData(user.id,"","","",userpassword,-1,"","","",-1,-1,"",-1,-1,loginfailures,uppasstime,"","","","","")
     return true
@@ -368,6 +379,10 @@ const removeException = async function (useraccount) {
 
     let userstatus = "在线"
     let loginfailures = 1
+    // User.findOne({ where: { useraccount } }).then((user) => user.update({
+    //     userstatus,
+    //     loginfailures
+    // }))
     let user = await User.findOne({ where: { useraccount } })
     await rpc.updateUserData(user.id,"","","",userpassword,-1,"",userstatus,"",-1,-1,"",-1,-1,loginfailures,"","","","","","")
     return true
@@ -375,6 +390,9 @@ const removeException = async function (useraccount) {
 
 
 const updateUserSpace = async function (useraccount, usertotalspace) {
+    // User.findOne({ where: { useraccount } }).then((user) => user.update({
+    //     usertotalspace
+    // }))
     let user = await User.findOne({ where: { useraccount } })
     console.log('user, user.id', user, user.id)
     await rpc.updateUserData(user.id,"","","","",-1,"","","",-1,-1,"",-1,usertotalspace,-1,"","","","","","")
@@ -418,6 +436,14 @@ const updateDepartAdmin = async function (useraccount,departmentid,user_type) {
     }
 
     let uat = await getTimeInfo()
+    // User.findOne({ where: { 
+    //     useraccount,
+    //     dat : null 
+    // } }).then((user) => user.update({
+    //     usertype,
+    //     publishlevel,
+    //     uat
+    // }))
     await rpc.updateUserData(user.id,"","","","",-1,usertype,"","",publishlevel,-1,"",-1,-1,-1,"","",uat,"","","")
     return "成功"
 
@@ -468,7 +494,13 @@ const deleteDepartAdminOrLeader = async function (useraccount,departmentid,user_
     
     let uat = await getTimeInfo()
     //更新用户
+    // user.update({
+    //     usertype,
+    //     publishlevel,
+    //     uat
+    // })
     await rpc.updateUserData(user.id,"","","","",-1,usertype,"","",publishlevel,-1,"",-1,-1,-1,"","",uat,"","","")
+
     return "成功"
     
 
@@ -491,6 +523,10 @@ const publicLevelSetting = async function (useraccount,publishlevel) {
 
     let uat = await getTimeInfo()
     //更新用户
+    // user.update({
+    //     publishlevel,
+    //     uat
+    // })
     await rpc.updateUserData(user.id,"","","","",-1,"","","",publishlevel,-1,"",-1,-1,-1,"","",uat,"","","")
     return "成功"
 
