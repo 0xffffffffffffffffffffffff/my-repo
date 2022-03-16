@@ -3,44 +3,55 @@ const router = new Router()
 const secadmin = require('../controller/secadmin')
 const { authToken } = require('../middleware/jwt')
 
-// 修改用户密码
-
+//系统管理-日志查看
+router.get("/sysloglist", secadmin.getSyslogList)
+//系统管理-日志导出
+router.get("/exportlog", secadmin.exportSysLog)
+//系统管理-修改密码
 router.put("/updatepassword", authToken, secadmin.updatePassword)
 
-router.put("/resetpassword", authToken, secadmin.resetUserPassword)
-// // 更新用户信息
+
+
+//用户管理-用户信息查找
+router.post("/getallusers2/:index/:size",authToken, secadmin.getUsersByConditionPage)
+
+//用户管理-权限设置（更改用户空间）
 router.put("/updateuser", secadmin.updateUsersInfo)
-// //查询所有被锁定的用户
+//用户管理-权限设置（重置密码）
+router.put("/resetpassword", authToken, secadmin.resetUserPassword)
+
+
+//用户管理-解除用户锁定（查询所有被锁定的用户）
 router.get("/getexceptionuser/:index/:size", secadmin.getAllExceptionUsers)
-// //解除指定用户的锁定
+//用户管理-解除用户锁定（解除指定用户的锁定）
 router.put("/removeexceptionuser/:user_account", secadmin.removeExceptionUser)
 
-//see users page by condition
-router.post("/getallusers2/:index/:size",authToken, secadmin.getUsersByConditionPage)
+
 
 // //部门管理员设置 设置部门名称，部门管理员，分配管理员 部门、快速查找、人员选择、已有管理员
 
 router.get("/alldepartmentlist", authToken, secadmin.getAllDepartment) // 查询部门信息，以递归的形式返回（包括一级部门）
 
-// //分配管理员
-// router.put("/allocatedepartadmin", secadmin.allocateDepartAdmin)
-// router.put("/deletedepartadmin", secadmin.deleteDepartAdmin) // 删除管理员
+//用户管理-权限设置（设置用户类型-是否为管理员-是）
+router.put("/allocatedepartadmin", secadmin.allocateDepartAdmin)
+//用户管理-权限设置（设置用户类型-是否为管理员-否）
+router.put("/deletedepartadmin", secadmin.deleteDepartAdmin) 
+//用户管理-权限设置（设置用户类型-是否为领导-是）
+router.put("/allocatedepartleader", authToken, secadmin.allocateDepartAdmin)
+//用户管理-权限设置（设置用户类型-是否为领导-否）
+router.put("/deletedepartleader", secadmin.deleteDepartAdmin)                        
+router.post("/adminpublishlevel", secadmin.adminPublishLevelSetting)                 // 管理员发布等级设置
 
-// router.get("/getleaderinfo/:department_id/:user_type", secadmin.getAdminInfByDepart) //查询指定部门的领导
-// router.put("/allocatedepartleader", secadmin.allocateDepartAdmin)                    //分配部门领导
-// router.put("/deletedepartleader", secadmin.deleteDepartAdmin)                        // 删除部门领导
-// router.post("/adminpublishlevel", secadmin.adminPublishLevelSetting)                 // 管理员发布等级设置
 
 
 
-
-// // global user file send setting
-router.put("/filesendsetting", secadmin.globalFileSendSetting)
+//用户管理-系统策略（更改发送文件设置）
+router.put("/filesendsetting", secadmin.userFileSendSetting)
 
 // // get department user file setting
 router.get("/getdepartfilesetting/:department_id", secadmin.getDepartmentFileSetting)
 // //department user file setting
-// router.put("/departfilesetting", secadmin.departmentFileSetting)
+//router.put("/departfilesetting", secadmin.departmentFileSetting)
 
 // // part strategy: get all user permission info
 // router.post("/getuserpermission/:index/:size", secadmin.getPartPermissionPage)
@@ -52,11 +63,11 @@ router.get("/getdepartfilesetting/:department_id", secadmin.getDepartmentFileSet
 // router.put("/updateadminip", secadmin.updateAdminIP)
 // router.get("/adminiplist", secadmin.adminIPList)
 
-router.get("/sysloglist", secadmin.getSyslogList)
-router.get("/exportlog", secadmin.exportSysLog)
-
+//
 router.get("/getuserconfig", secadmin.getGlobalConfig)
+//
 router.put("/updateuserconfig", secadmin.updateGlobalConfig)
+//
 router.get("/getglobalconfig", secadmin.getGlobalConfig)
 
 module.exports = router

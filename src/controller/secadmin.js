@@ -5,7 +5,10 @@ const {
     getExceptionUsers,
     RemoveException,
     getUserIdByAccount,
-    updateUserSpace
+    updateUserSpace,
+    updateDepartAdmin,
+    deleteDepartAdminOrLeader,
+    publicLevelSetting
 } = require('../service/user')
 
 const {
@@ -21,7 +24,8 @@ const {
 
 const {
     GetAllUserConfig,
-    updateConfig
+    updateConfig,
+    updateGlobalSendFileSetting
 } = require('../service/globalconfig')
 
 const { Sequelize } = require('sequelize')
@@ -134,6 +138,7 @@ const getAllExceptionUsers = async function (ctx) {
 
 //获取所有部门信息(以嵌套结构体形式返回)  //组织机构管理模块用到这个功能(以结构体形式显示所有部门)
 const getAllDepartment = async function (ctx) {
+    
     let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
@@ -263,7 +268,7 @@ const removeExceptionUser = async function (ctx) {
 const updateUsersInfo = async function (ctx) {
 
     const {
-         useraccount, usertotalspace
+        useraccount, usertotalspace
     } = ctx.request.body
     
     const u = await updateUserSpace(useraccount, usertotalspace)
@@ -322,6 +327,7 @@ const getDepartmentFileSetting = async function (ctx) {
             data: "获取前端参数失败",
             statusCode: 500
         }
+        return
     }
 
     const info = await getDepartmentByID(department_id)
@@ -332,6 +338,150 @@ const getDepartmentFileSetting = async function (ctx) {
 
 }
 
+
+const userFileSendSetting = async function (ctx) {
+
+    const {
+         usersf, defaultcu, userrf
+    } = ctx.request.body
+
+    if (usersf == null && defaultcu == null && userrf == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+
+  
+    const u = await updateGlobalSendFileSetting(usersf, defaultcu, userrf)
+
+
+    ctx.body = {
+        data: "更新全局文件配置成功",
+        statusCode: 200,
+    }
+}
+
+
+const allocateDepartAdmin = async function (ctx) {
+
+    const {
+         useraccount,departmentid,usertype
+    } = ctx.request.body
+
+    if (useraccount == null || departmentid == null || usertype == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+
+  
+    const result = await updateDepartAdmin(useraccount,departmentid,usertype)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "分配管理员成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+
+    
+}
+
+
+const deleteDepartAdmin = async function (ctx) {
+
+    const {
+         useraccount,departmentid
+    } = ctx.request.body
+
+    let url = ctx.request.url
+
+    if (useraccount == null || departmentid == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+    let usertype = ""
+    let leader = url.indexOf("departleader") != -1
+    let admin = url.indexOf("departadmin") != -1
+    if (leader == true){
+        usertype = "领导"
+    }
+    if (admin == true){
+        usertype = "管理员"
+    }
+
+    if(usertype == ""){
+        ctx.body = {
+            data: "url路径错误",
+            statusCode: 500,
+        }
+        return
+    }
+    console.log("测试1",leader,admin,usertype)
+
+ 
+    const result = await deleteDepartAdminOrLeader(useraccount,departmentid,usertype)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "删除管理员成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+ 
+}
+
+
+
+const adminPublishLevelSetting = async function (ctx) {
+
+    const {
+         useraccount,publishlevel
+    } = ctx.request.body
+
+    if (useraccount == null || publishlevel == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+
+  
+    const result = await publicLevelSetting(useraccount,publishlevel)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "更改管理发布等级成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+
+
+    
+}
 module.exports = {
     updatePassword,
     getUsersByConditionPage,
@@ -345,5 +495,9 @@ module.exports = {
     removeExceptionUser,
     updateUsersInfo,
     exportSysLog,
-    getDepartmentFileSetting
+    getDepartmentFileSetting,
+    userFileSendSetting,
+    allocateDepartAdmin,
+    deleteDepartAdmin,
+    adminPublishLevelSetting
 }
