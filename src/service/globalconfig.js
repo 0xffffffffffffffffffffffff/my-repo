@@ -18,8 +18,19 @@ const updateConfig = async function (id, pwdlen, pwdnum, pwdvp) {
 }
 
 
+const updateGlobalSendFileSetting = async function (usersf, defaultcu, userrf) {
+    let id = 1
+    Config.findOne({ where: { id } }).then((config) => config.update({
+        usersf, 
+        defaultcu, 
+        userrf
+    }))
+}
+
+
 
 module.exports = {
     GetAllUserConfig,
-    updateConfig
+    updateConfig,
+    updateGlobalSendFileSetting
 }
