@@ -8,7 +8,9 @@ const {
     updateUserSpace,
     updateDepartAdmin,
     deleteDepartAdminOrLeader,
-    publicLevelSetting
+    publicLevelSetting,
+    getAdminIP,
+    updateIP
 } = require('../service/user')
 
 const {
@@ -124,7 +126,7 @@ const getUsersByConditionPage = async function (ctx) {
     }
 }
 
-//多条件查询用户 //姓名，账号，部门，密集
+//查询所有锁定的用户
 const getAllExceptionUsers = async function (ctx) {
     const { index, size } = ctx.params
 
@@ -249,10 +251,6 @@ const updateGlobalConfig = async function (ctx) {
 const removeExceptionUser = async function (ctx) {
 
     const {user_account} = ctx.params
-    //const {account} = ctx.request.body
-    //const {account} = ctx.request.query
-
-    console.log("账号",user_account)
     
     const u = await removeException(user_account)
 
@@ -288,8 +286,7 @@ const exportSysLog = async function (ctx) {
 
     //获取除三员外的所有用户信息，以json形式返回
     const syslog = await getAllSysLog()
-    console.log("日志aaa",syslog)
-
+    
     //获取当前时间
     let date = moment(Date.now()).format('YYYY年MM月DD日')
 
@@ -429,9 +426,7 @@ const deleteDepartAdmin = async function (ctx) {
         }
         return
     }
-    console.log("测试1",leader,admin,usertype)
-
- 
+    
     const result = await deleteDepartAdminOrLeader(useraccount,departmentid,usertype)
 
     if (result == "成功"){
@@ -482,6 +477,52 @@ const adminPublishLevelSetting = async function (ctx) {
 
     
 }
+
+
+const adminIPList = async function (ctx) {
+
+    const info = await getAdminIP()
+    ctx.body = {
+        data: info,
+        statusCode: 200,
+    }
+}
+
+
+// 更新管理员IP
+const updateAdminIP = async function (ctx) {
+
+    const {
+        admin_account, ip_address
+    } = ctx.request.body
+
+    if (admin_account == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+    
+    const result = await updateIP(admin_account, ip_address)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "更新管理员IP成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+
+
+    
+}
+
+
 module.exports = {
     updatePassword,
     getUsersByConditionPage,
@@ -499,5 +540,7 @@ module.exports = {
     userFileSendSetting,
     allocateDepartAdmin,
     deleteDepartAdmin,
-    adminPublishLevelSetting
+    adminPublishLevelSetting,
+    adminIPList,
+    updateAdminIP
 }
