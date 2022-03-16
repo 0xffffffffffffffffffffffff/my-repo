@@ -1,5 +1,4 @@
 const Config = require('../models/config')
-const { loadConfig } = require('../util/config')
 //const { Sequelize} = require('sequelize')
 
 const GetAllUserConfig = async function () {

@@ -7,7 +7,7 @@ const User = require('../models/user')
 const Department = require('../models/department')
 const rpc = require('../rpc/rpc')
 //var sleep = require('sleep')
-const { getConfig } = require('../util/config')
+const { getYamlConfig } = require('../util/config')
 
 const {
     getTimeInfo
@@ -43,7 +43,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
 
 
     //读取配置文件，获取usertotalspace字段
-    const config = getConfig()
+    const config = getYamlConfig()
     
     //设置需要添加的各字段
     let id = Number(random(11, {letters: false}))

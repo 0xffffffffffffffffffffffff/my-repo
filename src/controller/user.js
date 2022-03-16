@@ -2,7 +2,7 @@ const url = require('url')
 const fs = require('fs')
 const { resolve } = require('path')
 const jwt = require('../middleware/jwt')
-const { getConfig } = require('../util/config')
+const { getYamlConfig } = require('../util/config')
 const { insertSysLog } = require('../service/syslog')
 const path = require('path')
 const moment = require('moment')
@@ -73,7 +73,7 @@ const userLogin = async function (ctx) {
         const userid = u.getDataValue('id')
         const token = jwt.setToken(userid, useraccount)
         console.log('userid:', userid, 'login.')
-        const config = getConfig()
+        const config = getYamlConfig()
         if (config.log.needLog && config.log.userLogin) {
             //insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
         }
@@ -178,7 +178,7 @@ const uploadMySpace = async function (ctx) {
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
     }
 
-    const config = getConfig()
+    const config = getYamlConfig()
     //根据配置文件，判断是否备份文件到本地
     if (config.needBackUp === true) {
         //备份到本地的路径名称
@@ -253,7 +253,7 @@ const fileSend = async function (ctx) {
     const { useraccount, userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
 
-    const fileSendConfig = getConfig().fileSend
+    const fileSendConfig = getYamlConfig().fileSend
     const usersf = fileSendConfig.usersf
     if (usersf === 'open') {
         const res = await addFileSendRecord(userid, filelist, receiver)
@@ -321,7 +321,7 @@ const receAllSendFileList = async function (ctx) {
 const receSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const fileSendConfig = getConfig().fileSend
+    const fileSendConfig = getYamlConfig().fileSend
     const userrf = fileSendConfig.userrf
     if (userrf === 'open') {
         const info = await getReceSendFileList(userid, index, size)
@@ -481,7 +481,7 @@ const mySpaceDownFile = async function (ctx) {
     //console.log("打印出buffer：",file) 
 
     //读取配置文件，获取needBackUp字段
-    const config = getConfig()
+    const config = getYamlConfig()
     //根据配置文件，判断是否备份文件到本地
     if (config.needBackUp === true) {
         //备份到本地的路径名称
