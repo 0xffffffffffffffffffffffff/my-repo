@@ -581,7 +581,7 @@ const updateIP = async function (useraccount, userip) {
     }
         
     //查询用户是否存在
-    let user = await User.findOne({ where: { useraccount } })
+    let user = await User.findOne({ where: { useraccount , dat: null} })
     if (user == null){
         return "用户不存在"
     }

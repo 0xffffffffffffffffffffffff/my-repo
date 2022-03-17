@@ -42,7 +42,7 @@ router.get("/alldepartmentlist", authToken, secadmin.getAllDepartment)
 //用户管理-系统策略（部门/群组文件设置-选择部门）
 router.get("/getdepartfilesetting/:department_id", secadmin.getDepartmentFileSetting)
 //用户管理-系统策略（部门/群组文件设置-用户可发布文件/用户可查看文件）
-//router.put("/departfilesetting", secadmin.departmentFileSetting)
+router.put("/departfilesetting", secadmin.departmentFileSetting)
 
 
 //用户管理-用户策略（查看用户权限）

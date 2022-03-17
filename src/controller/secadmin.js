@@ -15,7 +15,8 @@ const {
 
 const {
     getDepartAll,
-    getDepartmentByID
+    getDepartmentByID,
+    updateDepartmentFileSetting
 } = require('../service/department')
 
 const {
@@ -138,7 +139,7 @@ const getAllExceptionUsers = async function (ctx) {
 }
 
 
-//获取所有部门信息(以嵌套结构体形式返回)  //组织机构管理模块用到这个功能(以结构体形式显示所有部门)
+//获取所有部门信息(以嵌套结构体形式返回)  
 const getAllDepartment = async function (ctx) {
     
     let res = await getDepartAll()
@@ -523,6 +524,42 @@ const updateAdminIP = async function (ctx) {
 }
 
 
+
+
+// 更新部门的文件设置
+const departmentFileSetting = async function (ctx) {
+
+    const {
+        departmentid, usersendfile, userviewfile
+    } = ctx.request.body
+
+    if (departmentid == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+    
+    const result = await updateDepartmentFileSetting(departmentid, usersendfile, userviewfile)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "更新部门文件设置成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+
+
+    
+}
+
+
 module.exports = {
     updatePassword,
     getUsersByConditionPage,
@@ -542,5 +579,6 @@ module.exports = {
     deleteDepartAdmin,
     adminPublishLevelSetting,
     adminIPList,
-    updateAdminIP
+    updateAdminIP,
+    departmentFileSetting
 }
