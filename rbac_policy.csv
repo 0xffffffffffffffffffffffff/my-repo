@@ -1,0 +1,4 @@
+p, 101, /sfm/file/publish/info, GET
+p, 101, /sfm/file/upload, POST
+p, 101, /sfm/file/upload2, POST
+p, 104, /sfm/file/download, GET
