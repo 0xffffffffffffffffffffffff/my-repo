@@ -8,7 +8,6 @@ const {
     addDepartInfo,
     updateDepartInfo,
     deleteDepartmentInfo,
-    updateUserPassword
 } = require('../service/sysadmin')
 
 const {
@@ -18,7 +17,8 @@ const {
 const {
     getUserByCondition,
     getAllUserExceptAdmin,
-    exportExcel
+    exportExcel,
+    updateUserPassword
 } = require('../service/user')
 
 
@@ -28,7 +28,7 @@ const { Sequelize } = require('sequelize')
 const fs = require('fs')
 const json2xls = require('json2xls')
 const moment = require('moment')
-const { getConfig } = require('../util/config')
+const { getYamlConfig } = require('../util/config')
 const XLSX = require('xlsx')
 
 
@@ -292,7 +292,7 @@ const exportUserExcel = async function (ctx) {
     let fileName = `${date}用户数据`
 
     //读取配置文件，获取output_path字段
-    const config = getConfig()
+    const config = getYamlConfig()
     let filePath = config.output_path
 
     //将用户数据导出为excel表，excel表在output_path路径下

@@ -1,33 +1,93 @@
 const {
+    getUserInfoByConditionPage,
     updateUserPassword,
-} = require('../service/secamdin')
-
-const {
-    getUserInfoByConditionPage
+    resetPassword,
+    getExceptionUsers,
+    removeException,
+    getUserIdByAccount,
+    updateUserSpace,
+    updateDepartAdmin,
+    deleteDepartAdminOrLeader,
+    publicLevelSetting,
+    getAdminIP,
+    updateIP
 } = require('../service/user')
 
 const {
     getDepartAll,
+    getDepartmentByID,
+    updateDepartmentFileSetting
 } = require('../service/department')
 
 const {
     getSysLogListPage,
+    exportLogExcel,
+    getAllSysLog
 } = require('../service/syslog')
+
+const {
+    GetAllUserConfig,
+    updateConfig,
+    updateGlobalSendFileSetting
+} = require('../service/globalconfig')
 
 const { Sequelize } = require('sequelize')
 
-const { getConfig, setConfig } = require('../util/config')
+const { getYamlConfig, setYamlConfig } = require('../util/config')
 
+const fs = require('fs')
+const json2xls = require('json2xls')
+const moment = require('moment')
+
+const XLSX = require('xlsx')
+
+// 更新用户密码
 const updatePassword = async function (ctx) {
-    const { useraccount, newpassword } = ctx.request.body
-    const u = await updateUserPassword(useraccount, newpassword)
-    console.log(u)
-    if (u != null) {
-        ctx.body = 'update succeed.\n'
-    } else {
-        ctx.body = 'update failed.\n'
-    }
+
+   
+    const {
+        useraccount, userpassword, new_password
+    } = ctx.request.body
+
+     
+    const u = await updateUserPassword(useraccount, userpassword, new_password)
+
+    if (u == true){
+        ctx.body = {
+            data: "更新用户成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: u,
+            statusCode: 500,
+        }
+    }   
 }
+
+//重置密码（用户管理-权限设置-重置密码）
+const resetUserPassword = async function (ctx) {
+
+   
+    const {
+        useraccount
+    } = ctx.request.body
+       
+    const u = await resetPassword(useraccount)
+
+    if (u == true){
+        ctx.body = {
+            data: "重置用户成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: u,
+            statusCode: 500,
+        }
+    }   
+}
+
 
 //多条件查询用户 //姓名，账号，部门，密集
 const getUsersByConditionPage = async function (ctx) {
@@ -67,8 +127,21 @@ const getUsersByConditionPage = async function (ctx) {
     }
 }
 
-//获取所有部门信息(以嵌套结构体形式返回)  //组织机构管理模块用到这个功能(以结构体形式显示所有部门)
+//查询所有锁定的用户
+const getAllExceptionUsers = async function (ctx) {
+    const { index, size } = ctx.params
+
+    const info = await getExceptionUsers(index, size)
+    ctx.body = {
+        data: info,
+        statusCode: 200,
+    }
+}
+
+
+//获取所有部门信息(以嵌套结构体形式返回)  
 const getAllDepartment = async function (ctx) {
+    
     let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
@@ -123,23 +196,23 @@ const getSyslogList = async function (ctx) {
 
 const globalFileSendSetting = async function (ctx) {
     const { user_send_file, default_choose_user, user_receive_file } = ctx.query
-    const { fileSend } = getConfig()
+    const { fileSend } = getYamlConfig()
     if (user_send_file != null) {
-        setConfig({
+        setYamlConfig({
             fileSend: Object.assign(fileSend, {
                 usersf: user_send_file
             }) 
         })
     }
     if (default_choose_user != null) {
-        setConfig({
+        setYamlConfig({
             fileSend: Object.assign(fileSend, {
                 defaultcu: default_choose_user
             }) 
         })
     }
     if (user_receive_file != null) {
-        setConfig({
+        setYamlConfig({
             fileSend: Object.assign(fileSend, {
                 userrf: user_receive_file
             }) 
@@ -147,10 +220,365 @@ const globalFileSendSetting = async function (ctx) {
     }
 }
 
+//获取全局配置（用户管理-认证设置）
+const getGlobalConfig = async function (ctx) {
+    
+    const info = await GetAllUserConfig()
+    ctx.body = {
+        data: info,
+        statusCode: 200,
+    }
+}
+
+
+// 更新全局配置（用户管理-认证设置）
+const updateGlobalConfig = async function (ctx) {
+
+    const {
+        id, pwdlen, pwdnum, pwdvp
+    } = ctx.request.body
+    
+    const u = await updateConfig(id, pwdlen, pwdnum, pwdvp)
+
+
+    ctx.body = {
+        data: "更新全局配置成功",
+        statusCode: 200,
+    }
+}
+
+
+
+const removeExceptionUser = async function (ctx) {
+
+    const {user_account} = ctx.params
+    
+    const u = await removeException(user_account)
+
+
+    ctx.body = {
+        data: "解除锁定成功",
+        statusCode: 200,
+    }
+}
+
+
+// 更新用户
+const updateUsersInfo = async function (ctx) {
+
+    const {
+        useraccount, usertotalspace
+    } = ctx.request.body
+    
+    const u = await updateUserSpace(useraccount, usertotalspace)
+
+
+    ctx.body = {
+        data: "更新用户成功",
+        statusCode: 200,
+    }
+}
+
+
+
+
+//导出用户数据为excel表
+const exportSysLog = async function (ctx) {
+
+    //获取除三员外的所有用户信息，以json形式返回
+    const syslog = await getAllSysLog()
+    
+    //获取当前时间
+    let date = moment(Date.now()).format('YYYY年MM月DD日')
+
+    let fileName = `日志${date}`
+
+    //读取配置文件，获取output_path字段
+    const config = getYamlConfig()
+    let filePath = config.output_path
+
+    //将用户数据导出为excel表，excel表在output_path路径下
+    const fileSize = await exportLogExcel(syslog, date, filePath)
+
+    //读取文件发送给前端
+    let xlsx = fs.readFileSync(`${filePath}/日志${date}.xlsx`)
+
+    ctx.body = xlsx
+
+    //encodeURIComponent将文件名中的中文进行转码
+    ctx.set({
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': 'attachment; filename=' + encodeURIComponent(fileName) + ".xlsx",
+        'Content-Length': fileSize
+    });
+
+}
+
+
+const getDepartmentFileSetting = async function (ctx) {
+    //const { userid } = ctx.state
+    const { department_id } = ctx.params
+    
+
+    if (department_id == 0 || department_id == null){
+        ctx.body = {
+            data: "获取前端参数失败",
+            statusCode: 500
+        }
+        return
+    }
+
+    const info = await getDepartmentByID(department_id)
+    ctx.body = {
+        data: info,
+        statusCode: 200,
+    }
+
+}
+
+
+const userFileSendSetting = async function (ctx) {
+
+    const {
+         usersf, defaultcu, userrf
+    } = ctx.request.body
+
+    if (usersf == null && defaultcu == null && userrf == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+
+  
+    const u = await updateGlobalSendFileSetting(usersf, defaultcu, userrf)
+
+
+    ctx.body = {
+        data: "更新全局文件配置成功",
+        statusCode: 200,
+    }
+}
+
+
+const allocateDepartAdmin = async function (ctx) {
+
+    const {
+         useraccount,departmentid,usertype
+    } = ctx.request.body
+
+    if (useraccount == null || departmentid == null || usertype == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+
+  
+    const result = await updateDepartAdmin(useraccount,departmentid,usertype)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "分配管理员成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+
+    
+}
+
+
+const deleteDepartAdmin = async function (ctx) {
+
+    const {
+         useraccount,departmentid
+    } = ctx.request.body
+
+    let url = ctx.request.url
+
+    if (useraccount == null || departmentid == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+    let usertype = ""
+    let leader = url.indexOf("departleader") != -1
+    let admin = url.indexOf("departadmin") != -1
+    if (leader == true){
+        usertype = "领导"
+    }
+    if (admin == true){
+        usertype = "管理员"
+    }
+
+    if(usertype == ""){
+        ctx.body = {
+            data: "url路径错误",
+            statusCode: 500,
+        }
+        return
+    }
+    
+    const result = await deleteDepartAdminOrLeader(useraccount,departmentid,usertype)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "删除管理员成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+ 
+}
+
+
+
+const adminPublishLevelSetting = async function (ctx) {
+
+    const {
+         useraccount,publishlevel
+    } = ctx.request.body
+
+    if (useraccount == null || publishlevel == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+
+  
+    const result = await publicLevelSetting(useraccount,publishlevel)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "更改管理发布等级成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+
+
+    
+}
+
+
+const adminIPList = async function (ctx) {
+
+    const info = await getAdminIP()
+    ctx.body = {
+        data: info,
+        statusCode: 200,
+    }
+}
+
+
+// 更新管理员IP
+const updateAdminIP = async function (ctx) {
+
+    const {
+        admin_account, ip_address
+    } = ctx.request.body
+
+    if (admin_account == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+    
+    const result = await updateIP(admin_account, ip_address)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "更新管理员IP成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+
+
+    
+}
+
+
+
+
+// 更新部门的文件设置
+const departmentFileSetting = async function (ctx) {
+
+    const {
+        departmentid, usersendfile, userviewfile
+    } = ctx.request.body
+
+    if (departmentid == null){
+        ctx.body = {
+            data: "未获取到前端参数",
+            statusCode: 500,
+        }
+        return
+    }
+    
+    const result = await updateDepartmentFileSetting(departmentid, usersendfile, userviewfile)
+
+    if (result == "成功"){
+        ctx.body = {
+            data: "更新部门文件设置成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            data: result,
+            statusCode: 200,
+        }
+    }
+
+
+    
+}
+
+
 module.exports = {
     updatePassword,
     getUsersByConditionPage,
     getAllDepartment,
     getSyslogList,
     globalFileSendSetting,
+    getGlobalConfig,
+    updateGlobalConfig,
+    resetUserPassword,
+    getAllExceptionUsers,
+    removeExceptionUser,
+    updateUsersInfo,
+    exportSysLog,
+    getDepartmentFileSetting,
+    userFileSendSetting,
+    allocateDepartAdmin,
+    deleteDepartAdmin,
+    adminPublishLevelSetting,
+    adminIPList,
+    updateAdminIP,
+    departmentFileSetting
 }

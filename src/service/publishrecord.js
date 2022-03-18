@@ -7,6 +7,7 @@ const File = require('../models/file')
 const Department = require('../models/department')
 const { query } = require('koa/lib/request')
 const User = require('../models/user')
+const util = require('../util/time')
 //const sleep = require('sleep');
 const { getDepartmentIdAndFatherDepartmentID } = require('./department')
 const rpc = require('../rpc/rpc')
@@ -25,36 +26,33 @@ const _getClassification = function (classification) {
 }
 
 const addFilePublishRecord = async function (useraccount, fileList, departmentId) {
-    // 密级填充
-    let maxcls = 0
-    let status = '0'
-    let fileapproval = '0'
+    
+
+    const userid = await getUserIdByAccount(useraccount)
+    var confirm =[]
     for (let i = 0; i < fileList.length; i++) {
-        const temp = _getClassification(fileList[i].classification)
+        const fileid = await getFileIdByFileName(fileList[i].filename)
+        // 密级填充
+        let maxcls = 0
+        let status = '0'
+        let fileapproval = '0'
+        temp = _getClassification(fileList[i].classification)
         if (temp > maxcls) {
             maxcls = temp
             fileapproval = '1'
             status = '1'
         }
-    }
-
-    const userid = await getUserIdByAccount(useraccount)
-    var confirm =[]
-    for (let i = 0; i < fileList.length; i++) {
-        //console.log(fileList[i].filename)
-        const fileid = await getFileIdByFileName(fileList[i].filename)
-        //console.log(fileid)
         for (let j = 0; j < departmentId.length; j++) {
             let id = Number(random(11, {letters: false}))
             confirm.push(id)
-            await rpc.insertPubData(id,fileid,userid,Date.now().toString(),departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,Date.now().toString(),Date.now().toString(),"")
+            let time= await util.getTimeInfo()
+            await rpc.insertPubData(id,fileid,userid,time,departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,time,time,"")
         }
     }
     //console.log(Date.now()+"rpc")
     if(await checkPublishRecord(confirm)){
         return "添加发布记录成功"
     }
-    // 需要改为链上的添加，id通过雪花id生成
     return '添加发布记录失败'
 }
 
@@ -516,7 +514,7 @@ const approvePublishFile = async function (useraccount,publishrecordid, comments
     if(fresult.length===0){
         return "审批记录已更新，请刷新页面"
     }
-    let time = Date.now().toString()
+    let time = await util.getTimeInfo()
     if(result==="通过"){
         await rpc.updatePubData(publishrecordid,-1,-1,"",-1,"","","2","审批通过","",comments,"",useraccount+",","","","","",time,"")
     }else{

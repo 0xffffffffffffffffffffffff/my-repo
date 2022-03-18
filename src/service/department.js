@@ -1,7 +1,11 @@
 const Department = require('../models/department')
 
+const {
+    getTimeInfo
+} = require('../util/time')
+
 const getDepartAll = async function () {
-    return await Department.findAll()
+    return await Department.findAll({where: { dat : null }})
 }
 const getDepartmentIdByDepartmentName = async function (departmentName) {
     const department = await Department.findOne({ where: { departmentName } })
@@ -20,8 +24,76 @@ const getDepartmentIdAndFatherDepartmentID = async function (departmentid) {
     }
     return result
 }
+const getDepartmentNameByDepartmentId = async function (id) {
+    const department = await Department.findOne({ where: { id } })
+    return department.getDataValue('departname')
+}
+
+const getDepartmentByID = async function (id) {
+    const department = await Department.findOne({ where: { id } })
+    return department
+}
+
+
+const updateDepartmentFileSetting = async function (departmentid, usersendfile, userviewfile) {
+           
+    //查询部门是否存在
+    let depart = await Department.findOne({ where: { id : departmentid, dat: null} })
+    if (depart == null){
+        return "部门不存在"
+    }
+
+    let uat = await getTimeInfo()
+
+    //部门等级为3时，只需要更新选中部门即可
+    //部门等级为1时，更新所有部门
+    //部门等级为2时，先更新选中部门，再更新子部门
+    if (depart.departlevel == 3) {
+        depart.update({
+            usersendfile,
+            userviewfile,
+            uat
+        })
+        return "成功"
+
+    } else if (depart.departlevel == 1) {
+        let alldepart = await Department.findAll({ where: { dat: null } })
+        for (let i = 0; i < alldepart.length; i++) {
+            alldepart[i].update({
+                usersendfile,
+                userviewfile,
+                uat
+            })
+        }
+        return "成功"
+
+    } else {
+        depart.update({
+            usersendfile,
+            userviewfile,
+            uat
+        })
+
+        let childdepart = await Department.findAll({ where: { fatherid: departmentid, dat: null } })
+        for (let j = 0; j < childdepart.length; j++) {
+            childdepart[j].update({
+                usersendfile,
+                userviewfile,
+                uat
+            })
+        }
+
+        return "成功"
+
+    }   
+    
+}
+
 module.exports = {
     getDepartAll,
     getDepartmentIdByDepartmentName,
-    getDepartmentIdAndFatherDepartmentID
+    getDepartmentIdAndFatherDepartmentID,
+    getDepartmentNameByDepartmentId,
+    getDepartmentByID,
+    updateDepartmentFileSetting
 }

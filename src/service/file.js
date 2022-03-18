@@ -3,7 +3,7 @@ const ipfsAPI = require('ipfs-api')
 const moment = require('moment')
 const { Sequelize, DataTypes, DATE } = require('sequelize')
 const rpc = require('../rpc/rpc')
-
+const util = require('../util/time')
 
 const ipfs = ipfsAPI({ host: 'localhost', port: '5001', protocol: 'http' })
 const fs = require('fs')
@@ -65,7 +65,8 @@ const getFilesPageByFileName = async function (filename) {
 // insert functions
 const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
     let id = Number(random(11, {letters: false}))
-    await rpc.insertFileData(id,Date.now().toString(),Date.now().toString,"",ipfshash,userid,filename,size,"",Date.now().toString,classification,"","","","","","")
+    let time = await util.getTimeInfo()
+    await rpc.insertFileData(id,util.getTimeInfo,time,"",ipfshash,userid,filename,size,"",time,classification,"","","","","","")
 }
 
 const downIpfs = async function (hashStr, getPath) {

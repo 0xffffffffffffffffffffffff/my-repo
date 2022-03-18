@@ -3,18 +3,12 @@ needBackUp: true
 output_path: output/
 usertotalspace: 21474836480
 log:
-    needLog: false
+    needLog: true
     userLogin: true
     userLogout: true
     userUpload: true
     userDownload: true
     userSend: true
     userPublish: true
-validitySetting:
-    pwdlen: 6
-    loginnum: 5
-    pwdvp: 365
-fileSend:
-    usersf: open
-    defaultcu: close
-    userrf: open
+    userPermission: true
+

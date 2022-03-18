@@ -6,32 +6,17 @@
 const User = require('../models/user')
 const Department = require('../models/department')
 const rpc = require('../rpc/rpc')
-var sleep = require('sleep')
-const { getConfig } = require('../util/config')
+//var sleep = require('sleep')
+const { getYamlConfig } = require('../util/config')
 
 const {
     getTimeInfo
 } = require('../util/time')
+const Config = require('../models/config')
 
 
 
-const updateUserPassword = async function (useraccount, userpassword, newpassword) {
 
-    //1.获取全局配置（暂缺全局配置表）
-
-    //2.全局配置验证（新密码不小于PwdLen）
-
-    //3.原密码错误
-    let user = await User.findOne({ where: { useraccount} })
-    if(user.userpassword != userpassword ){
-        console.log("原密码输入错误")
-        return "原密码输入错误"
-    }
-    // User.findOne({ where: { useraccount } }).then((user) => user.update({
-    //     userpassword : newpassword
-    // }))
-    rpc.updateUserData(id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt)
-}
 
 const addUser = async function (username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
     //1.判断用户是否存在
@@ -58,7 +43,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
 
 
     //读取配置文件，获取usertotalspace字段
-    const config = getConfig()
+    const config = getYamlConfig()
     
     //设置需要添加的各字段
     let id = Number(random(11, {letters: false}))
@@ -250,7 +235,5 @@ module.exports = {
     deleteUser,
     addDepartInfo,
     updateDepartInfo,
-    deleteDepartmentInfo,
-    updateUserPassword
-
+    deleteDepartmentInfo
 }
