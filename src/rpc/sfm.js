@@ -1,10 +1,43 @@
 exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
     var users = db.users(action.account, action.account);
+    var key = users.get_primary_key();
+    trans.send_inline("sfm","recvuser", {
+                id: key,
+                uuid: uuid,
+                username: username,
+                useraccount: useraccount,
+                userpassword: userpassword,
+                departmentid: departmentid,
+                usertype: usertype,
+                userstatus: userstatus,
+                userconfidentiality: userconfidentiality,
+                publishlevel: publishlevel,
+                userorder: userorder,
+                userip: userip,
+                userspace: userspace,
+                usertotalspace: usertotalspace,
+                loginfailures: loginfailures,
+                uppasstime: uppasstime,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                roles: roles,
+                salt: salt,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+}
+
+exports.recvuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
+
+    var users = db.users(action.account, action.account);
     users.emplace(action.account, {
         id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt
     });
     console.log('user#', id, ' created');
 }
+
 exports.finduser = (id) => {
     var users = db.users(action.account, action.account);
     console.log(users.find(id))
@@ -45,6 +78,31 @@ exports.destoryuser = (id) => {
 }
 
 exports.emplacedept = (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) => {
+    var depts = db.depts(action.account, action.account);
+    var key = depts.get_primary_key();
+    trans.send_inline("sfm","recvdept", {
+                id: key,
+                fatherid: fatherid,
+                departlevel: departlevel,
+                departname: departname,
+                departdesc: departdesc,
+                departorder: departorder,
+                orgid: orgid,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                usersendfile: usersendfile,
+                userviewfile: userviewfile,
+                usersww: usersww,
+                department: department,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+    //console.log('dept#', id, ' created');
+}
+
+exports.recvdept = (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) => {
     var depts = db.depts(action.account, action.account);
     depts.emplace(action.account, {
         id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department
@@ -87,15 +145,38 @@ exports.destorydept = (id) => {
 
 exports.emplacefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) => {
     var files = db.files(action.account, action.account);
+    var key = files.get_primary_key();
+    trans.send_inline("sfm","recvfile", {
+                id: key,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                ipfshash: ipfshash,
+                userid: userid,
+                filename: filename,
+                size: size,
+                type: type,
+                uploaddate: uploaddate,
+                classification: classification,
+                version: version,
+                sendrecords: sendrecords,
+                publishrecords: publishrecords,
+                filefrom: filefrom,
+                elements: elements,
+                count: count,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+}
+
+exports.recvfile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) => {
+    var files = db.files(action.account, action.account);
     files.emplace(action.account, {
         id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count
     });
-    console.log('file#', id, ' created');
-    console.log(id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count);
-    console.log(cat);
-    console.log(cat.length);
+    console.log('pub#', id, ' created');
 }
-
 
 exports.findfile = (id) => {
     var files = db.files(action.account, action.account);
@@ -136,14 +217,33 @@ exports.destoryfile = (id) => {
 
 exports.emplaceper = (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) => {
     var permissions = db.permissions(action.account, action.account);
+    var key = permissions.get_primary_key();
+    trans.send_inline("sfm","recvper", {
+                id: key,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                namexx: namexx,
+                permission: permission,
+                path: path,
+                method: method,
+                createby: createby,
+                updateby: updateby,
+                roles: roles,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+    //console.log('permission#', id, ' created');
+}
 
+exports.recvper = (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) => {
+    var permissions = db.permissions(action.account, action.account);
     permissions.emplace(action.account, {
         id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles
     });
-    console.log('permission#', id, ' created');
+    console.log('pub#', id, ' created');
 }
-
-
 
 exports.findper = (id) => {
     var permissions = db.permissions(action.account, action.account);
@@ -176,19 +276,43 @@ exports.destoryper = (id) => {
 
 
 exports.emplacepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => {
-
     var pubs = db.pubs(action.account, action.account);
+    var key = pubs.get_primary_key();
+    trans.send_inline("sfm","recvpub", {
+                id: key,
+                fileid: fileid,
+                userid: userid,
+                publishdate: publishdate,
+                pubdeptid: pubdeptid,
+                validtime: validtime,
+                enddate: enddate,
+                status: status,
+                detail: detail,
+                approveresult: approveresult,
+                comments: comments,
+                approvehis: approvehis,
+                approver: approver,
+                subapprover: subapprover,
+                fileapproval: fileapproval,
+                maxclass: maxclass,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+    //console.log('publishrecord#', id, ' created');
 
+}
 
-
+exports.recvpub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => {
+    var pubs = db.pubs(action.account, action.account);
     pubs.emplace(action.account, {
-
         id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat
-
     });
 
-    console.log('publishrecord#', id, ' created');
-
+    console.log('pub#', id, ' created');
 }
 
 
@@ -245,13 +369,41 @@ exports.destorypub = (id) => {
 exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => {
 
     var sends = db.sends(action.account, action.account);
+    var key = sends.get_primary_key();
+    trans.send_inline("sfm","recvsend", {
+                id: key,
+                fileid: fileid,
+                userid: userid,
+                senddate: senddate,
+                validtime: validtime,
+                enddate: enddate,
+                receiver: receiver,
+                status: status,
+                detail: detail,
+                approvehis: approvehis,
+                comments: comments,
+                approver: approver,
+                subapprover: subapprover,
+                fileapproval: fileapproval,
+                maxclass: maxclass,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+                senddeptid: senddeptid,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+    //console.log('send#', id, ' created');
+}
+
+exports.recvsend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => {
+    var sends = db.sends(action.account, action.account);
     sends.emplace(action.account, {
-
         id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid
-
     });
-    console.log('send#', id, ' created');
 
+    console.log('send#', id, ' created');
 }
 
 exports.findsend = (id) => {
@@ -298,14 +450,59 @@ exports.destorysend = (id) => {
 
 exports.emplacewelog = (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) => {
     var welogs = db.welogs(action.account, action.account);
+    var key = welogs.get_primary_key();
+    trans.send_inline("sfm","recvwelog", {
+                id: key,
+                useraccount: useraccount,
+                username: username,
+                loginip: loginip,
+                acttime: acttime,
+                act: act,
+                description: description,
+                result: result,
+                cat: cat,
+                uat: uat,
+                dat: dat,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+    //console.log('welog#', id, ' created');
+}
+
+exports.recvwelog = (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) => {
+    var welogs = db.welogs(action.account, action.account);
     welogs.emplace(action.account, {
         id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat
     });
     console.log('welog#', id, ' created');
-
 }
 
 exports.emplaceconf = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => {
+    var configs = db.configs(action.account, action.account);
+    var key = configs.get_primary_key();
+    trans.send_inline("sfm","recvconfig", {
+                id: key,
+                pwdlen: pwdlen,
+                pwdnum: pwdnum,
+                pwdvp: pwdvp,
+                validityst: validityst,
+                usersf: usersf,
+                defaultcu: defaultcu,
+                userrf: userrf,
+                filemvp: filemvp,
+                usermc: usermc,
+                filemc: filemc,
+                sendal: sendal,
+                publishal: publishal,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+    //console.log('config#', id, ' created');
+}
+
+exports.recvconfig = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => {
     var configs = db.configs(action.account, action.account);
     configs.emplace(action.account, {
 
@@ -313,7 +510,6 @@ exports.emplaceconf = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf
 
     });
     console.log('config#', id, ' created');
-
 }
 
 exports.findconfig = (id) => {
@@ -343,14 +539,35 @@ exports.updateconfig = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userr
 
 exports.emplacerole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,users) => {
     var roles = db.roles(action.account, action.account);
+    var key = roles.get_primary_key();
+    //console.log('role#', key, ' created');
+    trans.send_inline("sfm","recvrole", {
+       id: key,
+       cat: cat,
+       uat: uat,
+       dat: dat,
+       name: name,
+       info: info,
+       creatby: creatby,
+       updateby: updateby,
+       permissions: permissions,
+       users: users,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+}
+
+exports.recvrole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,users) => {
+
+    var roles = db.roles(action.account, action.account);
     roles.emplace(action.account, {
 
         id,cat,uat,dat,name,info,creatby,updateby,permissions,users
 
-    });
-    console.log('role#', id, ' created');
 
-
+    })
+    //console.log('role#', id, ' created');
 }
 
 exports.findrole = (id) => {
@@ -374,3 +591,5 @@ exports.updaterole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,user
     itr.update(action.account);
     console.log('role#', id, ' updated');
 }
+
+
