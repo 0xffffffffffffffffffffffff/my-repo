@@ -261,6 +261,11 @@
             "ricardian_contract": ""
         },
         {
+            "name": "recvuser",
+            "type": "user",
+            "ricardian_contract": ""
+        },
+        {
             "name": "finduser",
             "type": "user_index",
             "ricardian_contract": ""
@@ -277,6 +282,11 @@
         },
         {
             "name": "emplacedept",
+            "type": "dept",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "recvdept",
             "type": "dept",
             "ricardian_contract": ""
         },
@@ -301,6 +311,11 @@
             "ricardian_contract": ""
         },
         {
+            "name": "recvfile",
+            "type": "file",
+            "ricardian_contract": ""
+        },
+        {
             "name": "findfile",
             "type": "file_index",
             "ricardian_contract": ""
@@ -317,6 +332,11 @@
         },
         {
             "name": "emplaceper",
+            "type": "permission",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "recvper",
             "type": "permission",
             "ricardian_contract": ""
         },
@@ -341,6 +361,11 @@
             "ricardian_contract": ""
         },
         {
+            "name": "recvpub",
+            "type": "pub",
+            "ricardian_contract": ""
+        },
+        {
             "name": "findpub",
             "type": "pub_index",
             "ricardian_contract": ""
@@ -357,6 +382,11 @@
         },
         {
             "name": "emplacesend",
+            "type": "send",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "recvsend",
             "type": "send",
             "ricardian_contract": ""
         },
@@ -381,7 +411,17 @@
             "ricardian_contract": ""
         },
         {
+            "name": "recvwelog",
+            "type": "welog",
+            "ricardian_contract": ""
+        },
+        {
             "name": "emplaceconf",
+            "type": "config",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "recvconfig",
             "type": "config",
             "ricardian_contract": ""
         },
@@ -397,6 +437,11 @@
         },
         {
             "name": "emplacerole",
+            "type": "role",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "recvrole",
             "type": "role",
             "ricardian_contract": ""
         },
