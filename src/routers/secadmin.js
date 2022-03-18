@@ -46,7 +46,7 @@ router.put("/departfilesetting", secadmin.departmentFileSetting)
 
 
 //用户管理-用户策略（查看用户权限）
-// router.post("/getuserpermission/:index/:size", secadmin.getPartPermissionPage)
+router.post("/getuserpermission/:index/:size", secadmin.getPartPermissionPage)
 //用户管理-用户策略（设置-用户可发送文件等4个权限-允许）
 // router.post("/forbiddenonepermission", secadmin.forbiddenOnePermission)
 //用户管理-用户策略（设置-用户可发送文件等4个权限-禁止）

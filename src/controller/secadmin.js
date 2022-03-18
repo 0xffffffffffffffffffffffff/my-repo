@@ -10,7 +10,8 @@ const {
     deleteDepartAdminOrLeader,
     publicLevelSetting,
     getAdminIP,
-    updateIP
+    updateIP,
+    getUserAll
 } = require('../service/user')
 
 const {
@@ -31,6 +32,10 @@ const {
     updateGlobalSendFileSetting
 } = require('../service/globalconfig')
 
+const {
+    selectOnePermissionByPath
+} = require('../service/permission')
+
 const { Sequelize } = require('sequelize')
 
 const { getYamlConfig, setYamlConfig } = require('../util/config')
@@ -40,6 +45,7 @@ const json2xls = require('json2xls')
 const moment = require('moment')
 
 const XLSX = require('xlsx')
+const casbin = require('casbin')
 
 // 更新用户密码
 const updatePassword = async function (ctx) {
@@ -556,7 +562,108 @@ const departmentFileSetting = async function (ctx) {
     }
 
 
+
     
+}
+
+const getPartPermissionPage = async function (ctx) {
+    const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
+    //1. 多条件查询用户（姓名，账号，部门，密集）
+    const { index, size } = ctx.params
+    const { departname, username, useraccount, usertype, userconfidentiality } = ctx.request.body
+    console.log(username, usertype)
+
+    const { Op } = Sequelize
+    //定义动态数组，用户添加搜索框里的参数
+    let query = []
+
+    if (username != null && username != "") {
+        query.push({
+            username: { [Op.like]: `%${username}%` }
+        })
+    }
+    if (useraccount != null && useraccount != "") {
+        query.push({
+            useraccount: { [Op.like]: `%${useraccount}%` }
+        })
+    }
+    if (usertype != null && usertype != "") {
+        query.push({
+            usertype: { [Op.like]: `%${usertype}%` }
+        })
+    }
+    if (userconfidentiality != null && userconfidentiality != "") {
+        query.push({
+            userconfidentiality: userconfidentiality
+        })
+    }
+
+    query.push({
+        dat:  null
+    })
+    //查询到user
+    const user = await getUserInfoByConditionPage(index, size, query, departname)
+
+    //定义json对象
+    let json = {}
+    //定义最后传给前端的ctx.body中的data
+    let data = []
+
+    //遍历用户
+    for (let i = 0; i < user.length; i++) {
+        let forbiddenPermission = []
+        //通过用户账号等于casbin中的v0，得到用户策略（casbin中的所有信息）,userPolicy格式：
+        // [
+        //     [ 'zhangsan101', '/sfm/file/publish/info', 'GET' ],
+        //     [ 'zhangsan101', '/sfm/file/upload', 'POST' ],
+        //     [ 'zhangsan101', '/sfm/file/upload2', 'POST' ]
+        //   ]       
+        let userPolicy = await e.getFilteredPolicy(0, user[i].useraccount)
+
+        //遍历用户策略
+        for (let j = 0; j < userPolicy.length; j++) {
+            //得到用户策略中v1（路径）
+            let path = userPolicy[j][1]
+            //通过路径查询权限表
+            let permission = await selectOnePermissionByPath(path)
+        
+            //将permission表的permission字段push到数组中
+            forbiddenPermission.push(permission[0].permission)
+
+            console.log("禁止权限数组", forbiddenPermission)
+        }
+
+        //拼接结构体
+        //在user表中添加了forbiddenPermission数组
+        json = {
+            "id": user[i].id,
+            "username": user[i].username,
+            "useraccount": user[i].useraccount,
+            "departmentid": user[i].departmentid,
+            "departname": user[i]['userdepart.departname'],
+            "org_id": user[i]['userdepart.fatherdepart.id'],
+            "org_name": user[i]['userdepart.fatherdepart.departname'],
+            "usertype": user[i].usertype,
+            "userstatus": user[i].userstatus,
+            "publishlevel": user[i].publishlevel,
+            "userconfidentiality": user[i].userconfidentiality,
+            "userorder": user[i].userorder,
+            "userip": user[i].userip,
+            "userspace": user[i].userspace,
+            "usertotalspace": user[i].usertotalspace,
+            "forbidden_permission": forbiddenPermission
+        }
+        data.push(json)
+
+        
+    }
+
+    ctx.body = {
+        count: user.length,
+        data,
+        statusCode: 200,
+    }
+
 }
 
 
@@ -580,5 +687,6 @@ module.exports = {
     adminPublishLevelSetting,
     adminIPList,
     updateAdminIP,
-    departmentFileSetting
+    departmentFileSetting,
+    getPartPermissionPage
 }
