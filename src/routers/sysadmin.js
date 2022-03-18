@@ -15,7 +15,7 @@ const { authToken } = require('../middleware/jwt')
 
 
 
-router.put("/updatepassword", authToken, sysadmin.updatePassword)
+router.put("/updatepassword", authToken, sysadmin.updatePassword)         //更新用户密码
 
 //router.get("/importuser",  authToken, sysadmin.addUserExcel)            // 查询部门信息，以列表的形式返回
 router.get("/exportuser",  authToken, sysadmin.exportUserExcel)         // 导出用户信息
