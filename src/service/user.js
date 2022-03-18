@@ -24,7 +24,7 @@ const json2xls = require('json2xls')
 //const { Op } = Sequelize
 
 const getUserAll = async function () {
-    return await User.findAll()
+    return await User.findAll({ where: { dat : null } })
 }
 
 const getUser = async function (useraccount, userpassword) {
@@ -183,7 +183,7 @@ const getUserInfoByConditionPage = async function (index, size, query, departnam
             where: {
                 [Op.and]: [
                     query,
-                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
                 ]
             }
             ,
