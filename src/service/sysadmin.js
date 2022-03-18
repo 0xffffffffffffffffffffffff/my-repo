@@ -27,9 +27,10 @@ const updateUserPassword = async function (useraccount, userpassword, newpasswor
         console.log("原密码输入错误")
         return "原密码输入错误"
     }
-    User.findOne({ where: { useraccount } }).then((user) => user.update({
-        userpassword : newpassword
-    }))
+    // User.findOne({ where: { useraccount } }).then((user) => user.update({
+    //     userpassword : newpassword
+    // }))
+    rpc.updateUserData(id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt)
 }
 
 const addUser = async function (username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
@@ -68,27 +69,34 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     let userspace = usertotalspace
     //let CreatedAt = util.GetNowTime()
 	let usertype = "普通用户"
+    let userstatus = ""
+    let publishlevel = ""
+    let cat = ""
+    let uat = ""
+    let dat = ""
+    let roles = ""
+    let salt = ""
 
 
     //添加用户
     //userstatus,publishlevel字段不需要传
-    await User.create({
-        id,
-        uuid,
-        username,
-        useraccount,
-        userpassword,
-        userorder,
-        departmentid,
-        userconfidentiality,
-        userip,
-        loginfailures,
-        uppasstime,
-        usertotalspace,
-        userspace,
-        usertype
-    })
-    //await rpc.insertUserData(id, uuid,username,useraccount,userpassword,departmentid,usertype,"",userconfidentiality,"",userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,"","","","","")
+    // await User.create({
+    //     id,
+    //     uuid,
+    //     username,
+    //     useraccount,
+    //     userpassword,
+    //     userorder,
+    //     departmentid,
+    //     userconfidentiality,
+    //     userip,
+    //     loginfailures,
+    //     uppasstime,
+    //     usertotalspace,
+    //     userspace,
+    //     usertype
+    // })
+    await rpc.insertUserData(id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt)
 
     //todo
     //密码加密（项目功能完成后再做）
@@ -110,22 +118,26 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
 
 
 const updateUser = async function (id, username, useraccount, userorder, userconfidentiality, userip, departmentid) {
-    User.findOne({ where: { id } }).then((user) => user.update({
-        username, 
-        useraccount, 
-        userorder, 
-        userconfidentiality, 
-        userip, 
-        departmentid
-    }))
+    let uat = await getTimeInfo()
+    // User.findOne({ where: { id } }).then((user) => user.update({
+    //     username, 
+    //     useraccount, 
+    //     userorder, 
+    //     userconfidentiality, 
+    //     userip, 
+    //     departmentid,
+    //     uat
+    // }))
+    rpc.updateUserData(id, "",username,useraccount,"",departmentid,"","",userconfidentiality,-1,userorder,userip,-1,-1,-1,"","",uat,"","","")
 }
 
 //删除用户（仅更新deletedat字段）
 const deleteUser = async function (id) {
     let dat = await getTimeInfo()
-    User.findOne({ where: { id } }).then((user) => user.update({
-        dat
-    }))
+    // User.findOne({ where: { id } }).then((user) => user.update({
+    //     dat
+    // }))
+    rpc.updateUserData(id, "","","","",-1,"","","",-1,-1,"",-1,-1,-1,"","","",dat,"","")
 }
 
 
@@ -156,9 +168,11 @@ const deleteDepartmentInfo = async function (id) {
 
 
     let dat = await getTimeInfo()
-    Department.findOne({ where: { id } }).then((department) => department.update({
-        dat
-    }))
+    let uat = dat
+    // Department.findOne({ where: { id } }).then((department) => department.update({
+    //     dat
+    // }))
+    rpc.updateDeptData(id, -1,-1,"","",-1,"","",uat,dat,"","","","")
 }
 
 
@@ -172,28 +186,33 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
     let id = Number(random(11, {letters: false}))
     let usersendfile = "open"
     let userviewfile = "open"
+    let orgid = ""
+    let usersww = ""
+    let department = ""
 
 
     //添加部门
-    await Department.create({
-        fatherid, 
-        departname, 
-        departlevel, 
-        departorder, 
-        departdesc,
-        cat,
-        uat,
-        dat,
-        usersendfile,
-        userviewfile
-    })
+    // await Department.create({
+    //     id,
+    //     fatherid, 
+    //     departname, 
+    //     departlevel, 
+    //     departorder, 
+    //     departdesc,
+    //     cat,
+    //     uat,
+    //     dat,
+    //     usersendfile,
+    //     userviewfile
+    // })
+    await rpc.insertDeptData(id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department)
     
 
     //判断是否超时
     let i=0
     for (i = 0; i < 10; i++) {
-        if (User.findOne({ where: { id } }).length != 0) {
-            console.log("成功创建用户")
+        if (Department.findOne({ where: { id } }).length != 0) {
+            console.log("成功创建部门")
             return true
         }
         //sleep.msleep(100)
@@ -204,13 +223,24 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
 const updateDepartInfo = async function (id, departname, departorder, departdesc) {
     let uat = await getTimeInfo()
     console.log("更新日期",uat)
+    let fatherid = -1
+    let departlevel = -1
+    let orgid = ""
+    let cat = ""
+    let dat = ""
+    let usersendfile = ""
+    let userviewfile = ""
+    let usersww = ""
+    let department = ""
 
-    Department.findOne({ where: { id } }).then((user) => user.update({
-        departname, 
-        departorder, 
-        departdesc,
-        uat
-    }))
+    //更新部门信息
+    // Department.findOne({ where: { id } }).then((user) => user.update({
+    //     departname, 
+    //     departorder, 
+    //     departdesc,
+    //     uat
+    // }))
+    await rpc.updateDeptData(id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department)
 }
 
 
