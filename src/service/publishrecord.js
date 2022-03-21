@@ -464,7 +464,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, que
     }else{
         const result = await PublishRecord.findAll({
             where: {
-                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid: departmentId }], // 查询条件：((status==0)and(fileapproval=!0))待审批
+                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
             },
             include: [{
                 model: File,
@@ -516,15 +516,15 @@ const approvePublishFile = async function (useraccount,publishrecordid, comments
     }
     let time = await util.getTimeInfo()
     if(result==="通过"){
-        await rpc.updatePubData(publishrecordid,-1,-1,"",-1,"","","2","审批通过","",comments,"",useraccount+",","","","","",time,"")
+        await rpc.updatePubData(publishrecordid,-1,-1,"","","","","2","审批通过","",comments,"",useraccount+",","","","","",time,"")
     }else{
-        await rpc.updatePubData(publishrecordid,-1,-1,"",-1,"","","3","审批不通过","",comments,"",useraccount+",","","","","",time,"")
+        await rpc.updatePubData(publishrecordid,-1,-1,"","","","","3","审批不通过","",comments,"",useraccount+",","","","","",time,"")
     }
     for(let i=0;i<10;i++){
         if(await PublishRecord.findAll({where:{id:publishrecordid,uat:time}}).length!=0){
             return "审批完成"
         }
-        //sleep.msleep(100)
+        sleep.msleep(100)
     }
     return "审批超时"
 }
