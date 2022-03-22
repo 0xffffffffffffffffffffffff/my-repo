@@ -38,7 +38,7 @@ const {
 
 const { Sequelize } = require('sequelize')
 
-const { getYamlConfig, setYamlConfig } = require('../util/config')
+const { getYamlConfig} = require('../util/config')
 
 const fs = require('fs')
 const json2xls = require('json2xls')
@@ -200,32 +200,6 @@ const getSyslogList = async function (ctx) {
             total: list.count,
         },
         statusCode: 200,
-    }
-}
-
-const globalFileSendSetting = async function (ctx) {
-    const { user_send_file, default_choose_user, user_receive_file } = ctx.query
-    const { fileSend } = getYamlConfig()
-    if (user_send_file != null) {
-        setYamlConfig({
-            fileSend: Object.assign(fileSend, {
-                usersf: user_send_file
-            }) 
-        })
-    }
-    if (default_choose_user != null) {
-        setYamlConfig({
-            fileSend: Object.assign(fileSend, {
-                defaultcu: default_choose_user
-            }) 
-        })
-    }
-    if (user_receive_file != null) {
-        setYamlConfig({
-            fileSend: Object.assign(fileSend, {
-                userrf: user_receive_file
-            }) 
-        })
     }
 }
 
@@ -675,7 +649,6 @@ module.exports = {
     getUsersByConditionPage,
     getAllDepartment,
     getSyslogList,
-    globalFileSendSetting,
     getGlobalConfig,
     updateGlobalConfig,
     resetUserPassword,
