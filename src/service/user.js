@@ -45,6 +45,10 @@ const getUserInfo = async function (query) {
 //     return result
 // }
 
+const getUserByAccount = async function (useraccount) {
+    return await User.findOne({ where: {useraccount} })
+}
+
 // 获取发布权限，若有该部门发布权限则返回1否则为0
 const getPublishPermission = async function (useraccount, id) {
     const userres = await User.findOne({ where: { useraccount } })
@@ -619,5 +623,6 @@ module.exports = {
     deleteDepartAdminOrLeader,
     publicLevelSetting,
     getAdminIP,
-    updateIP
+    updateIP,
+    getUserByAccount
 }

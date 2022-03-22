@@ -1,7 +1,7 @@
 const Config = require('../models/config')
 //const { Sequelize} = require('sequelize')
 
-const GetAllUserConfig = async function () {
+const getAllUserConfig = async function () {
     const result = await Config.findAll()
     return result
 }
@@ -29,7 +29,7 @@ const updateGlobalSendFileSetting = async function (usersf, defaultcu, userrf) {
 
 
 module.exports = {
-    GetAllUserConfig,
+    getAllUserConfig,
     updateConfig,
     updateGlobalSendFileSetting
 }

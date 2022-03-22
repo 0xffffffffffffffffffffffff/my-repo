@@ -30,10 +30,13 @@ const getDepartmentNameByDepartmentId = async function (id) {
     return department.getDataValue('departname')
 }
 
+//此id为部门id
 const getDepartmentByID = async function (id) {
     const department = await Department.findOne({ where: { id } })
     return department
 }
+
+
 
 
 const updateDepartmentFileSetting = async function (departmentid, usersendfile, userviewfile) {
