@@ -842,7 +842,7 @@ const approvalSendFile = async function (ctx) {
 
 const approvalPublishFile = async function (ctx) {
     const { useraccount } = ctx.state
-    const { publishrecord_id, comments, result } = ctx.request.body// 绑定参数
+    var { publishrecord_id, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限
     if (judgeWhetherUserisLeader(useraccount)) {
         if (config.log.needLog && config.log.userPermission) {
@@ -861,6 +861,7 @@ const approvalPublishFile = async function (ctx) {
     }
     let description = ''
     description  = publishrecord_id+' '+comments+' '+result//日志细节
+    if(comments===null)comments=""
     const res = await approvePublishFile(useraccount, publishrecord_id, comments, result)
 
     if (res == "审批记录已更新，请刷新页面") {

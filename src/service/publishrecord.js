@@ -371,7 +371,7 @@ const getRecePublishFileList = async function (useraccount, index, size, query, 
     if (filename != null){
         const result = await PublishRecord.findAll({
             where: {
-                [Op.and]: [query, { pubdeptid: {[Op.in]:deptandfartherdept} }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
+                [Op.and]: [query, { pubdeptid: {[Op.in]:deptandfartherdept} }, { [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }] } }], // 查询条件：除去待审批和审批不通过的记录 同时为本部门的消息
             },
             include: [{
                 model: File,
@@ -399,7 +399,7 @@ const getRecePublishFileList = async function (useraccount, index, size, query, 
     }else{
         const result = await PublishRecord.findAll({
             where: {
-                [Op.and]: [query, { pubdeptid: {[Op.in]:deptandfartherdept} }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
+                [Op.and]: [query, { pubdeptid: {[Op.in]:deptandfartherdept} }, { [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
             },
             include: [{
                 model: File,
@@ -427,7 +427,12 @@ const getRecePublishFileList = async function (useraccount, index, size, query, 
 
 const getApprovalPublishFilelist = async function (useraccount, index, size, query, filename) {
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
-
+    let users_res = await User.findAll({where:{departmentid:departmentId}})
+    let users =[]
+    for(let i=0;i<users_res.length;i++){
+        users.push(users_res[i].getDataValue("id"))
+    }
+    console.log(users)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
     //设置外键PublishRecord.userid->User.id
@@ -436,7 +441,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, que
     if (filename != null){
         const result = await PublishRecord.findAll({
             where: {
-                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid:{[Op.in]: users }}], // 查询条件：((status==1)and(fileapproval=!0))待审批
             },
             include: [{
                 model: File,
@@ -464,7 +469,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, que
     }else{
         const result = await PublishRecord.findAll({
             where: {
-                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid:{[Op.in]: users }}], // 查询条件：((status==1)and(fileapproval=!0))待审批
             },
             include: [{
                 model: File,
