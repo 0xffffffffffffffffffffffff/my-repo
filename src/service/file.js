@@ -69,6 +69,19 @@ const insertFileByUserID = async function (userid, filename, classification, ipf
     await rpc.insertFileData(id,util.getTimeInfo,time,"",ipfshash,userid,filename,size,"",time,classification,"","","","","","")
 }
 
+// //sqlite版本
+// const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
+//     return await File.create({
+//         id: random(11, { letters: false }),
+//         userid,
+//         filename,
+//         classification,
+//         ipfshash,
+//         size,
+//         uploaddate: moment(Date.now()).format('YYYY-MM-DD HH:mm:ss'),
+//     })
+// }
+
 const downIpfs = async function (hashStr, getPath) {
     return new Promise((resolve, reject)=>{
         ipfs.get(hashStr,async (err,result)=>{

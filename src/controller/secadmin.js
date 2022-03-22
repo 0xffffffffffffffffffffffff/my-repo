@@ -27,7 +27,7 @@ const {
 } = require('../service/syslog')
 
 const {
-    GetAllUserConfig,
+    getAllUserConfig,
     updateConfig,
     updateGlobalSendFileSetting
 } = require('../service/globalconfig')
@@ -125,6 +125,9 @@ const getUsersByConditionPage = async function (ctx) {
             userconfidentiality: userconfidentiality
         })
     }
+    query.push({
+        dat:  null
+    })
 
     const info = await getUserInfoByConditionPage(index, size, query, departname)
     ctx.body = {
@@ -229,7 +232,7 @@ const globalFileSendSetting = async function (ctx) {
 //获取全局配置（用户管理-认证设置）
 const getGlobalConfig = async function (ctx) {
     
-    const info = await GetAllUserConfig()
+    const info = await getAllUserConfig()
     ctx.body = {
         data: info,
         statusCode: 200,
@@ -320,7 +323,7 @@ const exportSysLog = async function (ctx) {
 
 }
 
-
+//主要是获取info中的发送文件字段和发布文件字段
 const getDepartmentFileSetting = async function (ctx) {
     //const { userid } = ctx.state
     const { department_id } = ctx.params
