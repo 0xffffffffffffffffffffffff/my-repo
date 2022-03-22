@@ -252,6 +252,26 @@
                 {"name":"permissions","type":"string"},
                 {"name":"users","type":"string"}
             ]
+        },
+        {
+            "name": "casbin_rule_index",
+            "base": "",
+            "fields": [
+                {"name": "v5","type": "int64"}
+            ]
+        },
+        {
+            "name": "casbin_rule",
+            "base" : "",
+            "fields": [
+                {"name": "ptype","type": "string"},
+                {"name":"v0","type":"string"},
+                {"name":"v1","type":"string"},
+                {"name":"v2","type":"string"},
+                {"name":"v3","type":"string"},
+                {"name":"v4","type":"string"},
+                {"name":"v5","type":"int64"}
+            ]
         }
     ],
     "actions": [
@@ -454,6 +474,31 @@
             "name": "updaterole",
             "type": "role",
             "ricardian_contract": ""
+        },
+        {
+            "name": "emplacecasb",
+            "type": "casbin_rule",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "recvcasb",
+            "type": "casbin_rule",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findcasb",
+            "type": "casbin_rule_index",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "updatecasb",
+            "type": "casbin_rule",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "destorycasb",
+            "type": "casbin_rule_index",
+            "ricardian_contract": ""
         }
     ],
     "tables": [
@@ -513,11 +558,18 @@
             "key_names": ["id"],
             "key_types": ["int64"]
         },
-                {
+        {
             "name": "roles",
             "type": "role",
             "index_type": "i64",
             "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "casbinrules",
+            "type": "casbin_rule",
+            "index_type": "i64",
+            "key_names": ["v5"],
             "key_types": ["int64"]
         }
     ]

@@ -592,4 +592,55 @@ exports.updaterole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,user
     console.log('role#', id, ' updated');
 }
 
+exports.emplacecasb = (ptype,v0,v1,v2,v3,v4,v5) => {
+    var casbinrules = db.casbinrules(action.account, action.account);
+    var key = casbinrules.get_primary_key();
+    trans.send_inline("sfm","recvcasb", {
+                v5: key,
+                ptype: ptype,
+                v0: v0,
+                v1: v1,
+                v2: v2,
+                v3: v3,
+                v4: v4,
+    }, [{
+        actor: action.account,
+        permission: "active"
+    }]);
+}
+
+exports.recvcasb = (ptype,v0,v1,v2,v3,v4,v5) => {
+
+    var casbinrules = db.casbinrules(action.account, action.account);
+    casbinrules.emplace(action.account, {
+        ptype,v0,v1,v2,v3,v4,v5
+    });
+    console.log('casbin#', v5, ' created');
+}
+
+exports.findcasb = (id) => {
+    var casbinrules = db.casbinrules(action.account, action.account);
+    console.log(casbinrules.find(id))
+}
+//更新所有非空字段
+exports.updatecasb = (ptype,v0,v1,v2,v3,v4,v5) => {
+
+    var casbinrules = db.casbinrules(action.account, action.account);
+    var itr = casbinrules.find(v5);
+    if(ptype!="")itr.data.ptype = ptype;
+    if(v0!="")itr.data.v0 = v0;
+    if(v1!="")itr.data.v1=v1;
+    if(v2!="")itr.data.v2=v2;
+    if(v3!=-1)itr.data.v3=v3;
+    if(v4!="")itr.data.v4=v4;
+    itr.update(action.account);
+    console.log('Casb#', v5, ' updated');
+}
+//一般来说弃用，调用update()使得deletedat字段非空实现
+exports.destorycasb = (v5) => {
+    var casbinrules = db.casbinrules(action.account,action.account);
+    var itr = casbinrules.find(v5);
+    itr.remove();
+    console.log('Casb#', v5, ' removed');
+}
 
