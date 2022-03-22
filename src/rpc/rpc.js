@@ -575,6 +575,66 @@ const updateRoleData = async function (id,cat,uat,dat,name,info,creatby,updateby
     })
 }
 
+const insertCasbData = async function (ptype,v0,v1,v2,v3,v4,v5) {
+    const text = 'test of casb'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacecasb(
+            {
+                ptype: ptype,
+                v0: v0,
+                v1: v1,
+                v2: v2,
+                v3: v3,
+                v4: v4,
+                v5: v5,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('casb插入成功', res)
+        }).catch((err) => {
+            console.log('casb插入失败', err)
+        })
+    })
+}
+
+const updateCasbData = async function (ptype,v0,v1,v2,v3,v4,v5) {
+    const text = 'update of casb'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updatecasb(
+            {
+                ptype: ptype,
+                v0: v0,
+                v1: v1,
+                v2: v2,
+                v3: v3,
+                v4: v4,
+                v5: v5,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('casb更新成功', res)
+        }).catch((err) => {
+            console.log('casb更新失败', err)
+        })
+    })
+}
+
+const deleteCasbData = async function (v5) {
+    const text = 'delete of casb'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.destorycasb(
+            {
+                v5: v5,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('casb刪除成功', res)
+        }).catch((err) => {
+            console.log('casb刪除失敗', err)
+        })
+    })
+}
+
 const fetchData = async function () {
     rpc.getTableRows(true, contract.sender, contract.name, 'users')
         .then((data) => {
@@ -627,6 +687,12 @@ const main = async function (params) {
     //await insertRoleData(3,"ww","ww","ww","ww","ww","ww","ww","per","user",)
     //await insertRoleData(7,"ww","ww","ww","ww","ww","ww","ww","per","user",)
     //await updateRoleData(1,"","ff","ff","ff","ff","ff","ff","per","user",)
+    //await insertCasbData("11","11","11","11","11","11",2)
+    //await insertCasbData("22","22","22","22","22","22",4)
+    //await insertCasbData("33","33","33","33","33","33",5)
+    //await deleteCasbData(0)
+    //await deleteCasbData(2)
+    //await updateCasbData("88","88","88","88","88","88",0)
     // 查看合约数据
     //await init()
     await fetchData()
@@ -675,6 +741,9 @@ module.exports = {
     updateConfigData,
     insertRoleData,
     updateRoleData,
+    insertCasbData,
+    deleteCasbData,
+    updateCasbData,
     main,
 }
 
