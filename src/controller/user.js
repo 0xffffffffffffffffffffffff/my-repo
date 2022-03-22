@@ -258,34 +258,26 @@ const fileSend = async function (ctx) {
     const { useraccount, userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
 
-    const fileSendConfig = getYamlConfig().fileSend
-    const usersf = fileSendConfig.usersf
-    if (usersf === 'open') {
-        const res = await addFileSendRecord(userid, filelist, receiver)
-        if (res == "添加发送记录失败") {
-            if (config.log.needLog && config.log.userSend) {
-                insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send fail', 'fail')
-            }
-            ctx.body = {
-                data: "文件发送失败",
-                statusCode: 500,
-            }
-        } else {
-            if (config.log.needLog && config.log.userSend) {
-                insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send success', 'success')
-            }
-            ctx.body = {
-                data: "文件发送成功",
-                statusCode: 200,
-            }
+    const res = await addFileSendRecord(userid, filelist, receiver)
+    if (res == "添加发送记录失败") {
+        if (config.log.needLog && config.log.userSend) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send fail', 'fail')
         }
-
-    } else {
         ctx.body = {
-            data: "全局设置用户禁止发送",
+            data: "文件发送失败",
             statusCode: 500,
         }
+    } else {
+        if (config.log.needLog && config.log.userSend) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send success', 'success')
+        }
+        ctx.body = {
+            data: "文件发送成功",
+            statusCode: 200,
+        }
     }
+
+    
 
 
 }
@@ -326,21 +318,14 @@ const receAllSendFileList = async function (ctx) {
 const receSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const fileSendConfig = getYamlConfig().fileSend
-    const userrf = fileSendConfig.userrf
-    if (userrf === 'open') {
-        const info = await getReceSendFileList(userid, index, size)
-        ctx.body = {
-            count: info.length,
-            data: info,
-            statusCode: 200,
-        }
-    } else {
-        ctx.body = {
-            data: '全局设置禁止用户接收文件',
-            statusCode: 500,
-        }
+       
+    const info = await getReceSendFileList(userid, index, size)
+    ctx.body = {
+        count: info.length,
+        data: info,
+        statusCode: 200,
     }
+    
 }
 
 // publish functions
