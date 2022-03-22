@@ -575,6 +575,66 @@ const updateRoleData = async function (id,cat,uat,dat,name,info,creatby,updateby
     })
 }
 
+const insertCasbData = async function (ptype,v0,v1,v2,v3,v4,v5) {
+    const text = 'test of casb'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.emplacecasb(
+            {
+                ptype: ptype,
+                v0: v0,
+                v1: v1,
+                v2: v2,
+                v3: v3,
+                v4: v4,
+                v5: v5,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('casb插入成功', res)
+        }).catch((err) => {
+            console.log('casb插入失败', err)
+        })
+    })
+}
+
+const updateCasbData = async function (ptype,v0,v1,v2,v3,v4,v5) {
+    const text = 'update of casb'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.updatecasb(
+            {
+                ptype: ptype,
+                v0: v0,
+                v1: v1,
+                v2: v2,
+                v3: v3,
+                v4: v4,
+                v5: v5,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('casb更新成功', res)
+        }).catch((err) => {
+            console.log('casb更新失败', err)
+        })
+    })
+}
+
+const deleteCasbData = async function (v5) {
+    const text = 'delete of casb'
+    rpc.contract(contract.name).then((ctx) => {
+        ctx.destorycasb(
+            {
+                v5: v5,
+            },
+            { authorization: [contract.sender] },
+        ).then((res) => {
+            console.log('casb刪除成功', res)
+        }).catch((err) => {
+            console.log('casb刪除失敗', err)
+        })
+    })
+}
+
 const fetchData = async function () {
     rpc.getTableRows(true, contract.sender, contract.name, 'users')
         .then((data) => {
@@ -627,23 +687,29 @@ const main = async function (params) {
     //await insertRoleData(3,"ww","ww","ww","ww","ww","ww","ww","per","user",)
     //await insertRoleData(7,"ww","ww","ww","ww","ww","ww","ww","per","user",)
     //await updateRoleData(1,"","ff","ff","ff","ff","ff","ff","per","user",)
+    //await insertCasbData("11","11","11","11","11","11",2)
+    //await insertCasbData("22","22","22","22","22","22",4)
+    //await insertCasbData("33","33","33","33","33","33",5)
+    //await deleteCasbData(0)
+    //await deleteCasbData(2)
+    //await updateCasbData("88","88","88","88","88","88",0)
     // 查看合约数据
-    await init()
+    //await init()
     await fetchData()
 }
 const init = async function (params) {
 
     // 初始化一些测试数据
-    await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"领导","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",1,"领导","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     // await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
-    await insertUserData(2,"0000002","zhangsan02","0000002","0987654321",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
-    await insertUserData(3,"0000003","zhangsan03","0000003","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
-    await insertUserData(4,"0000004","zhangsan04","0000004","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
-    await insertUserData(5,"0000005","zhangsan05","0000005","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(2,"0000002","zhangsan02","0000002","0987654321",1,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(3,"0000003","zhangsan03","0000003","1234567890",1,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(4,"0000004","zhangsan04","0000004","1234567890",1,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
+    await insertUserData(5,"0000005","zhangsan05","0000005","1234567890",1,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     
-    await insertDeptData(1,0,1,"main","ceshi",1,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
-    await insertDeptData(2,1,2,"submain","node：ceshi",2,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
-    await insertDeptData(3,1,2,"submain2","node：ceshi",3,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
+    await insertDeptData(0,-1,1,"main","ceshi",1,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
+    await insertDeptData(1,0,2,"submain","node：ceshi",2,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
+    await insertDeptData(2,0,2,"submain2","node：ceshi",3,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
     //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
     
     await insertFileData(1,Date.now().toString(),Date.now().toString(),"","QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc",1,"icudtl.dat","1024","ez","uploaddate","核心商密",1,"sendrecords","publishrecords","filefrom","elements",1,)
@@ -675,6 +741,9 @@ module.exports = {
     updateConfigData,
     insertRoleData,
     updateRoleData,
+    insertCasbData,
+    deleteCasbData,
+    updateCasbData,
     main,
 }
 

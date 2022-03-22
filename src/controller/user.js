@@ -1,5 +1,7 @@
 const url = require('url')
 const fs = require('fs')
+const log4js = require("log4js");
+const logger = log4js.getLogger("cheese");
 const { resolve } = require('path')
 const jwt = require('../middleware/jwt')
 const { getYamlConfig } = require('../util/config')
@@ -65,6 +67,9 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
+    logger.debug("123")
+    logger.info('324524')
+    logger.error('12313')
     const { useraccount, userpassword } = ctx.request.body
     console.log('ctx.request.body', ctx.request.body)
     const u = await getUser(useraccount, userpassword)
@@ -75,7 +80,7 @@ const userLogin = async function (ctx) {
         console.log('userid:', userid, 'login.')
         const config = getYamlConfig()
         if (config.log.needLog && config.log.userLogin) {
-            //insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
         }
         ctx.body = {
             data: {
@@ -85,7 +90,7 @@ const userLogin = async function (ctx) {
         }
     } else {
         if (config.log.needLog && config.log.userLogin) {
-            //insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login fail', 'fail')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login fail', 'fail')
         }
         ctx.body = 'login failed.\n'
     }
@@ -452,6 +457,7 @@ const publishFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
+    console.log(userid)
     let query = {}
 
     const info = await getPublishFileList(userid, index, size, query, filename)
@@ -612,11 +618,11 @@ const getAllDepartment = async function (ctx) {
     let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
-    //console.log(struct)
+    console.log(struct)
     let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {
-        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
+        if (struct[i].fatherid === -1 && struct[i].departlevel === 1) {
             output = struct[i]
             break
         }
@@ -624,12 +630,14 @@ const getAllDepartment = async function (ctx) {
     //找到二级部门
     var arr = []
     for (let i = 0; i < len; i++) {
-        console.log('output:', output)
+        //console.log('output:', output)
         if (struct[i].fatherid === output.id && struct[i].departlevel === 2) {
             arr.push(struct[i])
         }
     }
+    console.log('arr:', arr)
     output.departments = arr
+    console.log("output",output)
     //找三级部门
     let len2 = output.departments.length
     for (let i = 0; i < len2; i++) {
@@ -641,8 +649,7 @@ const getAllDepartment = async function (ctx) {
         }
         output.departments[i].departments = arr
     }
-
-
+    console.log("output",output)
     // let output1 = [
     //     {
     //         "id": "1",
@@ -835,11 +842,11 @@ const approvalSendFile = async function (ctx) {
 
 const approvalPublishFile = async function (ctx) {
     const { useraccount } = ctx.state
-    const { publishrecordid, comments, result } = ctx.request.body// 绑定参数
+    var { publishrecord_id, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限
     if (judgeWhetherUserisLeader(useraccount)) {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
+            //insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
         }
         console.log('权限检查通过')
     } else {
@@ -848,13 +855,14 @@ const approvalPublishFile = async function (ctx) {
             statusCode: 403,
         }
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'fail')
+            //insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'fail')
         }
         return
     }
     let description = ''
-    description  = publishrecordid+' '+comments+' '+result//日志细节
-    const res = await approvePublishFile(useraccount, publishrecordid, comments, result)
+    description  = publishrecord_id+' '+comments+' '+result//日志细节
+    if(comments===null)comments=""
+    const res = await approvePublishFile(useraccount, publishrecord_id, comments, result)
 
     if (res == "审批记录已更新，请刷新页面") {
         ctx.body = {
@@ -863,7 +871,7 @@ const approvalPublishFile = async function (ctx) {
         }
     } else if (res == "审批完成") {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP,'approvePublishFile',description, 'success')
+            //insertSysLog(useraccount, "", ctx.state.userIP,'approvePublishFile',description, 'success')
         }
         ctx.body = {
             data: "审批完成",
@@ -871,7 +879,7 @@ const approvalPublishFile = async function (ctx) {
         }
     } else {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP,'approvePublishFile',description, 'fail')
+            //insertSysLog(useraccount, "", ctx.state.userIP,'approvePublishFile',description, 'fail')
         }
         if (res == "审批超时") {
             ctx.body = {

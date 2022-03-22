@@ -1,11 +1,12 @@
 const Department = require('../models/department')
-
+const { Sequelize, DataTypes } = require('sequelize')
 const {
     getTimeInfo
 } = require('../util/time')
 
 const getDepartAll = async function () {
-    return await Department.findAll({where: { dat : null }})
+    const { Op } = Sequelize
+    return await Department.findAll({where: { [Op.or]:[{dat : ""},{dat: null}] }})
 }
 const getDepartmentIdByDepartmentName = async function (departmentName) {
     const department = await Department.findOne({ where: { departmentName } })
@@ -60,7 +61,8 @@ const updateDepartmentFileSetting = async function (departmentid, usersendfile, 
         return "成功"
 
     } else if (depart.departlevel == 1) {
-        let alldepart = await Department.findAll({ where: { dat: null } })
+        const Op = Sequelize
+        let alldepart = await Department.findAll({ where: { [Op.or]:[{dat: null},{dat: ''}] } })
         for (let i = 0; i < alldepart.length; i++) {
             alldepart[i].update({
                 usersendfile,

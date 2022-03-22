@@ -45,7 +45,7 @@ const json2xls = require('json2xls')
 const moment = require('moment')
 
 const XLSX = require('xlsx')
-const casbin = require('casbin')
+//const casbin = require('casbin')
 
 // 更新用户密码
 const updatePassword = async function (ctx) {
@@ -570,7 +570,7 @@ const departmentFileSetting = async function (ctx) {
 }
 
 const getPartPermissionPage = async function (ctx) {
-    const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
+    //const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
     //1. 多条件查询用户（姓名，账号，部门，密集）
     const { index, size } = ctx.params
     const { departname, username, useraccount, usertype, userconfidentiality } = ctx.request.body
