@@ -15,7 +15,7 @@ const {
 
 const globCheck = async (ctx, next) => {
     const { useraccount } = ctx.state
-    console.log("账号1",useraccount)
+    console.log("账号1", useraccount)
     //await checkDepartmentPermission(useraccount)
     let url = ctx.request.url
 
@@ -29,35 +29,37 @@ const globCheck = async (ctx, next) => {
     //获取部门表中的usersendfile字段
     let publish_permission = await checkDepartmentPermission(useraccount)
 
-    if (sendfile == true){
-        if (send_permission == false){
+    if (sendfile == true) {
+        if (send_permission == false) {
             ctx.body = {
                 message: "对不起，您没有该接口访问权限，请联系安全员",
                 statusCode: 403,
             }
-            //ctx.res.end()
-        }        
-    }else if (downloadfile == true){
-        if (download_permission == false){
+            return
+        }
+    } else if (downloadfile == true) {
+        if (download_permission == false) {
             ctx.body = {
                 message: "对不起，您没有该接口访问权限，请联系安全员",
                 statusCode: 403,
             }
-            
-        }  
-        
-    }else if (publishfile == true){
-        if (publish_permission == false){
+            return
+
+        }
+
+    } else if (publishfile == true) {
+        if (publish_permission == false) {
             ctx.body = {
                 message: "对不起，您没有该接口访问权限，请联系安全员",
                 statusCode: 403,
             }
-        } 
-       
-    }else{
-        await next()
+            return
+        }
 
     }
+    await next()
+
+    
     
 
 }
