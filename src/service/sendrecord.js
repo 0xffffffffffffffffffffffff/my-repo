@@ -113,10 +113,11 @@ const getReceSendFileList = async function (userid, index, size) {
         },
         include: [{
             model: File,
-            required: true,
+            required: false,
         }],
         offset: (index - 1) * size,
         limit: size,
+        raw: true // 不使用嵌套
     })
     return result
 }
