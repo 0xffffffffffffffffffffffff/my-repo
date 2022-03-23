@@ -139,6 +139,7 @@ const getReceSendFileList = async function (userid, index, size) {
         }],
         offset: (index - 1) * size,
         limit: size,
+        raw: true // 不使用嵌套
     })
     return result
 }
