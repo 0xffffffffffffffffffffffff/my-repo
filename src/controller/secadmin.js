@@ -99,8 +99,7 @@ const resetUserPassword = async function (ctx) {
 const getUsersByConditionPage = async function (ctx) {
     const { index, size } = ctx.params
     const { departname, username, useraccount, usertype, userconfidentiality } = ctx.request.body
-    console.log(username, usertype)
-
+    
     const { Op } = Sequelize
 
     let query = []
@@ -265,7 +264,7 @@ const updateUsersInfo = async function (ctx) {
 
 
 
-//导出用户数据为excel表
+//导出日志为excel表
 const exportSysLog = async function (ctx) {
 
     //获取除三员外的所有用户信息，以json形式返回
@@ -505,8 +504,6 @@ const updateAdminIP = async function (ctx) {
 
     
 }
-
-
 
 
 // 更新部门的文件设置
