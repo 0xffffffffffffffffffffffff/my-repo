@@ -432,7 +432,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, que
     for(let i=0;i<users_res.length;i++){
         users.push(users_res[i].getDataValue("id"))
     }
-    console.log(users)
+    //console.log(users)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
     //设置外键PublishRecord.userid->User.id

@@ -7,7 +7,7 @@ const Department = require('../models/department')
 const User = require('../models/user')
 const util = require('../util/time')
 //const sleep = require('sleep');
-const { getUserIdByAccount, getUserDepartmentIdByAccount, getUserDepartmentIdById } = require('./user')
+const { getUserIdByAccount, getUserDepartmentIdByAccount, getUserDepartmentIdById, getUserAccountById } = require('./user')
 const rpc = require('../rpc/rpc')
 const { updatefile } = require('../rpc/sfm')
 const getSendRecordAll = async function () {
@@ -105,14 +105,15 @@ const getReceAllSendFileList = async function (userid, index, size) {
 
 const getReceSendFileList = async function (userid, index, size) {
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
+    const useraccount= await getUserAccountById(userid)
     const { Op } = Sequelize
     const result = await SendRecord.findAll({
         where: {
-            [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.and]:[{[Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }},{receiver:useraccount}], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
-            required: false,
+            required: true,
         }],
         offset: (index - 1) * size,
         limit: size,
@@ -122,7 +123,7 @@ const getReceSendFileList = async function (userid, index, size) {
 
 const getApprovalSendFilelist = async function (useraccount, index, size, query, filename) {
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
-    SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id    
+    SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id  
     //设置外键PublishRecord.userid->User.id
     const { Op } = Sequelize
     if(filename != null){
