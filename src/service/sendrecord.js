@@ -58,6 +58,11 @@ const getWaitSendFileList = async function (userid, index, size) {
         include: [{
             model: File,
             required: false,
+        }, {
+            model: User,
+            as: 'receivername',
+            required: true,
+            attributes: ['username']
         }],
         offset: (index - 1) * size, // 设置分页
         limit: size,
@@ -78,6 +83,11 @@ const getSendFileList = async function (userid, index, size) {
             model: File,
             // attributes: ['filename', 'size', 'type', 'classification'],
             required: false,
+        }, {
+            model: User,
+            as: 'receivername',
+            required: true,
+            attributes: ['username']
         }],
         offset: (index - 1) * size,
         limit: size,
@@ -96,6 +106,12 @@ const getReceAllSendFileList = async function (userid, index, size) {
         include: [{
             model: File,
             required: false,
+        },
+        {
+            model: User,
+            as: 'sendername',
+            required: true,
+            attributes: ['username']
         }],
         offset: (index - 1) * size,
         limit: size,
@@ -113,7 +129,13 @@ const getReceSendFileList = async function (userid, index, size) {
         },
         include: [{
             model: File,
-            required: false,
+            required: true,
+        },
+        {
+            model: User,
+            as: 'sendername',
+            required: true,
+            attributes: ['username']
         }],
         offset: (index - 1) * size,
         limit: size,
