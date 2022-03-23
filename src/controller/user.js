@@ -67,9 +67,6 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
-    logger.debug("123")
-    logger.info('324524')
-    logger.error('12313')
     const { useraccount, userpassword } = ctx.request.body
     console.log('ctx.request.body', ctx.request.body)
     const u = await getUser(useraccount, userpassword)
@@ -92,7 +89,10 @@ const userLogin = async function (ctx) {
         if (config.log.needLog && config.log.userLogin) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login fail', 'fail')
         }
-        ctx.body = 'login failed.\n'
+        ctx.body = {
+            message: '用户名密码不匹配',
+            statusCode: 400,
+        }
     }
 }
 
@@ -140,7 +140,7 @@ const selectByCondition = async function (ctx) {
 const getUsersByConditionPage = async function (ctx) {
     const { index, size } = ctx.params
     const { departname, username, usertype } = ctx.request.body
-    console.log(username, usertype)
+    //console.log(username, usertype)
 
     const { Op } = Sequelize
 
@@ -257,7 +257,7 @@ const sendRecordAll = async function (ctx) {
 const fileSend = async function (ctx) {
     const { useraccount, userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
-
+    console.log(" lt is here")
     const res = await addFileSendRecord(userid, filelist, receiver)
     if (res == "添加发送记录失败") {
         if (config.log.needLog && config.log.userSend) {
@@ -603,7 +603,7 @@ const getAllDepartment = async function (ctx) {
     let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
-    console.log(struct)
+    //console.log(struct)
     let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {
@@ -620,9 +620,9 @@ const getAllDepartment = async function (ctx) {
             arr.push(struct[i])
         }
     }
-    console.log('arr:', arr)
+    //console.log('arr:', arr)
     output.departments = arr
-    console.log("output",output)
+    //console.log("output",output)
     //找三级部门
     let len2 = output.departments.length
     for (let i = 0; i < len2; i++) {
@@ -634,7 +634,7 @@ const getAllDepartment = async function (ctx) {
         }
         output.departments[i].departments = arr
     }
-    console.log("output",output)
+    //console.log("output",output)
     // let output1 = [
     //     {
     //         "id": "1",
@@ -777,7 +777,7 @@ const getAllDepartment = async function (ctx) {
 
 const approvalSendFile = async function (ctx) {
     const { useraccount } = ctx.state
-    const { sendrecordid, comments, result } = ctx.request.body// 绑定参数
+    let { sendrecord_id, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限
     if (judgeWhetherUserisLeader(useraccount)) {
         if (config.log.needLog && config.log.userPermission) {
@@ -794,10 +794,10 @@ const approvalSendFile = async function (ctx) {
         }
         return
     }
-
-    const res = await approveSendFile(useraccount, sendrecordid, comments, result)
+    if(comments==null)comments=""
+    const res = await approveSendFile(useraccount, sendrecord_id, comments, result)
     let description = ''
-    description  = sendrecordid+' '+comments+' '+result//日志细节
+    description  = sendrecord_id+' '+comments+' '+result//日志细节
     console.log(description)
     if (res == "审批记录已更新，请刷新页面") {
         ctx.body = {

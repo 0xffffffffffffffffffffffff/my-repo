@@ -64,6 +64,11 @@ const getUserIdByAccount = async function (useraccount) {
     const userres = await User.findOne({ where: { useraccount } })
     return userres.getDataValue('id')
 }
+// user.id->user.account
+const getUserAccountById = async function (id) {
+    const userres = await User.findOne({ where: { id } })
+    return userres.getDataValue('useraccount')
+}
 // user.account->user.username
 const getUsernameByAccount = async function (useraccount) {
     const userres = await User.findOne({ where: { useraccount } })
@@ -624,5 +629,6 @@ module.exports = {
     publicLevelSetting,
     getAdminIP,
     updateIP,
-    getUserByAccount
+    getUserByAccount,
+    getUserAccountById
 }

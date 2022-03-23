@@ -707,9 +707,9 @@ const init = async function (params) {
     await insertUserData(4,"0000004","zhangsan04","0000004","1234567890",1,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     await insertUserData(5,"0000005","zhangsan05","0000005","1234567890",1,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12",Date.now().toString(),Date.now().toString(),"","2","salt1")
     
-    await insertDeptData(0,-1,1,"main","ceshi",1,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
-    await insertDeptData(1,0,2,"submain","node：ceshi",2,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
-    await insertDeptData(2,0,2,"submain2","node：ceshi",3,"org01",Date.now().toString(),Date.now().toString(),"","send","view","users","department",)
+    await insertDeptData(0,-1,1,"main","ceshi",1,"org01",Date.now().toString(),Date.now().toString(),"","open","open","users","department",)
+    await insertDeptData(1,0,2,"submain","node：ceshi",2,"org01",Date.now().toString(),Date.now().toString(),"","open","open","users","department",)
+    await insertDeptData(2,0,2,"submain2","node：ceshi",3,"org01",Date.now().toString(),Date.now().toString(),"","open","open","users","department",)
     //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
     
     await insertFileData(1,Date.now().toString(),Date.now().toString(),"","QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc",1,"icudtl.dat","1024","ez","uploaddate","核心商密",1,"sendrecords","publishrecords","filefrom","elements",1,)
