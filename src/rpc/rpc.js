@@ -694,7 +694,7 @@ const main = async function (params) {
     //await deleteCasbData(2)
     //await updateCasbData("88","88","88","88","88","88",0)
     // 查看合约数据
-    //await init()
+    await init()
     await fetchData()
 }
 const init = async function (params) {
