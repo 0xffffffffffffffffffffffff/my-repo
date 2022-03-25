@@ -15,7 +15,7 @@ const {
 } = require('../service/file')
 const {
     getUserAll,
-    getUser,
+    getUserByAccount,
     getUserInfo,
     getUserInfoByCondition,
     getPublishPermission,
@@ -91,7 +91,7 @@ const userLogin = async function (ctx) {
     }
 
     //查询用户
-    const u = await getUser(useraccount)
+    const u = await getUserByAccount(useraccount)
     if (u == null){
         ctx.body = {
             message: '不存在该用户账号',
@@ -116,8 +116,8 @@ const userLogin = async function (ctx) {
 
     //全局配置验证
     //获取全局配置(只有一条数据，所以id是1)
-    const config = await getAllUserConfig()
-    if (u.loginfailures > config[0].pwdnum){
+    const global_config = await getAllUserConfig()
+    if (u.loginfailures > global_config[0].pwdnum){
         let userstatus = '异常'
         //更新用户状态
         const result = await updateUserStatus(u.useraccount, userstatus)
@@ -204,6 +204,7 @@ const userLogin = async function (ctx) {
         
     }
 
+    const config = getYamlConfig()
     if (config.log.needLog && config.log.userLogin) {
         insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
     }
@@ -212,6 +213,43 @@ const userLogin = async function (ctx) {
         data: {
             token,
         },
+        statusCode: 200,
+    }
+    
+}
+
+
+const userLogOut = async function (ctx) {
+    //获取前端参数
+    const { user_account } = ctx.params
+    if (user_account == null){
+        ctx.body = {
+            message: '未获取到前端参数',
+            statusCode: 400,
+        }
+        return
+    }
+  
+    //更新用户状态为离线
+    let userstatus = '离线'
+    const result = await updateUserStatus(user_account, userstatus)
+    console.log('aaaaaa',result)
+    if (result != true) {
+        ctx.body = {
+            message: '更新用户状态为离线失败',
+            statusCode: 400,
+        }
+        return
+    }
+
+    const config = getYamlConfig()
+
+    if (config.log.needLog && config.log.userLogout) {
+        insertSysLog(user_account, "", ctx.state.userIP, 'userLogOut', 'user logout success', 'success')
+    }
+
+    ctx.body = {
+        data: '登出成功',
         statusCode: 200,
     }
     
@@ -356,6 +394,8 @@ const fileSend = async function (ctx) {
     const { useraccount, userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
     console.log(" lt is here")
+    const config = getYamlConfig()
+
     const res = await addFileSendRecord(userid, filelist, receiver)
     if (res == "添加发送记录失败") {
         if (config.log.needLog && config.log.userSend) {
@@ -430,6 +470,7 @@ const receSendFileList = async function (ctx) {
 const filePublish = async function (ctx) {
     const { useraccount } = ctx.state
     const { departmentid, filelist } = ctx.request.body// 绑定参数
+    const config = getYamlConfig()
     // 判断发布权限
     for (let i = 0; i < departmentid.length; i++) {
         const temp = await getPublishPermission(useraccount, departmentid[i])
@@ -486,6 +527,7 @@ const checkPublishPermission = async function (ctx) {
     const { departmentid } = ctx.request.query
 
     const result = await getPublishPermission(useraccount, departmentid)
+    const config = getYamlConfig()
     
     let depname= await getDepartmentNameByDepartmentId(departmentid)
     let description='get department publishpermission:' + depname //日志具体描述
@@ -643,6 +685,7 @@ const approvalSendFilelist = async function (ctx) {
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
     let query = {}
+    const config = getYamlConfig()
 
     let res = await judgeWhetherUserisLeader(useraccount)
     if (res === 0) {
@@ -673,6 +716,7 @@ const approvalPublishFilelist = async function (ctx) {
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
     let query = {}
+    const config = getYamlConfig()
 
     let res = await judgeWhetherUserisLeader(useraccount)
     if (res === 0) {
@@ -742,6 +786,7 @@ const getAllDepartment = async function (ctx) {
 const approvalSendFile = async function (ctx) {
     const { useraccount } = ctx.state
     let { sendrecord_id, comments, result } = ctx.request.body// 绑定参数
+    const config = getYamlConfig()
     // 判断审批权限
     if (judgeWhetherUserisLeader(useraccount)) {
         if (config.log.needLog && config.log.userPermission) {
@@ -842,6 +887,7 @@ const approvalPublishFile = async function (ctx) {
 module.exports = {
     userAll,
     userLogin,
+    userLogOut,
     userInfo,
     getCurrentUser,
     sendRecordAll,
