@@ -334,12 +334,12 @@ const updateUserPassword = async function (useraccount, userpassword, newpasswor
 
     let uppasstime = await getTimeInfo()
     let loginfailures = 1
-    // User.findOne({ where: { useraccount } }).then((user) => user.update({
-    //     userpassword : newpassword,
-    //     uppasstime,
-    //     loginfailures
-    // }))
-    await rpc.updateUserData(user.id,"","","",newpassword,-1,"","","",-1,-1,"",-1,-1,loginfailures,uppasstime,"","","","","")
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        userpassword : newpassword,
+        uppasstime,
+        loginfailures
+    }))
+    //await rpc.updateUserData(user.id,"","","",newpassword,-1,"","","",-1,-1,"",-1,-1,loginfailures,uppasstime,"","","","","")
 
     return true
 }

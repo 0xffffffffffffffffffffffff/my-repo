@@ -11,7 +11,7 @@ router.get("/exportlog", auditor.exportSysLog)
 router.put("/updatepassword", authToken, auditor.updatePassword)
 
 
-
+//url: `/sfm/auditor/sysloglist?index=${currentPage}&size=${pageSize}&admin_flag=${params}`
 
 
 module.exports = router

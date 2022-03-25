@@ -9,6 +9,12 @@ const {
     updateUserPassword
 } = require('../service/user')
 
+const { getYamlConfig} = require('../util/config')
+
+const moment = require('moment')
+
+const fs = require('fs')
+
 // 更新用户密码
 const updatePassword = async function (ctx) {
 
@@ -27,7 +33,7 @@ const updatePassword = async function (ctx) {
         }
     }else{
         ctx.body = {
-            data: u,
+            message: u,
             statusCode: 500,
         }
     }   
