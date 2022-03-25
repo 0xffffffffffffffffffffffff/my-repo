@@ -13,7 +13,7 @@ router.get('/', (ctx) => {
 router.use('/sfm/user', user.routes(), user.allowedMethods())
 router.use('/sfm/sysadmin', sysadmin.routes(), sysadmin.allowedMethods())
 router.use('/sfm/secadmin', secamdin.routes(), secamdin.allowedMethods())
-router.use('/sfm/auditor', sysadmin.routes(), sysadmin.allowedMethods())
+router.use('/sfm/auditor', auditor.routes(), auditor.allowedMethods())
 
 
 module.exports = router
