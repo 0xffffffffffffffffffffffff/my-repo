@@ -1,4 +1,0 @@
-p, zhangsan101, /sfm/file/publish/info, GET
-p, zhangsan101, /sfm/file/upload, POST
-p, zhangsan101, /sfm/file/upload2, POST
-p, 104, /sfm/file/download, GET
