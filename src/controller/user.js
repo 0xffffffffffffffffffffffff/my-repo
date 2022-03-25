@@ -71,7 +71,8 @@ const {
 
 const {
     getIPAdress
-} = require('../util/ip')
+} = require('../util/ip');
+const { Server } = require('http');
 
 // user functions
 const userAll = async function (ctx) {
@@ -90,7 +91,7 @@ const userLogin = async function (ctx) {
     }
 
     //查询用户
-    const u = await getUser(useraccount, userpassword)
+    const u = await getUser(useraccount)
     if (u == null){
         ctx.body = {
             message: '不存在该用户账号',
@@ -119,7 +120,7 @@ const userLogin = async function (ctx) {
     if (u.loginfailures > config[0].pwdnum){
         let userstatus = '异常'
         //更新用户状态
-        const result = updateUserStatus(u.useraccount, userstatus)
+        const result = await updateUserStatus(u.useraccount, userstatus)
         if (result != true){
             ctx.body = {
                 message: '更新用户状态为异常失败',
@@ -198,8 +199,9 @@ const userLogin = async function (ctx) {
                 message: '更新用户IP失败',
                 statusCode: 400,
             }
-            return
+            return           
         }
+        
     }
 
     if (config.log.needLog && config.log.userLogin) {
