@@ -20,7 +20,10 @@ const {
     getUserInfoByCondition,
     getPublishPermission,
     judgeWhetherUserisLeader,
-    getUserByCondition
+    getUserByCondition,
+    updateUserIP,
+    updateUserStatus,
+    updateUserLoginFailure
 } = require('../service/user')
 
 const {
@@ -57,9 +60,18 @@ const {
     getFileByFileNameAndUserID,
 } = require('../service/file')
 
+
+const {
+    getAllUserConfig
+} = require('../service/globalconfig')
+
 const {
     fileExist
 } = require('../util/path')
+
+const {
+    getIPAdress
+} = require('../util/ip')
 
 // user functions
 const userAll = async function (ctx) {
@@ -67,33 +79,140 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
+    //获取前端参数
     const { useraccount, userpassword } = ctx.request.body
-    console.log('ctx.request.body', ctx.request.body)
-    const u = await getUser(useraccount, userpassword)
-    console.log('userLogin', u)
-    if (u != null) {
-        const userid = u.getDataValue('id')
-        const token = jwt.setToken(userid, useraccount)
-        console.log('userid:', userid, 'login.')
-        const config = getYamlConfig()
-        if (config.log.needLog && config.log.userLogin) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
-        }
+    if (useraccount == null || userpassword == null ){
         ctx.body = {
-            data: {
-                token,
-            },
-            statusCode: 200,
-        }
-    } else {
-        if (config.log.needLog && config.log.userLogin) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login fail', 'fail')
-        }
-        ctx.body = {
-            message: '用户名密码不匹配',
+            message: '未获取到前端参数',
             statusCode: 400,
         }
+        return
     }
+
+    //查询用户
+    const u = await getUser(useraccount, userpassword)
+    if (u == null){
+        ctx.body = {
+            message: '不存在该用户账号',
+            statusCode: 400,
+        }
+        return
+    }
+  
+    const myHost = getIPAdress()
+    //如果用户的账号是三员之一，会有ip限制，需要验证
+    if (u.useraccount == 'sysadmin' || u.useraccount == 'secadmin' || u.useraccount == 'auditor') {
+
+        if (u.userip == myHost) {
+            ctx.body = {
+                message: '用户ip不符合,无法登录',
+                statusCode: 400,
+            }
+            return
+        }
+
+    }
+
+    //全局配置验证
+    //获取全局配置(只有一条数据，所以id是1)
+    const config = await getAllUserConfig()
+    if (u.loginfailures > config[0].pwdnum){
+        let userstatus = '异常'
+        //更新用户状态
+        const result = updateUserStatus(u.useraccount, userstatus)
+        if (result != true){
+            ctx.body = {
+                message: '更新用户状态为异常失败',
+                statusCode: 400,
+            }
+            return
+        }
+        ctx.body = {
+            message: '不登陆失败次数超限，账户锁定，请联系安全保密管理员！',
+            statusCode: 400,
+        }
+        return
+    }
+
+    //登录验证
+    if (userpassword != u.userpassword) {
+        //三员的失败次数不记录
+        if (u.useraccount != 'sysadmin' && u.useraccount != 'secadmin' && u.useraccount != 'auditor') {
+
+            let loginfailures = u.loginfailures
+            loginfailures++
+            //更新用户登录失败次数
+            const result = updateUserLoginFailure(u.useraccount, loginfailures)
+            if (result != true){
+                ctx.body = {
+                    message: '更新用户登录失败次数失败',
+                    statusCode: 400,
+                }
+                return
+            }
+            ctx.body = {
+                message: '用户名或密码错误',
+                statusCode: 400,
+            }
+            return
+        }
+    }
+
+    //检查用户是否被锁定
+    if (u.userstatus == '异常'){
+        ctx.body = {
+            message: '用户账号异常,已被锁定',
+            statusCode: 400,
+        }
+        return
+    }
+
+    //更新用户状态为在线
+    let userstatus = '在线'
+    const result = await updateUserStatus(u.useraccount, userstatus)
+    console.log('aaaaaa',result)
+    if (result != true) {
+        ctx.body = {
+            message: '更新用户状态为在线失败',
+            statusCode: 400,
+        }
+        return
+    }
+
+    //生成Token
+    const userid = u.id
+    const token = jwt.setToken(userid, useraccount)
+    if (token == null){
+        ctx.body = {
+            message: '生成Token失败',
+            statusCode: 400,
+        }
+        return
+    }
+
+    //更新登录ip //三员不用更新
+    if (u.useraccount != 'sysadmin' && u.useraccount != 'secadmin' && u.useraccount != 'auditor') {
+        const result = await updateUserIP(u.useraccount, myHost)
+        if (result != true) {
+            ctx.body = {
+                message: '更新用户IP失败',
+                statusCode: 400,
+            }
+            return
+        }
+    }
+
+    if (config.log.needLog && config.log.userLogin) {
+        insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
+    }
+
+    ctx.body = {
+        data: {
+            token,
+        },
+        statusCode: 200,
+    }
+    
 }
 
 const userInfo = async function (ctx) {
@@ -111,29 +230,6 @@ const getCurrentUser = async function (ctx) {
     ctx.body = {
         data: res.dataValues,
         statusCode: 200,
-    }
-}
-
-//该函数疑似无用
-const selectByCondition = async function (ctx) {
-    const { departmentname, user_name, user_type } = ctx.request.body
-    console.log(user_name, user_type)
-    let query = {}
-    // 前端传的是department_name，能否改成departmen_id ?
-    // if (department_name != null) { 
-    //     query['departmentid'] = department_name 
-    // }
-    if (user_name != null) {
-        query['username'] = user_name
-    }
-    if (user_type != null) {
-        query['usertype'] = user_type
-    }
-    // console.log('getUserInfoByCondition', index, size, query, user_name)
-    let info = await getUserInfoByCondition(query)
-    ctx.body = {
-        data: info,
-        statusCode: 200
     }
 }
 
@@ -603,11 +699,11 @@ const getAllDepartment = async function (ctx) {
     let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
-    //console.log(struct)
+    console.log(struct)
     let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {
-        if (struct[i].fatherid === -1 && struct[i].departlevel === 1) {
+        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
             output = struct[i]
             break
         }
@@ -634,141 +730,7 @@ const getAllDepartment = async function (ctx) {
         }
         output.departments[i].departments = arr
     }
-    //console.log("output",output)
-    // let output1 = [
-    //     {
-    //         "id": "1",
-    //         "createdat": "33243",
-    //         "updatedat": "21321",
-    //         "deletedat": null,
-    //         "fatherid": "0",
-    //         "departlevel": 1,
-    //         "departname": "南京晨光集团有限责任公司",
-    //         "departdesc": "",
-    //         "departorder": 100,
-    //         "orgid": "",
-    //         "usersendfile": "open",
-    //         "userviewfile": "open",
-    //         "users": null,
-    //         "departments": [
-    //             {
-    //                 "id": "ac03f0f9-96b2-4a62-8ef5-4dc33b1f12d1",
-    //                 "createdat": "2021-03-18 15:45:14",
-    //                 "updatedat": "2021-04-07 20:39:29.015875",
-    //                 "deletedat": null,
-    //                 "fatherid": "1",
-    //                 "departlevel": 2,
-    //                 "departname": "数据中心",
-    //                 "departdesc": "",
-    //                 "departorder": 99,
-    //                 "orgid": "",
-    //                 "usersendfile": "open",
-    //                 "userviewfile": "open",
-    //                 "users": null,
-    //                 "departments": []
-    //             },
-    //             {
-    //                 "id": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
-    //                 "createdat": "2021-04-17 20:00:17",
-    //                 "updatedat": "2021-04-17 20:00:17",
-    //                 "deletedat": null,
-    //                 "fatherid": "1",
-    //                 "departlevel": 2,
-    //                 "departname": "运维部",
-    //                 "departdesc": "",
-    //                 "departorder": 99,
-    //                 "orgid": "",
-    //                 "usersendfile": "open",
-    //                 "userviewfile": "open",
-    //                 "users": null,
-    //                 "departments": [
-    //                     {
-    //                         "id": "46d6ca01-bc72-4353-b582-5fa45fe6d653",
-    //                         "createdat": "2021-04-17 20:00:40",
-    //                         "updatedat": "2021-04-17 20:00:40",
-    //                         "deletedat": null,
-    //                         "fatherid": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
-    //                         "departlevel": 3,
-    //                         "departname": "区块链运维",
-    //                         "departdesc": "",
-    //                         "departorder": 98,
-    //                         "orgid": "",
-    //                         "usersendfile": "open",
-    //                         "userviewfile": "open",
-    //                         "users": null,
-    //                         "departments": []
-    //                     },
-    //                     {
-    //                         "id": "4d96518b-b8b8-44f8-8374-0ffcfbc4f088",
-    //                         "createdat": "2021-04-17 20:00:51",
-    //                         "updatedat": "2021-04-17 20:00:51",
-    //                         "deletedat": null,
-    //                         "fatherid": "e0564b26-26ec-4cfd-ba48-f14da0ac0fd9",
-    //                         "departlevel": 3,
-    //                         "departname": "大数据运维",
-    //                         "departdesc": "",
-    //                         "departorder": 98,
-    //                         "orgid": "",
-    //                         "usersendfile": "open",
-    //                         "userviewfile": "open",
-    //                         "users": null,
-    //                         "departments": []
-    //                     }
-    //                 ]
-    //             },
-    //             {
-    //                 "id": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
-    //                 "createdat": "2021-04-17 19:59:04",
-    //                 "updatedat": "2021-04-17 19:59:04",
-    //                 "deletedat": null,
-    //                 "fatherid": "1",
-    //                 "departlevel": 2,
-    //                 "departname": "研发部 ",
-    //                 "departdesc": "",
-    //                 "departorder": 99,
-    //                 "orgid": "",
-    //                 "usersendfile": "open",
-    //                 "userviewfile": "open",
-    //                 "users": null,
-    //                 "departments": [
-    //                     {
-    //                         "id": "56b77882-628a-406b-b8ca-4b8a8c3db37c",
-    //                         "createdat": "2021-04-17 19:59:36",
-    //                         "updatedat": "2021-04-27 21:15:50.477996",
-    //                         "deletedat": null,
-    //                         "fatherid": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
-    //                         "departlevel": 3,
-    //                         "departname": "客户端研发",
-    //                         "departdesc": "",
-    //                         "departorder": 98,
-    //                         "orgid": "",
-    //                         "usersendfile": "open",
-    //                         "userviewfile": "open",
-    //                         "users": null,
-    //                         "departments": []
-    //                     },
-    //                     {
-    //                         "id": "9167574a-ec37-49f0-bd72-e87b4e02b23a",
-    //                         "createdat": "2021-04-17 19:59:52",
-    //                         "updatedat": "2021-04-17 19:59:52",
-    //                         "deletedat": null,
-    //                         "fatherid": "ebd3a551-8e18-49a6-a16e-97d7ea27f85e",
-    //                         "departlevel": 3,
-    //                         "departname": "服务端研发",
-    //                         "departdesc": "",
-    //                         "departorder": 98,
-    //                         "orgid": "",
-    //                         "usersendfile": "open",
-    //                         "userviewfile": "open",
-    //                         "users": null,
-    //                         "departments": []
-    //                     }
-    //                 ]
-    //             }
-    //         ]
-    //     }
-    // ]
-    // console.log("对比",output1)
+    
     ctx.body = {
         data: [output],
         statusCode: 200,
@@ -898,7 +860,6 @@ module.exports = {
     approvalSendFilelist,
     approvalPublishFilelist,
     getUsersByConditionPage,
-    selectByCondition,
     getAllDepartment,
     approvalSendFile,
     approvalPublishFile

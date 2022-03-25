@@ -23,7 +23,7 @@ app.use(bodyParser({
 app.use(router.routes())
 app.use(router.allowedMethods())
 app.listen(8000)
-rpc.main()
+//rpc.main()
 
 log4js.configure({
   appenders: { syslog: { type: "file", filename: "syslog.log" } },
