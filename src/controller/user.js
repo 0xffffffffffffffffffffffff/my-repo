@@ -71,7 +71,8 @@ const {
 
 const {
     getIPAdress
-} = require('../util/ip')
+} = require('../util/ip');
+const { info } = require('console');
 
 // user functions
 const userAll = async function (ctx) {
@@ -79,6 +80,8 @@ const userAll = async function (ctx) {
 }
 
 const userLogin = async function (ctx) {
+    //logger.level=info
+    //logger.info("userlogin")
     //获取前端参数
     const { useraccount, userpassword } = ctx.request.body
     if (useraccount == null || userpassword == null ){
@@ -93,7 +96,7 @@ const userLogin = async function (ctx) {
     const u = await getUser(useraccount, userpassword)
     if (u == null){
         ctx.body = {
-            message: '不存在该用户账号',
+            message: '用户账号密码错误',
             statusCode: 400,
         }
         return
@@ -119,7 +122,7 @@ const userLogin = async function (ctx) {
     if (u.loginfailures > config[0].pwdnum){
         let userstatus = '异常'
         //更新用户状态
-        const result = updateUserStatus(u.useraccount, userstatus)
+        const result = await updateUserStatus(u.useraccount, userstatus)
         if (result != true){
             ctx.body = {
                 message: '更新用户状态为异常失败',
@@ -128,7 +131,7 @@ const userLogin = async function (ctx) {
             return
         }
         ctx.body = {
-            message: '不登陆失败次数超限，账户锁定，请联系安全保密管理员！',
+            message: '登陆失败次数超限，账户锁定，请联系安全保密管理员！',
             statusCode: 400,
         }
         return
@@ -142,7 +145,7 @@ const userLogin = async function (ctx) {
             let loginfailures = u.loginfailures
             loginfailures++
             //更新用户登录失败次数
-            const result = updateUserLoginFailure(u.useraccount, loginfailures)
+            const result = await updateUserLoginFailure(u.useraccount, loginfailures)
             if (result != true){
                 ctx.body = {
                     message: '更新用户登录失败次数失败',
@@ -224,6 +227,8 @@ const userInfo = async function (ctx) {
 
 // getCurrentUser 获取当前登录的用户信息
 const getCurrentUser = async function (ctx) {
+    //logger.level=info
+    //logger.info("getCurrentUser")
     const { useraccount } = ctx.state
     const { userid } = ctx.state
     const res = await getUserInfo({ useraccount })
@@ -234,6 +239,8 @@ const getCurrentUser = async function (ctx) {
 }
 
 const getUsersByConditionPage = async function (ctx) {
+    //logger.level=info
+    //logger.info("getUsersByConditionPage")
     const { index, size } = ctx.params
     const { departname, username, usertype } = ctx.request.body
     //console.log(username, usertype)
@@ -262,6 +269,8 @@ const getUsersByConditionPage = async function (ctx) {
 
 // myspace functions
 const uploadMySpace = async function (ctx) {
+    //logger.level=info
+    //logger.info("uploadMySpace")
     const { useraccount, userid } = ctx.state
     //获取文件
     const files = ctx.request.files.files
@@ -325,6 +334,8 @@ const uploadMySpace = async function (ctx) {
 }
 
 const fileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("fileList")
     // const userid = 101 // 使用zhangsan101测试
     const { userid } = ctx.state
     // const { index, size } = ctx.params
@@ -351,6 +362,8 @@ const sendRecordAll = async function (ctx) {
 }
 
 const fileSend = async function (ctx) {
+    //logger.level=info
+    //logger.info("fileSend")
     const { useraccount, userid } = ctx.state
     const { filelist, receiver } = ctx.request.body
     console.log(" lt is here")
@@ -379,6 +392,8 @@ const fileSend = async function (ctx) {
 }
 
 const waitSendFileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("waitSendFileList")
     const { userid } = ctx.state
     const { index, size } = ctx.params
     const info = await getWaitSendFileList(userid, index, size)
@@ -390,6 +405,8 @@ const waitSendFileList = async function (ctx) {
 }
 
 const sendFileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("sendFileList")
     const { userid } = ctx.state
     const { index, size } = ctx.params
     const info = await getSendFileList(userid, index, size)
@@ -401,6 +418,8 @@ const sendFileList = async function (ctx) {
 }
 
 const receAllSendFileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("receAllSendFileList")
     const { userid } = ctx.state
     const { index, size } = ctx.params
     const info = await getReceAllSendFileList(userid, index, size)
@@ -412,6 +431,8 @@ const receAllSendFileList = async function (ctx) {
 }
 
 const receSendFileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("receSendFileList")
     const { userid } = ctx.state
     const { index, size } = ctx.params
        
@@ -426,6 +447,8 @@ const receSendFileList = async function (ctx) {
 
 // publish functions
 const filePublish = async function (ctx) {
+    //logger.level=info
+    //logger.info("filePublish")
     const { useraccount } = ctx.state
     const { departmentid, filelist } = ctx.request.body// 绑定参数
     // 判断发布权限
@@ -479,6 +502,8 @@ const filePublish = async function (ctx) {
 }
 
 const checkPublishPermission = async function (ctx) {
+    //logger.level=info
+    //logger.info("checkPublishPermission")
     const { useraccount } = ctx.state
     //获取get请求的query参数
     const { departmentid } = ctx.request.query
@@ -509,6 +534,8 @@ const checkPublishPermission = async function (ctx) {
 
 
 const waitPublishFileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("waitPublishFileList")
     const { userid,useraccount } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
@@ -535,6 +562,8 @@ const waitPublishFileList = async function (ctx) {
 
 
 const publishFileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("publishFileList")
     const { userid } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
@@ -554,6 +583,8 @@ const publishFileList = async function (ctx) {
 
 // 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
+    //logger.level=info
+    //logger.info("mySpaceDownFile")
     const { useraccount } = ctx.state
 
     //获取url参数
@@ -603,6 +634,8 @@ const mySpaceDownFile = async function (ctx) {
 
 
 const receAllPublishFileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("receAllPublishFileList")
     const { userid } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
@@ -620,6 +653,8 @@ const receAllPublishFileList = async function (ctx) {
 
 
 const recePublishFileList = async function (ctx) {
+    //logger.level=info
+    //logger.info("recePublishFileList")
     //const { userid } = ctx.state
     const { useraccount } = ctx.state
     const { index, size } = ctx.params
@@ -636,6 +671,8 @@ const recePublishFileList = async function (ctx) {
 }
 
 const approvalSendFilelist = async function (ctx) {
+    //logger.level=info
+    //logger.info("approvalSendFilelist")
     const { userid } = ctx.state
     const { useraccount } = ctx.state
     const { index, size } = ctx.params
@@ -666,6 +703,8 @@ const approvalSendFilelist = async function (ctx) {
 }
 
 const approvalPublishFilelist = async function (ctx) {
+    //logger.level=info
+    //logger.info("approvalPublishFilelist")
     const { userid } = ctx.state
     const { useraccount } = ctx.state
     const { index, size } = ctx.params
@@ -696,6 +735,8 @@ const approvalPublishFilelist = async function (ctx) {
 }
 
 const getAllDepartment = async function (ctx) {
+    //logger.level=info
+    //logger.info("getAllDepartment")
     let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
@@ -738,6 +779,8 @@ const getAllDepartment = async function (ctx) {
 }
 
 const approvalSendFile = async function (ctx) {
+    //logger.level=info
+    //logger.info("approvalSendFile")
     const { useraccount } = ctx.state
     let { sendrecord_id, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限
@@ -788,6 +831,8 @@ const approvalSendFile = async function (ctx) {
 }
 
 const approvalPublishFile = async function (ctx) {
+    //logger.level=info
+    //logger.info("approvalPublishFile")
     const { useraccount } = ctx.state
     var { publishrecord_id, comments, result } = ctx.request.body// 绑定参数
     // 判断审批权限

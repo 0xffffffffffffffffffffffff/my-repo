@@ -694,18 +694,18 @@ const main = async function (params) {
     //await deleteCasbData(2)
     //await updateCasbData("88","88","88","88","88","88",0)
     // 查看合约数据
-    await init()
+    //await init()
     await fetchData()
 }
 const init = async function (params) {
 
     // 初始化一些测试数据
-    await insertUserData(1, "0000001", "zhangsan01", "0000001", "1234567890", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(1, "0000001", "zhangsan01", "0000001", "1234567890", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000,  0,"12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
     // await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
-    await insertUserData(2, "0000002", "zhangsan02", "0000002", "0987654321", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(3, "0000003", "zhangsan03", "0000003", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(4, "0000004", "zhangsan04", "0000004", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(5, "0000005", "zhangsan05", "0000005", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(2, "0000002", "zhangsan02", "0000002", "0987654321", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(3, "0000003", "zhangsan03", "0000003", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(4, "0000004", "zhangsan04", "0000004", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(5, "0000005", "zhangsan05", "0000005", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
 
     await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
     await insertDeptData(1, 0, 2, "submain", "node：ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
