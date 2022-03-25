@@ -33,7 +33,8 @@ const {
 } = require('../service/globalconfig')
 
 const {
-    selectOnePermissionByPath
+    selectOnePermissionByPath,
+    getOnePermission
 } = require('../service/permission')
 
 const { Sequelize } = require('sequelize')
@@ -41,11 +42,15 @@ const { Sequelize } = require('sequelize')
 const { getYamlConfig} = require('../util/config')
 
 const fs = require('fs')
-const json2xls = require('json2xls')
 const moment = require('moment')
 
-const XLSX = require('xlsx')
-//const casbin = require('casbin')
+const casbin = require('casbin')
+const CasbinRpcAdapter = require('../util/adapter')
+const path = require('path')
+const modelPath = path.join(__dirname, './rbac_model.conf')
+
+//const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
+
 
 // 更新用户密码
 const updatePassword = async function (ctx) {
@@ -542,6 +547,12 @@ const departmentFileSetting = async function (ctx) {
 
 const getPartPermissionPage = async function (ctx) {
     //const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
+    const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
+    // tarcker会将链上的casbin_rule表拉到sqlite中
+    // 从sqlite中加载策略
+    // 在适配器util/adapter.js中重写了loadPolicy方法
+    await enforcer.loadPolicy()
+    
     //1. 多条件查询用户（姓名，账号，部门，密集）
     const { index, size } = ctx.params
     const { departname, username, useraccount, usertype, userconfidentiality } = ctx.request.body
@@ -592,7 +603,7 @@ const getPartPermissionPage = async function (ctx) {
         //     [ 'zhangsan101', '/sfm/file/upload', 'POST' ],
         //     [ 'zhangsan101', '/sfm/file/upload2', 'POST' ]
         //   ]       
-        let userPolicy = await e.getFilteredPolicy(0, user[i].useraccount)
+        let userPolicy = await enforcer.getFilteredPolicy(0, user[i].useraccount)
 
         //遍历用户策略
         for (let j = 0; j < userPolicy.length; j++) {
@@ -641,6 +652,78 @@ const getPartPermissionPage = async function (ctx) {
 }
 
 
+
+const forbiddenOnePermission = async function (ctx) {
+    //const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
+    const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
+    // tarcker会将链上的casbin_rule表拉到sqlite中
+    // 从sqlite中加载策略
+    // 在适配器util/adapter.js中重写了loadPolicy方法
+    await enforcer.loadPolicy()
+    
+    const { useraccount, permission_type } = ctx.request.body
+
+    if (useraccount == null || permission_type == null){
+        ctx.body = {
+            message: '前端参数未获取到',
+            statusCode: 200,
+        }
+    }
+    //查询权限表信息
+    const permission = await getOnePermission(permission_type)
+    if (permission == null){
+        ctx.body = {
+            message: '未查询到对应权限',
+            statusCode: 200,
+        }
+    }
+
+    const added = await enforcer.addPolicy(useraccount, permission.path, permission.method, 'deny') 
+    console.log('删除权限',added)
+
+    ctx.body = {
+        data: '删除权限成功',
+        statusCode: 200,
+    }
+
+}
+
+
+const permitOnePermission = async function (ctx) {
+    //const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
+    const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
+    // tarcker会将链上的casbin_rule表拉到sqlite中
+    // 从sqlite中加载策略
+    // 在适配器util/adapter.js中重写了loadPolicy方法
+    await enforcer.loadPolicy()
+    
+    const { useraccount, permission_type } = ctx.request.body
+
+    if (useraccount == null || permission_type == null){
+        ctx.body = {
+            message: '前端参数未获取到',
+            statusCode: 200,
+        }
+    }
+    //查询权限表信息
+    const permission = await getOnePermission(permission_type)
+    if (permission == null){
+        ctx.body = {
+            message: '未查询到对应权限',
+            statusCode: 200,
+        }
+    }
+
+    const added = await enforcer.removePolicy(useraccount, permission.path, permission.method, 'deny') 
+    console.log('分配权限',added)
+
+    ctx.body = {
+        data: '分配权限成功',
+        statusCode: 200,
+    }
+
+}
+
 module.exports = {
     updatePassword,
     getUsersByConditionPage,
@@ -661,5 +744,7 @@ module.exports = {
     adminIPList,
     updateAdminIP,
     departmentFileSetting,
-    getPartPermissionPage
+    getPartPermissionPage,
+    forbiddenOnePermission,
+    permitOnePermission
 }

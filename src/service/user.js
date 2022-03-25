@@ -334,12 +334,12 @@ const updateUserPassword = async function (useraccount, userpassword, newpasswor
 
     let uppasstime = await getTimeInfo()
     let loginfailures = 1
-    // User.findOne({ where: { useraccount } }).then((user) => user.update({
-    //     userpassword : newpassword,
-    //     uppasstime,
-    //     loginfailures
-    // }))
-    await rpc.updateUserData(user.id,"","","",newpassword,-1,"","","",-1,-1,"",-1,-1,loginfailures,uppasstime,"","","","","")
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        userpassword : newpassword,
+        uppasstime,
+        loginfailures
+    }))
+    //await rpc.updateUserData(user.id,"","","",newpassword,-1,"","","",-1,-1,"",-1,-1,loginfailures,uppasstime,"","","","","")
 
     return true
 }
@@ -412,9 +412,15 @@ const updateUserSpace = async function (useraccount, usertotalspace) {
 }
 
 const updateUserIP = async function (useraccount, userip) {
-    User.findOne({ where: { useraccount } }).then((user) => user.update({
-        userip
-    }))
+    let user = await User.findOne({ where: { useraccount , dat: null} })
+    if (user == null){
+        return "用户不存在"
+    }
+    let uat = await getTimeInfo()
+    user.update({
+        userip,
+        uat
+    })
     return true
     // let user = await User.findOne({ where: { useraccount } })
     // console.log('user, user.id', user, user.id)
@@ -422,9 +428,15 @@ const updateUserIP = async function (useraccount, userip) {
 }
 
 const updateUserStatus = async function (useraccount, userstatus) {
-    User.findOne({ where: { useraccount } }).then((user) => user.update({
-        userstatus
-    }))
+    let user = await User.findOne({ where: { useraccount , dat: null} })
+    if (user == null){
+        return "用户不存在"
+    }
+    let uat = await getTimeInfo()
+    user.update({
+        userstatus,
+        uat
+    })
     return true
     // let user = await User.findOne({ where: { useraccount } })
     // console.log('user, user.id', user, user.id)
@@ -432,9 +444,15 @@ const updateUserStatus = async function (useraccount, userstatus) {
 }
 
 const updateUserLoginFailure = async function (useraccount, loginfailures) {
-    User.findOne({ where: { useraccount } }).then((user) => user.update({
-        loginfailures
-    }))
+    let user = await User.findOne({ where: { useraccount , dat: null} })
+    if (user == null){
+        return "用户不存在"
+    }
+    let uat = await getTimeInfo()
+    user.update({
+        loginfailures,
+        uat
+    })
     return true
     // let user = await User.findOne({ where: { useraccount } })
     // console.log('user, user.id', user, user.id)

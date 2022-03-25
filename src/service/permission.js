@@ -8,7 +8,14 @@ const selectOnePermissionByPath = async function (path) {
 }
 
 
+const getOnePermission = async function (permission) {
+    const result = await Permission.findOne({ where: { permission } })
+    return result
+}
+
+
 
 module.exports = {
-    selectOnePermissionByPath
+    selectOnePermissionByPath,
+    getOnePermission
 }

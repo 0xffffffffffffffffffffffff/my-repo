@@ -6,9 +6,7 @@ const getPolicyAll = async function () {
 }
 
 const getPolicyId = async function (p_type, v0, v1, v2, v3, v4) {
-    console.log('get policy id', p_type, v0)
     const result = await Casbin.findOne({ where: { p_type, v0, v1, v2, v3, v4 } })
-    console.log('result', result)
     if (result != null) {
         return result.getDataValue('v5')
     }
