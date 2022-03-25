@@ -678,7 +678,7 @@ const forbiddenOnePermission = async function (ctx) {
         }
     }
 
-    const added = await enforcer.removePolicy(useraccount, permission.path, permission.method, 'deny') 
+    const added = await enforcer.addPolicy(useraccount, permission.path, permission.method, 'deny') 
     console.log('删除权限',added)
 
     ctx.body = {
@@ -714,7 +714,7 @@ const permitOnePermission = async function (ctx) {
         }
     }
 
-    const added = await enforcer.addPolicy(useraccount, permission.path, permission.method, 'allow') 
+    const added = await enforcer.removePolicy(useraccount, permission.path, permission.method, 'deny') 
     console.log('分配权限',added)
 
     ctx.body = {
