@@ -408,6 +408,37 @@ const updateUserSpace = async function (useraccount, usertotalspace) {
     let user = await User.findOne({ where: { useraccount } })
     console.log('user, user.id', user, user.id)
     await rpc.updateUserData(user.id,"","","","",-1,"","","",-1,-1,"",-1,usertotalspace,-1,"","","","","","")
+    return true
+}
+
+const updateUserIP = async function (useraccount, userip) {
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        userip
+    }))
+    return true
+    // let user = await User.findOne({ where: { useraccount } })
+    // console.log('user, user.id', user, user.id)
+    // await rpc.updateUserData(user.id,"","","","",-1,"","","",-1,-1,"",-1,usertotalspace,-1,"","","","","","")
+}
+
+const updateUserStatus = async function (useraccount, userstatus) {
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        userstatus
+    }))
+    return true
+    // let user = await User.findOne({ where: { useraccount } })
+    // console.log('user, user.id', user, user.id)
+    // await rpc.updateUserData(user.id,"","","","",-1,"","","",-1,-1,"",-1,usertotalspace,-1,"","","","","","")
+}
+
+const updateUserLoginFailure = async function (useraccount, loginfailures) {
+    User.findOne({ where: { useraccount } }).then((user) => user.update({
+        loginfailures
+    }))
+    return true
+    // let user = await User.findOne({ where: { useraccount } })
+    // console.log('user, user.id', user, user.id)
+    // await rpc.updateUserData(user.id,"","","","",-1,"","","",-1,-1,"",-1,usertotalspace,-1,"","","","","","")
 }
 
 
@@ -630,5 +661,8 @@ module.exports = {
     getAdminIP,
     updateIP,
     getUserByAccount,
-    getUserAccountById
+    getUserAccountById,
+    updateUserIP,
+    updateUserStatus,
+    updateUserLoginFailure
 }

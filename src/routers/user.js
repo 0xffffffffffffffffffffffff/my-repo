@@ -14,7 +14,7 @@ router.use(async (ctx, next) => {
 
 router.post('/login', user.userLogin)
 router.get('/info', authToken, user.userInfo)
-//router.post('/selectuserbycondition', user.selectByCondition)
+
 // router.get('/all', user.userAll)
 // router.get('/alldepart', depertall)
 // router.get('/allfile', fileall)
