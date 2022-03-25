@@ -723,10 +723,14 @@ const init = async function (params) {
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
     await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
 
-    await insertCasbData("p", "yuangong", "/user/*", "get", "allow", "", 1)
-    await insertCasbData("p", "yuangong", "/user/*", "post", "allow", "", 1)
-    await insertCasbData("p", "0000002", "/user/uploadmyspace", "post", "deny", "", 1)
+    await insertCasbData("p", "yuangong", "/sfm/user/*", "GET", "allow", "", 1)
+    await insertCasbData("p", "yuangong", "/sfm/user/*", "POST", "allow", "", 1)
+    await insertCasbData("p", "0000002", "/sfm/user/filesend", "POST", "deny", "", 1)
+    await insertCasbData("p", "0000002", "/sfm/user/login", "POST", "deny", "", 1)
+    await insertCasbData("g", "0000001", "yuangong", "", "", "", 1)
     await insertCasbData("g", "0000002", "yuangong", "", "", "", 1)
+    await insertCasbData("g", "0000003", "yuangong", "", "", "", 1)
+
 }
 
 module.exports = {
