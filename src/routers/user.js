@@ -15,7 +15,7 @@ router.use(async (ctx, next) => {
 })
 
 router.post('/login', user.userLogin)
-router.post("/logout/:user_account", authToken, user.userLogOut)
+router.post("/logout/:useraccount", authToken, user.userLogOut)
 router.get('/info', authToken, user.userInfo)
 
 // router.get('/all', user.userAll)
