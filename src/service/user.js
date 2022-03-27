@@ -412,7 +412,9 @@ const updateUserSpace = async function (useraccount, usertotalspace) {
 }
 
 const updateUserIP = async function (useraccount, userip) {
-    let user = await User.findOne({ where: { useraccount , dat: null} })
+    const { Op } = Sequelize
+
+    let user = await User.findOne({ where: { useraccount , [Op.or]: [{ dat: null }, { dat: '' }]} })
     if (user == null){
         return "用户不存在"
     }
@@ -428,7 +430,9 @@ const updateUserIP = async function (useraccount, userip) {
 }
 
 const updateUserStatus = async function (useraccount, userstatus) {
-    let user = await User.findOne({ where: { useraccount , dat: null} })
+    const { Op } = Sequelize
+
+    let user = await User.findOne({ where: { useraccount , [Op.or]: [{ dat: null }, { dat: '' }]} })
     if (user == null){
         return "用户不存在"
     }
@@ -444,7 +448,9 @@ const updateUserStatus = async function (useraccount, userstatus) {
 }
 
 const updateUserLoginFailure = async function (useraccount, loginfailures) {
-    let user = await User.findOne({ where: { useraccount , dat: null} })
+    const { Op } = Sequelize
+
+    let user = await User.findOne({ where: { useraccount , [Op.or]: [{ dat: null }, { dat: '' }]} })
     if (user == null){
         return "用户不存在"
     }
@@ -601,7 +607,7 @@ const getAdminIP = async function() {
         where:
         {
             useraccount: "sysadmin",
-            dat: null
+            [Op.or]: [{ dat: null }, { dat: '' }]
         }
     })
     let sysadmin_ip = sysadmin.userip == null ? "" : sysadmin.userip
@@ -610,7 +616,7 @@ const getAdminIP = async function() {
         where:
         {
             useraccount: "secadmin",
-            dat: null
+            [Op.or]: [{ dat: null }, { dat: '' }]
         }
     })
     let secadmin_ip = secadmin.userip == null ? "" : secadmin.userip
@@ -619,7 +625,7 @@ const getAdminIP = async function() {
         where:
         {
             useraccount: "auditor",
-            dat: null
+            [Op.or]: [{ dat: null }, { dat: '' }]
         }
     })
     let auditor_ip = auditor.userip == null ? "" : auditor.userip
@@ -637,9 +643,9 @@ const updateIP = async function (useraccount, userip) {
     if(userip != "" && judgeValidIP(userip) == false ){
         return "IP地址不合法"
     }
-        
+    const { Op } = Sequelize
     //查询用户是否存在
-    let user = await User.findOne({ where: { useraccount , dat: null} })
+    let user = await User.findOne({ where: { useraccount , [Op.or]: [{ dat: null }, { dat: '' }]} })
     if (user == null){
         return "用户不存在"
     }

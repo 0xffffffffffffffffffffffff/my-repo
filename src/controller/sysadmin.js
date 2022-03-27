@@ -145,11 +145,9 @@ const getAllDepartment = async function (ctx) {
     let res = await Department.findAll({
         where:{ [Op.or]: [{ dat: null }, { dat: '' }]}// 查询条件：status为1为待审批        
     })
-    console.log(res)
     //let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
-    //console.log(struct)
     let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {

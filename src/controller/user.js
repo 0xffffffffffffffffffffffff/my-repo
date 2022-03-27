@@ -82,7 +82,7 @@ const userAll = async function (ctx) {
 const userLogin = async function (ctx) {
     //获取前端参数
     const { useraccount, userpassword } = ctx.request.body
-    if (useraccount == null || userpassword == null ){
+    if (useraccount == null || userpassword == null) {
         ctx.body = {
             message: '未获取到前端参数',
             statusCode: 400,
@@ -92,14 +92,14 @@ const userLogin = async function (ctx) {
 
     //查询用户
     const u = await getUserByAccount(useraccount)
-    if (u == null){
+    if (u == null) {
         ctx.body = {
             message: '不存在该用户账号',
             statusCode: 400,
         }
         return
     }
-  
+
     const myHost = getIPAdress()
     //如果用户的账号是三员之一，会有ip限制，需要验证
     if (u.useraccount == 'sysadmin' || u.useraccount == 'secadmin' || u.useraccount == 'auditor') {
@@ -117,11 +117,13 @@ const userLogin = async function (ctx) {
     //全局配置验证
     //获取全局配置(只有一条数据，所以id是1)
     const global_config = await getAllUserConfig()
-    if (u.loginfailures > global_config[0].pwdnum){
+    // console.log('u.loginfailures', u.loginfailures)
+    // console.log('global_config[0].pwdnum', global_config[0].pwdnum)
+    if (u.loginfailures > global_config[0].pwdnum) {
         let userstatus = '异常'
         //更新用户状态
         const result = await updateUserStatus(u.useraccount, userstatus)
-        if (result != true){
+        if (result != true) {
             ctx.body = {
                 message: '更新用户状态为异常失败',
                 statusCode: 400,
@@ -129,7 +131,7 @@ const userLogin = async function (ctx) {
             return
         }
         ctx.body = {
-            message: '不登陆失败次数超限，账户锁定，请联系安全保密管理员！',
+            message: '不登录失败次数超限，账户锁定，请联系安全保密管理员！',
             statusCode: 400,
         }
         return
@@ -144,7 +146,7 @@ const userLogin = async function (ctx) {
             loginfailures++
             //更新用户登录失败次数
             const result = updateUserLoginFailure(u.useraccount, loginfailures)
-            if (result != true){
+            if (result != true) {
                 ctx.body = {
                     message: '更新用户登录失败次数失败',
                     statusCode: 400,
@@ -160,7 +162,7 @@ const userLogin = async function (ctx) {
     }
 
     //检查用户是否被锁定
-    if (u.userstatus == '异常'){
+    if (u.userstatus == '异常') {
         ctx.body = {
             message: '用户账号异常,已被锁定',
             statusCode: 400,
@@ -171,7 +173,7 @@ const userLogin = async function (ctx) {
     //更新用户状态为在线
     let userstatus = '在线'
     const result = await updateUserStatus(u.useraccount, userstatus)
-    console.log('aaaaaa',result)
+    console.log('aaaaaa', result)
     if (result != true) {
         ctx.body = {
             message: '更新用户状态为在线失败',
@@ -183,7 +185,7 @@ const userLogin = async function (ctx) {
     //生成Token
     const userid = u.id
     const token = jwt.setToken(userid, useraccount)
-    if (token == null){
+    if (token == null) {
         ctx.body = {
             message: '生成Token失败',
             statusCode: 400,
@@ -199,9 +201,9 @@ const userLogin = async function (ctx) {
                 message: '更新用户IP失败',
                 statusCode: 400,
             }
-            return           
+            return
         }
-        
+
     }
 
     const config = getYamlConfig()
@@ -215,25 +217,27 @@ const userLogin = async function (ctx) {
         },
         statusCode: 200,
     }
-    
+
 }
 
 
 const userLogOut = async function (ctx) {
     //获取前端参数
-    const { user_account } = ctx.params
-    if (user_account == null){
+    // const { useraccount } = ctx.params
+    const { useraccount } = ctx.state
+
+    if (useraccount == null) {
         ctx.body = {
             message: '未获取到前端参数',
             statusCode: 400,
         }
         return
     }
-  
+
     //更新用户状态为离线
     let userstatus = '离线'
-    const result = await updateUserStatus(user_account, userstatus)
-    console.log('aaaaaa',result)
+    const result = await updateUserStatus(useraccount, userstatus)
+    console.log('aaaaaa', result)
     if (result != true) {
         ctx.body = {
             message: '更新用户状态为离线失败',
@@ -245,14 +249,14 @@ const userLogOut = async function (ctx) {
     const config = getYamlConfig()
 
     if (config.log.needLog && config.log.userLogout) {
-        insertSysLog(user_account, "", ctx.state.userIP, 'userLogOut', 'user logout success', 'success')
+        insertSysLog(useraccount, "", ctx.state.userIP, 'userLogOut', 'user logout success', 'success')
     }
 
     ctx.body = {
         data: '登出成功',
         statusCode: 200,
     }
-    
+
 }
 
 const userInfo = async function (ctx) {
@@ -415,7 +419,7 @@ const fileSend = async function (ctx) {
         }
     }
 
-    
+
 
 
 }
@@ -456,14 +460,14 @@ const receAllSendFileList = async function (ctx) {
 const receSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-       
+
     const info = await getReceSendFileList(userid, index, size)
     ctx.body = {
         count: info.length,
         data: info,
         statusCode: 200,
     }
-    
+
 }
 
 // publish functions
@@ -474,11 +478,11 @@ const filePublish = async function (ctx) {
     // 判断发布权限
     for (let i = 0; i < departmentid.length; i++) {
         const temp = await getPublishPermission(useraccount, departmentid[i])
-        let depname= await getDepartmentNameByDepartmentId(departmentid[i])
-        let description='get department publishpermission:' + depname //日志具体描述
+        let depname = await getDepartmentNameByDepartmentId(departmentid[i])
+        let description = 'get department publishpermission:' + depname //日志具体描述
         if (temp === 0) {
             if (config.log.needLog && config.log.userPublish) {
-                insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission',description, 'fail')
+                insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission', description, 'fail')
             }
             ctx.body = {
                 data: '权限错误',
@@ -487,32 +491,32 @@ const filePublish = async function (ctx) {
             return
         }
         if (config.log.needLog && config.log.userPublish) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission',description, 'success')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission', description, 'success')
         }
     }
     console.log('权限检查通过')
-    
-    
+
+
     //插入记录
     const res = await addFilePublishRecord(useraccount, filelist, departmentid)
 
     //日志信息
-    let description2=''
-    for(let i=0;i<filelist.length;i++){
-        description2=description2+filelist[i].filename+' '
+    let description2 = ''
+    for (let i = 0; i < filelist.length; i++) {
+        description2 = description2 + filelist[i].filename + ' '
     }
-    description="file:"+description2+" department:"+departmentid //日志描述
+    description = "file:" + description2 + " department:" + departmentid //日志描述
     if (res == "添加发布记录失败") {
-        if (config.log.needLog && config.log.userPublish){
-            insertSysLog(useraccount, "", ctx.state.userIP, 'filePublish',description, 'fail')
+        if (config.log.needLog && config.log.userPublish) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'filePublish', description, 'fail')
         }
         ctx.body = {
             data: "文件发布失败",
             statusCode: 500,
         }
     } else {
-        if (config.log.needLog && config.log.userPublish){
-            insertSysLog(useraccount, "", ctx.state.userIP, 'filePublish',description, 'success')
+        if (config.log.needLog && config.log.userPublish) {
+            insertSysLog(useraccount, "", ctx.state.userIP, 'filePublish', description, 'success')
         }
         ctx.body = {
             data: "文件发布成功",
@@ -528,12 +532,12 @@ const checkPublishPermission = async function (ctx) {
 
     const result = await getPublishPermission(useraccount, departmentid)
     const config = getYamlConfig()
-    
-    let depname= await getDepartmentNameByDepartmentId(departmentid)
-    let description='get department publishpermission:' + depname //日志具体描述
+
+    let depname = await getDepartmentNameByDepartmentId(departmentid)
+    let description = 'get department publishpermission:' + depname //日志具体描述
     if (result === 0) {
         if (config.log.needLog && config.log.userPublish) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission',description, 'fail')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission', description, 'fail')
         }
         ctx.body = {
             data: '无该部门发布权限',
@@ -541,7 +545,7 @@ const checkPublishPermission = async function (ctx) {
         }
     } else {
         if (config.log.needLog && config.log.userPublish) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission',description, 'success')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission', description, 'success')
         }
         ctx.body = {
             data: '成功获取该部门发布权限',
@@ -553,7 +557,7 @@ const checkPublishPermission = async function (ctx) {
 
 
 const waitPublishFileList = async function (ctx) {
-    const { userid,useraccount } = ctx.state
+    const { userid, useraccount } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
     let query = {}
@@ -690,7 +694,7 @@ const approvalSendFilelist = async function (ctx) {
     let res = await judgeWhetherUserisLeader(useraccount)
     if (res === 0) {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess','getLeaderaccess', 'fail')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'fail')
         }
         ctx.body = {
             data: '本用户非部门领导，如需更改请联系安全员',
@@ -699,7 +703,7 @@ const approvalSendFilelist = async function (ctx) {
         return
     }
     if (config.log.needLog && config.log.userPermission) {
-        insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
+        insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'success')
     }
 
     const info = await getApprovalSendFilelist(useraccount, index, size, query, filename)
@@ -721,7 +725,7 @@ const approvalPublishFilelist = async function (ctx) {
     let res = await judgeWhetherUserisLeader(useraccount)
     if (res === 0) {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess','getLeaderaccess', 'fail')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'fail')
         }
         ctx.body = {
             data: '本用户非部门领导，如需更改请联系安全员',
@@ -730,7 +734,7 @@ const approvalPublishFilelist = async function (ctx) {
         return
     }
     if (config.log.needLog && config.log.userPermission) {
-        insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
+        insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'success')
     }
 
     const info = await getApprovalPublishFilelist(useraccount, index, size, query, filename)
@@ -776,7 +780,7 @@ const getAllDepartment = async function (ctx) {
         }
         output.departments[i].departments = arr
     }
-    
+
     ctx.body = {
         data: [output],
         statusCode: 200,
@@ -790,12 +794,12 @@ const approvalSendFile = async function (ctx) {
     // 判断审批权限
     if (judgeWhetherUserisLeader(useraccount)) {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'success')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'success')
         }
         console.log('权限检查通过')
     } else {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'fail')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'fail')
         }
         ctx.body = {
             data: "非部门领导",
@@ -803,10 +807,10 @@ const approvalSendFile = async function (ctx) {
         }
         return
     }
-    if(comments==null)comments=""
+    if (comments == null) comments = ""
     const res = await approveSendFile(useraccount, sendrecord_id, comments, result)
     let description = ''
-    description  = sendrecord_id+' '+comments+' '+result//日志细节
+    description = sendrecord_id + ' ' + comments + ' ' + result//日志细节
     console.log(description)
     if (res == "审批记录已更新，请刷新页面") {
         ctx.body = {
@@ -815,7 +819,7 @@ const approvalSendFile = async function (ctx) {
         }
     } else if (res == "审批完成") {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP,'approveSendFile',description, 'success')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'approveSendFile', description, 'success')
         }
         ctx.body = {
             data: "审批完成",
@@ -823,7 +827,7 @@ const approvalSendFile = async function (ctx) {
         }
     } else {
         if (config.log.needLog && config.log.userPermission) {
-            insertSysLog(useraccount, "", ctx.state.userIP,'approveSendFile',sendrecordid.toString+comments+result, 'fail')
+            insertSysLog(useraccount, "", ctx.state.userIP, 'approveSendFile', sendrecordid.toString + comments + result, 'fail')
         }
         if (res == "审批超时") {
             ctx.body = {
@@ -854,8 +858,8 @@ const approvalPublishFile = async function (ctx) {
         return
     }
     let description = ''
-    description  = publishrecord_id+' '+comments+' '+result//日志细节
-    if(comments===null)comments=""
+    description = publishrecord_id + ' ' + comments + ' ' + result//日志细节
+    if (comments === null) comments = ""
     const res = await approvePublishFile(useraccount, publishrecord_id, comments, result)
 
     if (res == "审批记录已更新，请刷新页面") {
