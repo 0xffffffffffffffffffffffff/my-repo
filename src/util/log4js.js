@@ -13,11 +13,11 @@ log4js.configure({
         console: { type: 'console' },
         info: {
             type: 'file',
-            filename: 'logs/all-logs.log'
+            filename: 'logs/all.log'
         },
         error: {
             type: 'dateFile',
-            filename: 'logs/log',
+            filename: 'logs/error',
             pattern: 'yyyy-MM-dd.log',
             alwaysIncludePattern: true      // 设置文件名称为 filename + pattern
         }
@@ -32,28 +32,40 @@ log4js.configure({
             level: 'info'
         },
         error: {
-            appenders: ['error', 'console'],
+            appenders: ['error', 'info', 'console'],
             level: 'error'
         }
     }
 })
 
 
-const debug = function (content) {
+const debug = function () {
     let logger = log4js.getLogger('debug')
     logger.level = levels.debug
+    let content = ''
+    for (let i = 0; i < arguments.length; i++) {
+        content += arguments[i] + ' '
+    }
     logger.debug(content)
 }
 
-const info = function (content) {
+const info = function () {
     let logger = log4js.getLogger('info')
     logger.level = levels.info
+    let content = ''
+    for (let i = 0; i < arguments.length; i++) {
+        content += arguments[i] + ' '
+    }
     logger.info(content)
 }
 
-const error = function (content) {
+const error = function () {
     let logger = log4js.getLogger('error')
     logger.level = levels.error
+    let content = ''
+    for (let i = 0; i < arguments.length; i++) {
+        content += arguments[i] + ' '
+    }
     logger.error(content)
 }
 

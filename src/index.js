@@ -7,10 +7,9 @@ const catchError = require('./middleware/catchError')
 const router = require('./routers/index')
 const rpc = require('./rpc/rpc')
 const { loadYamlConfig } = require('./util/config')
-const logger = require('./middleware/log4js')
+const { info } = require('./util/log4js')
 
 loadYamlConfig()
-
 
 app.use(bodyParser({
     enableTypes: ['json', 'form', 'text'],
@@ -21,12 +20,11 @@ app.use(bodyParser({
     },
 }))
 app.use(catchError)
-app.use(logger)
 app.use(router.routes())
 app.use(router.allowedMethods())
+const PORT = 8000
+app.listen(PORT)
 
-app.listen(8000)
+// rpc.main()
 
-//rpc.main()
-
-console.log('server is started.')
+info('server is started at ' + PORT)
