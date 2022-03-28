@@ -11,7 +11,6 @@ const {
     publicLevelSetting,
     getAdminIP,
     updateIP,
-    getUserAll
 } = require('../service/user')
 
 const {
