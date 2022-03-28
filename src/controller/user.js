@@ -9,6 +9,7 @@ const { insertSysLog } = require('../service/syslog')
 const path = require('path')
 const moment = require('moment')
 const { Sequelize } = require('sequelize')
+const bcrypt = require('bcryptjs')
 const {
     getFileIdByFileName,
     getFilesPageByFileName
@@ -137,8 +138,10 @@ const userLogin = async function (ctx) {
         return
     }
 
+
+
     //登录验证
-    if (userpassword != u.userpassword) {
+    if (!bcrypt.compareSync(userpassword, u.userpassword)) {
         //三员的失败次数不记录
         if (u.useraccount != 'sysadmin' && u.useraccount != 'secadmin' && u.useraccount != 'auditor') {
 
