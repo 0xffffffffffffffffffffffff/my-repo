@@ -73,12 +73,8 @@ const {
 const {
     getIPAdress
 } = require('../util/ip');
-const { Server } = require('http');
 
 // user functions
-const userAll = async function (ctx) {
-    ctx.body = await getUserAll()
-}
 
 const userLogin = async function (ctx) {
     //获取前端参数

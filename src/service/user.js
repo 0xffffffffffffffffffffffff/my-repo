@@ -4,6 +4,8 @@ const User = require('../models/user')
 const Department = require('../models/department')
 const Config = require('../models/config')
 const rpc = require('../rpc/rpc')
+const bcrypt = require('bcryptjs')
+
 
 const {
     fileExist
@@ -21,15 +23,6 @@ const {
 const fs = require('fs')
 const json2xls = require('json2xls')
 
-//const { Op } = Sequelize
-
-const getUserAll = async function () {
-    return await User.findAll({ where: { dat : null } })
-}
-
-const getUser = async function (useraccount, userpassword) {
-    return await User.findOne({ where: { useraccount, userpassword } })
-}
 
 const getUserInfo = async function (query) {
     return await User.findOne({ where: query })
@@ -46,7 +39,7 @@ const getUserInfo = async function (query) {
 // }
 
 const getUserByAccount = async function (useraccount) {
-    return await User.findOne({ where: {useraccount} })
+    return await User.findOne({ where: { useraccount } })
 }
 
 // 获取发布权限，若有该部门发布权限则返回1否则为0
@@ -250,7 +243,7 @@ const getUserInfoByConditionPage = async function (index, size, query, departnam
 }
 
 //getAllUserExceptAdmin
-const getAllUserExceptAdmin = async function() {
+const getAllUserExceptAdmin = async function () {
 
     //设置外键User.departmentid->Department.id
     User.hasMany(Department, { foreignKey: 'id', sourceKey: 'departmentid' })
@@ -261,7 +254,7 @@ const getAllUserExceptAdmin = async function() {
         where: {
             [Op.and]: [
                 { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
-                {dat : null}
+                { dat: null }
             ]
         },
         include: [{
@@ -275,11 +268,11 @@ const getAllUserExceptAdmin = async function() {
 
 }
 
-const exportExcel = async function(user, date, filePath) {
+const exportExcel = async function (user, date, filePath) {
 
     const jsonArray = []
     let cnt = 0
-    
+
     console.log(date)
     user.forEach(function (item) {
         let temp = {
@@ -303,9 +296,9 @@ const exportExcel = async function(user, date, filePath) {
 
     fs.writeFileSync(`${filePath}/${date}用户数据.xlsx`, file, 'binary')
 
-    
+
     let info = fs.statSync(`${filePath}/${date}用户数据.xlsx`)
-    console.log("文件信息",info)
+    console.log("文件信息", info)
 
     let fileSize = info.size
     return fileSize
@@ -315,52 +308,55 @@ const exportExcel = async function(user, date, filePath) {
 const updateUserPassword = async function (useraccount, userpassword, newpassword) {
 
     //1.获取全局配置(只有一条数据，所以id是1)
-    let config = await Config.findOne({ where: {id: 1}})
-    console.log("配置文件",config)
+    let config = await Config.findOne({ where: { id: 1 } })
+    console.log("配置文件", config)
 
     //2.全局配置验证（新密码不小于PwdLen）
-    if (config.pwdlen < userpassword.length){
+    if (config.pwdlen < userpassword.length) {
         console.log("密码长度过短")
         return "密码长度过短"
 
     }
 
     //3.原密码错误
-    let user = await User.findOne({ where: { useraccount} })
-    if(user.userpassword != userpassword ){
+    let user = await User.findOne({ where: { useraccount } })
+    if (!bcrypt.compareSync(userpassword, user.userpassword)) {
         console.log("原密码输入错误")
         return "原密码输入错误"
     }
 
     let uppasstime = await getTimeInfo()
     let loginfailures = 1
-    User.findOne({ where: { useraccount } }).then((user) => user.update({
-        userpassword : newpassword,
-        uppasstime,
-        loginfailures
-    }))
-    //await rpc.updateUserData(user.id,"","","",newpassword,-1,"","","",-1,-1,"",-1,-1,loginfailures,uppasstime,"","","","","")
-
+    const salt = bcrypt.genSaltSync(10)
+    const password = bcrypt.hashSync(newpassword, salt)
+    // User.findOne({ where: { useraccount } }).then((user) => user.update({
+    //     userpassword : password,
+    //     uppasstime,
+    //     loginfailures
+    // }))
+    await rpc.updateUserData(user.id, "", "", "", password, -1, "", "", "", -1, -1, "", -1, -1, loginfailures, uppasstime, "", "", "", "", "")
     return true
 }
 
 const resetPassword = async function (useraccount) {
 
-    let userpassword = "1234567890"
+    let userpassword = '1234567890'
+    const salt = bcrypt.genSaltSync(10)
+    const password = bcrypt.hashSync(userpassword, salt)
     let uppasstime = await getTimeInfo()
     let loginfailures = 1
     // User.findOne({ where: { useraccount } }).then((user) => user.update({
-    //     userpassword,
+    //     password,
     //     uppasstime,
     //     loginfailures
     // }))
     let user = await User.findOne({ where: { useraccount } })
-    await rpc.updateUserData(user.id,"","","",userpassword,-1,"","","",-1,-1,"",-1,-1,loginfailures,uppasstime,"","","","","")
+    await rpc.updateUserData(user.id, "", "", "", password, -1, "", "", "", -1, -1, "", -1, -1, loginfailures, uppasstime, "", "", "", "", "")
     return true
 
 }
 
-const getExceptionUsers = async function() {
+const getExceptionUsers = async function () {
 
     //设置外键User.departmentid->Department.id
     User.hasMany(Department, { foreignKey: 'id', sourceKey: 'departmentid' })
@@ -371,8 +367,8 @@ const getExceptionUsers = async function() {
         where: {
             [Op.and]: [
                 { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
-                {dat : null},
-                {userstatus : "异常"}
+                { dat: null },
+                { userstatus: "异常" }
             ]
         },
         include: [{
@@ -396,7 +392,7 @@ const removeException = async function (useraccount) {
     //     loginfailures
     // }))
     let user = await User.findOne({ where: { useraccount } })
-    await rpc.updateUserData(user.id,"","","",userpassword,-1,"",userstatus,"",-1,-1,"",-1,-1,loginfailures,"","","","","","")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", userstatus, "", -1, -1, "", -1, -1, loginfailures, "", "", "", "", "", "")
     return true
 }
 
@@ -407,15 +403,15 @@ const updateUserSpace = async function (useraccount, usertotalspace) {
     // }))
     let user = await User.findOne({ where: { useraccount } })
     console.log('user, user.id', user, user.id)
-    await rpc.updateUserData(user.id,"","","","",-1,"","","",-1,-1,"",-1,usertotalspace,-1,"","","","","","")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, usertotalspace, -1, "", "", "", "", "", "")
     return true
 }
 
 const updateUserIP = async function (useraccount, userip) {
     const { Op } = Sequelize
 
-    let user = await User.findOne({ where: { useraccount , [Op.or]: [{ dat: null }, { dat: '' }]} })
-    if (user == null){
+    let user = await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
+    if (user == null) {
         return "用户不存在"
     }
     let uat = await getTimeInfo()
@@ -432,8 +428,8 @@ const updateUserIP = async function (useraccount, userip) {
 const updateUserStatus = async function (useraccount, userstatus) {
     const { Op } = Sequelize
 
-    let user = await User.findOne({ where: { useraccount , [Op.or]: [{ dat: null }, { dat: '' }]} })
-    if (user == null){
+    let user = await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
+    if (user == null) {
         return "用户不存在"
     }
     let uat = await getTimeInfo()
@@ -450,8 +446,8 @@ const updateUserStatus = async function (useraccount, userstatus) {
 const updateUserLoginFailure = async function (useraccount, loginfailures) {
     const { Op } = Sequelize
 
-    let user = await User.findOne({ where: { useraccount , [Op.or]: [{ dat: null }, { dat: '' }]} })
-    if (user == null){
+    let user = await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
+    if (user == null) {
         return "用户不存在"
     }
     let uat = await getTimeInfo()
@@ -466,18 +462,18 @@ const updateUserLoginFailure = async function (useraccount, loginfailures) {
 }
 
 
-const updateDepartAdmin = async function (useraccount,departmentid,user_type) {
-    
+const updateDepartAdmin = async function (useraccount, departmentid, user_type) {
+
     //查询用户
     let user = await User.findOne({ where: { useraccount } })
-    if (user == null){
+    if (user == null) {
         return "未查询到用户"
     }
 
     // 如果是管理员，设置默认发布等级3；不是管理员。发布等级不变
-	if (user_type == "管理员") {
-		publishlevel = 3
-	}else{
+    if (user_type == "管理员") {
+        publishlevel = 3
+    } else {
         publishlevel = user.publishlevel
     }
 
@@ -486,19 +482,19 @@ const updateDepartAdmin = async function (useraccount,departmentid,user_type) {
     var arr = str.toString().split(",")
 
     // 查看使用户是此职位已经被赋予
-    for ( let i=0; i < arr.length; i++){
-        if (arr[i] == user_type){
+    for (let i = 0; i < arr.length; i++) {
+        if (arr[i] == user_type) {
             return `此用户已经是${user_type}不可重复设置`
         }
     }
     let usertype = ""
     // 原来为普通用户，分配职位
-    if (arr.length == 1 && arr[0] == "普通用户"){
-        usertype = user_type  
+    if (arr.length == 1 && arr[0] == "普通用户") {
+        usertype = user_type
     }
 
     // 有职位，且不是普通用户，拼接此职位,
-    if (arr[0] != "普通用户"){
+    if (arr[0] != "普通用户") {
         usertype = "管理员,领导"
     }
 
@@ -511,7 +507,7 @@ const updateDepartAdmin = async function (useraccount,departmentid,user_type) {
     //     publishlevel,
     //     uat
     // }))
-    await rpc.updateUserData(user.id,"","","","",-1,usertype,"","",publishlevel,-1,"",-1,-1,-1,"","",uat,"","","")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, usertype, "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "")
     return "成功"
 
 
@@ -519,23 +515,23 @@ const updateDepartAdmin = async function (useraccount,departmentid,user_type) {
 
 
 
-const deleteDepartAdminOrLeader = async function (useraccount,departmentid,user_type) {
-    
+const deleteDepartAdminOrLeader = async function (useraccount, departmentid, user_type) {
+
     //查询用户
     let user = await User.findOne({ where: { useraccount } })
-    if (user == null){
+    if (user == null) {
         return "未查询到用户"
     }
 
     // 如果是管理员，删除发布等级；不是管理员。发布等级不变
-	if (user_type == "管理员") {
-		publishlevel = -1
-	}else{
+    if (user_type == "管理员") {
+        publishlevel = -1
+    } else {
         publishlevel = user.publishlevel
     }
 
     let adminorleader = user.usertype.indexOf(`${user_type}`) != -1
-    if (adminorleader == false){
+    if (adminorleader == false) {
         return `用户不是${user_type}`
     }
 
@@ -545,19 +541,19 @@ const deleteDepartAdminOrLeader = async function (useraccount,departmentid,user_
 
     let usertype = ""
     // 此用户只有一个职位，赋值为普通用户
-    if (arr.length == 1){
-        usertype = "普通用户" 
-    }else{
+    if (arr.length == 1) {
+        usertype = "普通用户"
+    } else {
         //职位不止一个，usertype = "管理员,领导"
-        if (user_type == "管理员"){
+        if (user_type == "管理员") {
             usertype = "领导"
-        }else{
+        } else {
             usertype = "管理员"
         }
     }
-   
 
-    
+
+
     let uat = await getTimeInfo()
     //更新用户
     // user.update({
@@ -565,25 +561,25 @@ const deleteDepartAdminOrLeader = async function (useraccount,departmentid,user_
     //     publishlevel,
     //     uat
     // })
-    await rpc.updateUserData(user.id,"","","","",-1,usertype,"","",publishlevel,-1,"",-1,-1,-1,"","",uat,"","","")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, usertype, "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "")
 
     return "成功"
-    
+
 
 
 }
 
 
-const publicLevelSetting = async function (useraccount,publishlevel) {
-    
+const publicLevelSetting = async function (useraccount, publishlevel) {
+
     //查询用户是否存在
     let user = await User.findOne({ where: { useraccount } })
-    if (user == null){
+    if (user == null) {
         return "用户不存在"
     }
 
     let admin = user.usertype.indexOf(`${user.usertype}`) != -1
-    if (admin == false){
+    if (admin == false) {
         return "此用户不是管理员"
     }
 
@@ -593,16 +589,16 @@ const publicLevelSetting = async function (useraccount,publishlevel) {
     //     publishlevel,
     //     uat
     // })
-    await rpc.updateUserData(user.id,"","","","",-1,"","","",publishlevel,-1,"",-1,-1,-1,"","",uat,"","","")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "")
     return "成功"
 
 }
 
 
-const getAdminIP = async function() {
+const getAdminIP = async function () {
 
     const { Op } = Sequelize
-   
+
     let sysadmin = await User.findOne({
         where:
         {
@@ -629,9 +625,9 @@ const getAdminIP = async function() {
         }
     })
     let auditor_ip = auditor.userip == null ? "" : auditor.userip
-    
 
-    let result = {"sys_admin":`${sysadmin_ip}`,"sec_admin":`${secadmin_ip}`,"auditor":`${auditor_ip}`}
+
+    let result = { "sys_admin": `${sysadmin_ip}`, "sec_admin": `${secadmin_ip}`, "auditor": `${auditor_ip}` }
 
     return result
 
@@ -640,13 +636,13 @@ const getAdminIP = async function() {
 
 const updateIP = async function (useraccount, userip) {
     //判断IP地址是否合法
-    if(userip != "" && judgeValidIP(userip) == false ){
+    if (userip != "" && judgeValidIP(userip) == false) {
         return "IP地址不合法"
     }
     const { Op } = Sequelize
     //查询用户是否存在
-    let user = await User.findOne({ where: { useraccount , [Op.or]: [{ dat: null }, { dat: '' }]} })
-    if (user == null){
+    let user = await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
+    if (user == null) {
         return "用户不存在"
     }
     let uat = await getTimeInfo()
