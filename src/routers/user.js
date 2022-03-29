@@ -6,16 +6,35 @@ const { authToken } = require('../middleware/jwt')
 const { globCheck } = require('../middleware/globcheck')
 
 const { checkPermission } = require('../middleware/permission')
+const { info } = require('../util/log4js')
 
 router.use(async (ctx, next) => {
-    const userIP = ctx.request.ip
+    const userIP = ctx.request.headers['x-forwarded-for'] ||
+        ctx.request.connection.remoteAddress ||
+        ctx.request.socket.remoteAddress ||
+        ctx.request.connection.socket.remoteAddress
     ctx.state.userIP = userIP
-    console.log('User IP ', userIP)
     await next()
 })
 
+router.use(async (ctx, next) => {
+    if (Object.keys(ctx.request.query).length > 0) {
+        info('query: ' + JSON.stringify(ctx.request.query))
+    }
+    if (Object.keys(ctx.request.params).length > 0) {
+        info('params: ' + JSON.stringify(ctx.request.params))
+    }
+    if (Object.keys(ctx.request.body).length > 0) {
+        info('body: ' + JSON.stringify(ctx.request.body))
+    }
+    const start = new Date()
+    await next()
+    const ms = new Date() - start
+    info(`${ctx.state.useraccount ? ctx.state.useraccount : ''}(${ctx.state.userIP}) ${ctx.method} ${ctx.url} - ${ms}ms`)
+})
+
 router.post('/login', user.userLogin)
-router.post("/logout/:user_account", user.userLogOut)
+router.post("/logout/:useraccount", authToken, user.userLogOut)
 router.get('/info', authToken, user.userInfo)
 
 // router.get('/all', user.userAll)
@@ -61,5 +80,4 @@ router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPu
 router.post("/approval/sendfile", authToken, user.approvalSendFile)                            // 文件发送审批
 router.post("/approval/publishfile", authToken, user.approvalPublishFile)                      // 文件发布审批
 
-router.get('/allsendrecord', user.sendRecordAll)
 module.exports = router
