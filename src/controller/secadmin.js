@@ -38,7 +38,7 @@ const {
 
 const { Sequelize } = require('sequelize')
 
-const { getYamlConfig} = require('../util/config')
+const { getYamlConfig } = require('../util/config')
 
 const fs = require('fs')
 const moment = require('moment')
@@ -47,6 +47,7 @@ const casbin = require('casbin')
 const CasbinRpcAdapter = require('../util/adapter')
 const path = require('path')
 const modelPath = path.join(__dirname, './rbac_model.conf')
+const Enforcer = require('../service/enforcer')
 
 //const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
 
@@ -54,48 +55,48 @@ const modelPath = path.join(__dirname, './rbac_model.conf')
 // 更新用户密码
 const updatePassword = async function (ctx) {
 
-   
+
     const {
         useraccount, userpassword, new_password
     } = ctx.request.body
 
-     
+
     const u = await updateUserPassword(useraccount, userpassword, new_password)
 
-    if (u == true){
+    if (u == true) {
         ctx.body = {
             data: "更新用户成功",
             statusCode: 200,
         }
-    }else{
+    } else {
         ctx.body = {
             data: u,
             statusCode: 500,
         }
-    }   
+    }
 }
 
 //重置密码（用户管理-权限设置-重置密码）
 const resetUserPassword = async function (ctx) {
 
-   
+
     const {
         useraccount
     } = ctx.request.body
-       
+
     const u = await resetPassword(useraccount)
 
-    if (u == true){
+    if (u == true) {
         ctx.body = {
             data: "重置用户成功",
             statusCode: 200,
         }
-    }else{
+    } else {
         ctx.body = {
             data: u,
             statusCode: 500,
         }
-    }   
+    }
 }
 
 
@@ -103,7 +104,7 @@ const resetUserPassword = async function (ctx) {
 const getUsersByConditionPage = async function (ctx) {
     const { index, size } = ctx.params
     const { departname, username, useraccount, usertype, userconfidentiality } = ctx.request.body
-    
+
     const { Op } = Sequelize
 
     let query = []
@@ -129,7 +130,7 @@ const getUsersByConditionPage = async function (ctx) {
         })
     }
     query.push({
-        dat:  null
+        [Op.or]: [{ dat: "" }, { dat: null }]
     })
 
     const info = await getUserInfoByConditionPage(index, size, query, departname)
@@ -153,7 +154,7 @@ const getAllExceptionUsers = async function (ctx) {
 
 //获取所有部门信息(以嵌套结构体形式返回)  
 const getAllDepartment = async function (ctx) {
-    
+
     let res = await getDepartAll()
     let len = res.length
     let struct = JSON.parse(JSON.stringify(res))
@@ -208,7 +209,7 @@ const getSyslogList = async function (ctx) {
 
 //获取全局配置（用户管理-认证设置）
 const getGlobalConfig = async function (ctx) {
-    
+
     const info = await getAllUserConfig()
     ctx.body = {
         data: info,
@@ -223,7 +224,7 @@ const updateGlobalConfig = async function (ctx) {
     const {
         id, pwdlen, pwdnum, pwdvp
     } = ctx.request.body
-    
+
     const u = await updateConfig(id, pwdlen, pwdnum, pwdvp)
 
 
@@ -237,8 +238,8 @@ const updateGlobalConfig = async function (ctx) {
 
 const removeExceptionUser = async function (ctx) {
 
-    const {user_account} = ctx.params
-    
+    const { user_account } = ctx.params
+
     const u = await removeException(user_account)
 
 
@@ -255,7 +256,7 @@ const updateUsersInfo = async function (ctx) {
     const {
         useraccount, usertotalspace
     } = ctx.request.body
-    
+
     const u = await updateUserSpace(useraccount, usertotalspace)
 
 
@@ -273,7 +274,7 @@ const exportSysLog = async function (ctx) {
 
     //获取除三员外的所有用户信息，以json形式返回
     const syslog = await getAllSysLog()
-    
+
     //获取当前时间
     let date = moment(Date.now()).format('YYYY年MM月DD日')
 
@@ -304,9 +305,9 @@ const exportSysLog = async function (ctx) {
 const getDepartmentFileSetting = async function (ctx) {
     //const { userid } = ctx.state
     const { department_id } = ctx.params
-    
 
-    if (department_id == 0 || department_id == null){
+
+    if (department_id == 0 || department_id == null) {
         ctx.body = {
             data: "获取前端参数失败",
             statusCode: 500
@@ -326,10 +327,10 @@ const getDepartmentFileSetting = async function (ctx) {
 const userFileSendSetting = async function (ctx) {
 
     const {
-         usersf, defaultcu, userrf
+        usersf, defaultcu, userrf
     } = ctx.request.body
 
-    if (usersf == null && defaultcu == null && userrf == null){
+    if (usersf == null && defaultcu == null && userrf == null) {
         ctx.body = {
             data: "未获取到前端参数",
             statusCode: 500,
@@ -337,7 +338,7 @@ const userFileSendSetting = async function (ctx) {
         return
     }
 
-  
+
     const u = await updateGlobalSendFileSetting(usersf, defaultcu, userrf)
 
 
@@ -351,10 +352,10 @@ const userFileSendSetting = async function (ctx) {
 const allocateDepartAdmin = async function (ctx) {
 
     const {
-         useraccount,departmentid,usertype
+        useraccount, departmentid, usertype
     } = ctx.request.body
 
-    if (useraccount == null || departmentid == null || usertype == null){
+    if (useraccount == null || departmentid == null || usertype == null) {
         ctx.body = {
             data: "未获取到前端参数",
             statusCode: 500,
@@ -362,34 +363,34 @@ const allocateDepartAdmin = async function (ctx) {
         return
     }
 
-  
-    const result = await updateDepartAdmin(useraccount,departmentid,usertype)
 
-    if (result == "成功"){
+    const result = await updateDepartAdmin(useraccount, departmentid, usertype)
+
+    if (result == "成功") {
         ctx.body = {
             data: "分配管理员成功",
             statusCode: 200,
         }
-    }else{
+    } else {
         ctx.body = {
             data: result,
             statusCode: 200,
         }
     }
 
-    
+
 }
 
 
 const deleteDepartAdmin = async function (ctx) {
 
     const {
-         useraccount,departmentid
+        useraccount, departmentid
     } = ctx.request.body
 
     let url = ctx.request.url
 
-    if (useraccount == null || departmentid == null){
+    if (useraccount == null || departmentid == null) {
         ctx.body = {
             data: "未获取到前端参数",
             statusCode: 500,
@@ -399,35 +400,35 @@ const deleteDepartAdmin = async function (ctx) {
     let usertype = ""
     let leader = url.indexOf("departleader") != -1
     let admin = url.indexOf("departadmin") != -1
-    if (leader == true){
+    if (leader == true) {
         usertype = "领导"
     }
-    if (admin == true){
+    if (admin == true) {
         usertype = "管理员"
     }
 
-    if(usertype == ""){
+    if (usertype == "") {
         ctx.body = {
             data: "url路径错误",
             statusCode: 500,
         }
         return
     }
-    
-    const result = await deleteDepartAdminOrLeader(useraccount,departmentid,usertype)
 
-    if (result == "成功"){
+    const result = await deleteDepartAdminOrLeader(useraccount, departmentid, usertype)
+
+    if (result == "成功") {
         ctx.body = {
             data: "删除管理员成功",
             statusCode: 200,
         }
-    }else{
+    } else {
         ctx.body = {
             data: result,
             statusCode: 200,
         }
     }
- 
+
 }
 
 
@@ -435,10 +436,10 @@ const deleteDepartAdmin = async function (ctx) {
 const adminPublishLevelSetting = async function (ctx) {
 
     const {
-         useraccount,publishlevel
+        useraccount, publishlevel
     } = ctx.request.body
 
-    if (useraccount == null || publishlevel == null){
+    if (useraccount == null || publishlevel == null) {
         ctx.body = {
             data: "未获取到前端参数",
             statusCode: 500,
@@ -446,15 +447,15 @@ const adminPublishLevelSetting = async function (ctx) {
         return
     }
 
-  
-    const result = await publicLevelSetting(useraccount,publishlevel)
 
-    if (result == "成功"){
+    const result = await publicLevelSetting(useraccount, publishlevel)
+
+    if (result == "成功") {
         ctx.body = {
             data: "更改管理发布等级成功",
             statusCode: 200,
         }
-    }else{
+    } else {
         ctx.body = {
             data: result,
             statusCode: 200,
@@ -462,7 +463,7 @@ const adminPublishLevelSetting = async function (ctx) {
     }
 
 
-    
+
 }
 
 
@@ -483,22 +484,22 @@ const updateAdminIP = async function (ctx) {
         admin_account, ip_address
     } = ctx.request.body
 
-    if (admin_account == null){
+    if (admin_account == null) {
         ctx.body = {
             data: "未获取到前端参数",
             statusCode: 500,
         }
         return
     }
-    
+
     const result = await updateIP(admin_account, ip_address)
 
-    if (result == "成功"){
+    if (result == "成功") {
         ctx.body = {
             data: "更新管理员IP成功",
             statusCode: 200,
         }
-    }else{
+    } else {
         ctx.body = {
             data: result,
             statusCode: 200,
@@ -506,7 +507,7 @@ const updateAdminIP = async function (ctx) {
     }
 
 
-    
+
 }
 
 
@@ -517,22 +518,22 @@ const departmentFileSetting = async function (ctx) {
         departmentid, usersendfile, userviewfile
     } = ctx.request.body
 
-    if (departmentid == null){
+    if (departmentid == null) {
         ctx.body = {
             data: "未获取到前端参数",
             statusCode: 500,
         }
         return
     }
-    
+
     const result = await updateDepartmentFileSetting(departmentid, usersendfile, userviewfile)
 
-    if (result == "成功"){
+    if (result == "成功") {
         ctx.body = {
             data: "更新部门文件设置成功",
             statusCode: 200,
         }
-    }else{
+    } else {
         ctx.body = {
             data: result,
             statusCode: 200,
@@ -541,17 +542,18 @@ const departmentFileSetting = async function (ctx) {
 
 
 
-    
+
 }
 
 const getPartPermissionPage = async function (ctx) {
     //const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
-    const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
+    const enforcer = await Enforcer.getEnforcer()
+    // const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
     // tarcker会将链上的casbin_rule表拉到sqlite中
     // 从sqlite中加载策略
     // 在适配器util/adapter.js中重写了loadPolicy方法
-    await enforcer.loadPolicy()
-    
+    // await enforcer.loadPolicy()
+
     //1. 多条件查询用户（姓名，账号，部门，密集）
     const { index, size } = ctx.params
     const { departname, username, useraccount, usertype, userconfidentiality } = ctx.request.body
@@ -583,7 +585,7 @@ const getPartPermissionPage = async function (ctx) {
     }
 
     query.push({
-        dat:  null
+        [Op.or]: [{ dat: "" }, { dat: null }]
     })
     //查询到user
     const user = await getUserInfoByConditionPage(index, size, query, departname)
@@ -603,19 +605,35 @@ const getPartPermissionPage = async function (ctx) {
         //     [ 'zhangsan101', '/sfm/file/upload2', 'POST' ]
         //   ]       
         let userPolicy = await enforcer.getFilteredPolicy(0, user[i].useraccount)
-
-        //遍历用户策略
-        for (let j = 0; j < userPolicy.length; j++) {
-            //得到用户策略中v1（路径）
-            let path = userPolicy[j][1]
-            //通过路径查询权限表
-            let permission = await selectOnePermissionByPath(path)
-        
-            //将permission表的permission字段push到数组中
-            forbiddenPermission.push(permission[0].permission)
-
-            console.log("禁止权限数组", forbiddenPermission)
+        // console.log('user[i].useraccount', user[i].useraccount, userPolicy)
+        const sendFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/filesend', 'POST')
+        const releaseFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/filepublish', 'POST')
+        const receiveFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/downloadfile', 'GET')
+        const viewFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/downloadfile', 'GET')
+        if (!sendFile) {
+            forbiddenPermission.push('send_file')
         }
+        if (!releaseFile) {
+            forbiddenPermission.push('release_file')
+        }
+        if (!receiveFile) {
+            forbiddenPermission.push('receive_file')
+        }
+        if (!viewFile) {
+            forbiddenPermission.push('view_file')
+        }
+        //遍历用户策略
+        // for (let j = 0; j < userPolicy.length; j++) {
+        //     //得到用户策略中v1（路径）
+        //     let path = userPolicy[j][1]
+        //     //通过路径查询权限表
+        //     let permission = await selectOnePermissionByPath(path)
+
+        //     //将permission表的permission字段push到数组中
+        //     forbiddenPermission.push(permission[0].permission)
+
+        //     console.log("禁止权限数组", forbiddenPermission)
+        // }
 
         //拼接结构体
         //在user表中添加了forbiddenPermission数组
@@ -638,8 +656,6 @@ const getPartPermissionPage = async function (ctx) {
             "forbidden_permission": forbiddenPermission
         }
         data.push(json)
-
-        
     }
 
     ctx.body = {
@@ -654,34 +670,41 @@ const getPartPermissionPage = async function (ctx) {
 
 const forbiddenOnePermission = async function (ctx) {
     //const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
-    const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
+    const enforcer = await Enforcer.getEnforcer()
+    // const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
     // tarcker会将链上的casbin_rule表拉到sqlite中
     // 从sqlite中加载策略
     // 在适配器util/adapter.js中重写了loadPolicy方法
-    await enforcer.loadPolicy()
-    
+    // await enforcer.loadPolicy()
+
     const { useraccount, permission_type } = ctx.request.body
 
-    if (useraccount == null || permission_type == null){
+    if (useraccount == null || permission_type == null) {
         ctx.body = {
             message: '前端参数未获取到',
             statusCode: 200,
         }
     }
-    //查询权限表信息
-    const permission = await getOnePermission(permission_type)
-    if (permission == null){
-        ctx.body = {
-            message: '未查询到对应权限',
-            statusCode: 200,
-        }
+    // //查询权限表信息
+    // const permission = await getOnePermission(permission_type)
+    // if (permission == null) {
+    //     ctx.body = {
+    //         message: '未查询到对应权限',
+    //         statusCode: 200,
+    //     }
+    // }
+    const map = {
+        send_file: { path: '/sfm/user/filesend', method: 'POST' },
+        release_file: { path: '/sfm/user/filepublish', method: 'POST' },
+        receive_file: { path: '/sfm/user/downloadfile', method: 'GET' },
+        view_file: { path: '/sfm/user/downloadfile', method: 'GET' }
     }
-
-    const added = await enforcer.addPolicy(useraccount, permission.path, permission.method, 'deny') 
-    console.log('删除权限',added)
+    const added = await enforcer.addPolicy(useraccount, map[permission_type].path, map[permission_type].method, 'deny')
+    const p = await enforcer.getPolicy()
+    console.log(p)
 
     ctx.body = {
-        data: '删除权限成功',
+        data: '禁止权限成功',
         statusCode: 200,
     }
 
@@ -690,32 +713,39 @@ const forbiddenOnePermission = async function (ctx) {
 
 const permitOnePermission = async function (ctx) {
     //const e = await casbin.newEnforcer("./rbac_model.conf", "./rbac_policy.csv")
-    const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
+    const enforcer = await Enforcer.getEnforcer()
+    // const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
     // tarcker会将链上的casbin_rule表拉到sqlite中
     // 从sqlite中加载策略
     // 在适配器util/adapter.js中重写了loadPolicy方法
-    await enforcer.loadPolicy()
-    
-    const { useraccount, permission_type } = ctx.request.body
+    // await enforcer.loadPolicy()
 
-    if (useraccount == null || permission_type == null){
+    const { useraccount, permission_type } = ctx.request.body
+    console.log(useraccount, permission_type)
+    if (useraccount == null || permission_type == null) {
         ctx.body = {
             message: '前端参数未获取到',
             statusCode: 200,
         }
     }
     //查询权限表信息
-    const permission = await getOnePermission(permission_type)
-    if (permission == null){
-        ctx.body = {
-            message: '未查询到对应权限',
-            statusCode: 200,
-        }
+    // const permission = await getOnePermission(permission_type)
+    // if (permission == null) {
+    //     ctx.body = {
+    //         message: '未查询到对应权限',
+    //         statusCode: 200,
+    //     }
+    // }
+    const map = {
+        send_file: { path: '/sfm/user/filesend', method: 'POST' },
+        release_file: { path: '/sfm/user/filepublish', method: 'POST' },
+        receive_file: { path: '/sfm/user/downloadfile', method: 'GET' },
+        view_file: { path: '/sfm/user/downloadfile', method: 'GET' }
     }
+    const removed = await enforcer.removePolicy(useraccount, map[permission_type].path, map[permission_type].method, 'deny')
 
-    const added = await enforcer.removePolicy(useraccount, permission.path, permission.method, 'deny') 
-    console.log('分配权限',added)
-
+    const p = await enforcer.getPolicy()
+    console.log(p)
     ctx.body = {
         data: '分配权限成功',
         statusCode: 200,
