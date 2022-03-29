@@ -106,12 +106,8 @@ class CasbinRpcAdapter {
   }
 
   async addPolicy(sec, pType, rule) {
-    console.log('rule', rule)
-    console.log('p_type', pType)
     const policy = this.savePolicyLine(pType, rule)
-    console.log('policy', policy)
     let p = fillPolicy(policy)
-    console.log('p', p)
     const id = await getPolicyId(p.p_type, p.v0, p.v1, p.v2, p.v3, p.v4)
     if (id == null) {
       await insertCasbData(p.p_type, p.v0, p.v1, p.v2, p.v3, p.v4, 1)

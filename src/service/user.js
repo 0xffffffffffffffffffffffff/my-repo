@@ -656,8 +656,6 @@ const updateIP = async function (useraccount, userip) {
 
 
 module.exports = {
-    getUserAll,
-    getUser,
     getUsernameByAccount,
     getUserIdByAccount,
     getUserInfo,
