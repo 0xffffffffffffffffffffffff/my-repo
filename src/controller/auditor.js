@@ -15,6 +15,8 @@ const moment = require('moment')
 
 const fs = require('fs')
 
+const { Sequelize } = require('sequelize')
+
 // 更新用户密码
 const updatePassword = async function (ctx) {
 
@@ -40,9 +42,42 @@ const updatePassword = async function (ctx) {
 }
 
 const getSyslogList = async function (ctx) {
-    console.log('getSyslogList', ctx.query)
     const { index, size } = ctx.query
-    const list = await getSysLogListPage(index, size)
+
+    const { start_date, end_date, useraccount, username, action_des, action } = ctx.query
+
+    
+    const { Op } = Sequelize
+
+    let query = []
+
+    if (useraccount != null && useraccount != "") {
+        query.push({
+            useraccount: { [Op.like]: `%${useraccount}%` }
+        })
+    }
+    if (username != null && username != "") {
+        query.push({
+            username: { [Op.like]: `%${username}%` }
+        })
+    }
+    if (action_des != null && action_des != "") {
+        query.push({
+            description: { [Op.like]: `%${action_des}%` }
+        })
+    }
+    if (action != null && action != "") {
+        query.push({
+            act: { [Op.like]: `%${action}%` }
+        })
+    }
+    query.push({
+        [Op.or]:[{dat: null},{dat:''}]
+    })
+
+    
+    const list = await getSysLogListPage(index, size, query, start_date, end_date)
+    
     ctx.body = {
         data: {
             logs: list.rows,

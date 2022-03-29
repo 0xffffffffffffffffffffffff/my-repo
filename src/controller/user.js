@@ -101,10 +101,10 @@ const userLogin = async function (ctx) {
     }
   
     const myHost = getIPAdress()
+    console.log("当前ip",myHost)
     //如果用户的账号是三员之一，会有ip限制，需要验证
     if (u.useraccount == 'sysadmin' || u.useraccount == 'secadmin' || u.useraccount == 'auditor') {
-
-        if (u.userip == myHost) {
+        if (u.userip != '' && u.userip != null && u.userip != myHost) {
             ctx.body = {
                 message: '用户ip不符合,无法登录',
                 statusCode: 400,

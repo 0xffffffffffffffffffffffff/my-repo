@@ -11,12 +11,14 @@ const {
 } = require('../util/path')
 
 const {
-    getTimeInfo
+    getTimeInfo,
+    getTimeString
 } = require('../util/time')
 
 
 const fs = require('fs')
 const json2xls = require('json2xls')
+const { Sequelize } = require('sequelize')
 const getSysLogAll = async function () {
     return await SysLog.findAll()
 }
@@ -29,13 +31,28 @@ const insertSysLog = async function (useraccount, username, loginip, act, descri
 }
 
 
-const getSysLogListPage = async function (index, size) {
-    let result = await SysLog.findAndCountAll({
-            offset: (index - 1) * size,
-            limit: size,
-        })
+const getSysLogListPage = async function (index, size, query, send_date, end_date) {
+    let date_query  = await util.judgeDate(send_date, end_date)
     
+    const { Op } = Sequelize
+    const result = await SysLog.findAndCountAll({
+        where : {
+            [Op.and]: [
+                query, 
+                date_query
+                // {
+                // cat: {
+                //     [Op.between]: [send_date,end_date]
+                // }
+            //}
+            ]
+        },
+        offset: (index - 1) * size,
+            limit: size,
+            raw: true
+        })
     return result
+
 }
 
 
