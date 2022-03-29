@@ -77,7 +77,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     //     userspace,
     //     usertype
     // })
-    const salt = bcrypt.genSaltSync(10)
+    salt = bcrypt.genSaltSync(10)
     const password = bcrypt.hashSync(userpassword, salt)
     await rpc.insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
 

@@ -10,9 +10,6 @@ const util = require('../util/time')
 const { getUserIdByAccount, getUserDepartmentIdByAccount, getUserDepartmentIdById, getUserAccountById } = require('./user')
 const rpc = require('../rpc/rpc')
 const { updatefile } = require('../rpc/sfm')
-const getSendRecordAll = async function () {
-    return await SendRecord.findAll()
-}
 
 const _getClassification = function (classification) {
     if (classification === '普通商密') {
@@ -257,7 +254,6 @@ const approveSendFile = async function (useraccount,sendrecordid, comments, resu
     return "审批超时"
 }
 module.exports = {
-    getSendRecordAll,
     addFileSendRecord,
     getWaitSendFileList,
     getSendFileList,

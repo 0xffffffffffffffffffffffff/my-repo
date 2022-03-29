@@ -80,5 +80,4 @@ router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPu
 router.post("/approval/sendfile", authToken, user.approvalSendFile)                            // 文件发送审批
 router.post("/approval/publishfile", authToken, user.approvalPublishFile)                      // 文件发布审批
 
-router.get('/allsendrecord', user.sendRecordAll)
 module.exports = router

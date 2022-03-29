@@ -15,7 +15,6 @@ const {
     getFilesPageByFileName
 } = require('../service/file')
 const {
-    getUserAll,
     getUserByAccount,
     getUserInfo,
     getUserInfoByCondition,
@@ -888,7 +887,6 @@ const approvalPublishFile = async function (ctx) {
 }
 
 module.exports = {
-    userAll,
     userLogin,
     userLogOut,
     userInfo,

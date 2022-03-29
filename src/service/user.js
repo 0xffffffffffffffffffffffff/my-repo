@@ -254,7 +254,7 @@ const getAllUserExceptAdmin = async function () {
         where: {
             [Op.and]: [
                 { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
-                { dat: null }
+                { [Op.or]:[{dat : ""},{dat: null}]}
             ]
         },
         include: [{
@@ -367,7 +367,7 @@ const getExceptionUsers = async function () {
         where: {
             [Op.and]: [
                 { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
-                { dat: null },
+                { [Op.or]:[{dat : ""},{dat: null}] },
                 { userstatus: "异常" }
             ]
         },
@@ -656,8 +656,6 @@ const updateIP = async function (useraccount, userip) {
 
 
 module.exports = {
-    getUserAll,
-    getUser,
     getUsernameByAccount,
     getUserIdByAccount,
     getUserInfo,
