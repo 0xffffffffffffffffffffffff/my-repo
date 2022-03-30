@@ -700,12 +700,12 @@ const main = async function (params) {
 const init = async function (params) {
 
     // 初始化一些测试数据
-    await insertUserData(1, "0000001", "zhangsan01", "0000001", "1234567890", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000,  0,"12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 1, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
     // await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
-    await insertUserData(2, "0000002", "zhangsan02", "0000002", "0987654321", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(3, "0000003", "zhangsan03", "0000003", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(4, "0000004", "zhangsan04", "0000004", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(5, "0000005", "zhangsan05", "0000005", "1234567890", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 1, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(4, "0000004", "zhangsan04", "0000004", "$2a$10$nO9WfVZiec5PXyOzA.66ceNWZsq9U3JeUWwkm5rpEMRzQTZaYT/gK", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(5, "0000005", "zhangsan05", "0000005", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
 
     await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
     await insertDeptData(1, 0, 2, "submain", "node：ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
@@ -713,7 +713,7 @@ const init = async function (params) {
     //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
 
     await insertFileData(1, Date.now().toString(), Date.now().toString(), "", "QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc", 1, "icudtl.dat", "1024", "ez", "uploaddate", "核心商密", 1, "sendrecords", "publishrecords", "filefrom", "elements", 1,)
-    await insertFileData(2, Date.now().toString(), Date.now().toString(), "", "QmQwZA2x9gV4kKLet6hSPcLbjFLAWafGXYqNBwhLguCANH", 1, "libEGL.dll", "1024", "ez", "uploaddate", "核心商密", 1, "sendrecords", "publishrecords", "filefrom", "elements", 1,)
+    await insertFileData(2, Date.now().toString(), Date.now().toString(), "", "QmQwZA2x9gV4kKLet6hSPcLbjFLAWafGXYqNBwhLguCANH", 2, "libEGL.dll", "1024", "ez", "uploaddate", "核心商密", 1, "sendrecords", "publishrecords", "filefrom", "elements", 1,)
     //await updateFileData(1,"createdat","updatedat","deletedat","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
     //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
     //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
@@ -726,10 +726,11 @@ const init = async function (params) {
     await insertCasbData("p", "yuangong", "/sfm/user/*", "GET", "allow", "", 1)
     await insertCasbData("p", "yuangong", "/sfm/user/*", "POST", "allow", "", 1)
     await insertCasbData("p", "0000002", "/sfm/user/filesend", "POST", "deny", "", 1)
-    await insertCasbData("p", "0000002", "/sfm/user/login", "POST", "deny", "", 1)
     await insertCasbData("g", "0000001", "yuangong", "", "", "", 1)
     await insertCasbData("g", "0000002", "yuangong", "", "", "", 1)
     await insertCasbData("g", "0000003", "yuangong", "", "", "", 1)
+
+    // await insertPerData(1, Date.now().toString(), Date.now().toString(), "", "")
 
 }
 

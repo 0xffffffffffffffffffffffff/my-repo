@@ -42,7 +42,7 @@ const getDepartmentByID = async function (id) {
 const updateDepartmentFileSetting = async function (departmentid, usersendfile, userviewfile) {
            
     //查询部门是否存在
-    let depart = await Department.findOne({ where: { id : departmentid, dat: null} })
+    let depart = await Department.findOne({ where: { id : departmentid, [Op.or]: [{ dat: null }, { dat: '' }]} })
     if (depart == null){
         return "部门不存在"
     }
@@ -79,7 +79,7 @@ const updateDepartmentFileSetting = async function (departmentid, usersendfile, 
             uat
         })
 
-        let childdepart = await Department.findAll({ where: { fatherid: departmentid, dat: null } })
+        let childdepart = await Department.findAll({ where: { fatherid: departmentid, [Op.or]: [{ dat: null }, { dat: '' }] } })
         for (let j = 0; j < childdepart.length; j++) {
             childdepart[j].update({
                 usersendfile,
