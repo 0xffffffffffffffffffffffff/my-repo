@@ -1,10 +1,7 @@
 // 在sfm-server目录下执行node casbinTest.js可执行本文件
 // 执行本文件前需要启动fibos, tracker, server
 // 本文件为casbin策略使用示例，以后在项目中删除本文件
-const casbin = require('casbin')
-const CasbinRpcAdapter = require('./src/util/adapter')
-const path = require('path')
-const modelPath = path.join(__dirname, './rbac_model.conf')
+const Enforcer = require('./src/service/enforcer')
 
 /*
 casbin策略例子如下
@@ -25,12 +22,8 @@ casbin策略存储在链上的casbin_rule表中
 
 const casbinTest1 = async function () {
     // ==================================================================
-    const enforcer = await casbin.newEnforcer(modelPath, new CasbinRpcAdapter())
-    // tarcker会将链上的casbin_rule表拉到sqlite中
-    // 从sqlite中加载策略
-    // 在适配器util/adapter.js中重写了loadPolicy方法
-    await enforcer.loadPolicy()
-    // 加载完成后，可以查看所有策略
+    const enforcer = Enforcer.New()
+    // 查看所有策略
     const policy = await enforcer.getPolicy()
     console.log('policy', policy)
     /* 
