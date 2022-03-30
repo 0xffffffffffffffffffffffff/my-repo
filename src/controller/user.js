@@ -134,6 +134,9 @@ const userLogin = async function (ctx) {
     }
 
 
+    console.log('输入的密码',userpassword)
+    console.log('用户密码',u.userpassword)
+    console.log('验证结果',bcrypt.compareSync(userpassword, u.userpassword))
 
     //登录验证
     if (!bcrypt.compareSync(userpassword, u.userpassword)) {
@@ -143,7 +146,7 @@ const userLogin = async function (ctx) {
             let loginfailures = u.loginfailures
             loginfailures++
             //更新用户登录失败次数
-            const result = updateUserLoginFailure(u.useraccount, loginfailures)
+            const result = await updateUserLoginFailure(u.useraccount, loginfailures)
             if (result != true) {
                 ctx.body = {
                     message: '更新用户登录失败次数失败',
@@ -151,12 +154,13 @@ const userLogin = async function (ctx) {
                 }
                 return
             }
-            ctx.body = {
-                message: '用户名或密码错误',
-                statusCode: 400,
-            }
-            return
+            
         }
+        ctx.body = {
+            message: '用户名或密码错误',
+            statusCode: 400,
+        }
+        return
     }
 
     //检查用户是否被锁定

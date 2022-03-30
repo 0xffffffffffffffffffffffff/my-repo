@@ -450,11 +450,13 @@ const updateUserLoginFailure = async function (useraccount, loginfailures) {
     if (user == null) {
         return "用户不存在"
     }
+
     let uat = await getTimeInfo()
     user.update({
         loginfailures,
         uat
     })
+
     return true
     // let user = await User.findOne({ where: { useraccount } })
     // console.log('user, user.id', user, user.id)
