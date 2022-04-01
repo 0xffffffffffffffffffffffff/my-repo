@@ -9,6 +9,15 @@ const auditor = require('./auditor')
 const { info } = require('../util/log4js')
 
 router.use(async (ctx, next) => {
+    const userIP = ctx.request.headers['x-forwarded-for'] ||
+        ctx.request.connection.remoteAddress ||
+        ctx.request.socket.remoteAddress ||
+        ctx.request.connection.socket.remoteAddress
+    ctx.state.userIP = userIP
+    await next()
+})
+
+router.use(async (ctx, next) => {
     if (Object.keys(ctx.request.query).length > 0) {
         info('query: ' + JSON.stringify(ctx.request.query))
     }
@@ -18,6 +27,7 @@ router.use(async (ctx, next) => {
     if (Object.keys(ctx.request.body).length > 0) {
         info('body: ' + JSON.stringify(ctx.request.body))
     }
+    info(`${ctx.method} ${ctx.url}`)
     const start = new Date()
     await next()
     const ms = new Date() - start
