@@ -96,90 +96,90 @@ const userLogin = async function (ctx) {
         return
     }
 
-    // const myHost = getIPAdress()
-    // console.log("当前ip",myHost)
-    // //如果用户的账号是三员之一，会有ip限制，需要验证
-    // if (u.useraccount == 'sysadmin' || u.useraccount == 'secadmin' || u.useraccount == 'auditor') {
-    //     if (u.userip != '' && u.userip != null && u.userip != myHost) {
-    //         ctx.body = {
-    //             message: '用户ip不符合,无法登录',
-    //             statusCode: 400,
-    //         }
-    //         return
-    //     }
+    const myHost = getIPAdress()
+    console.log("当前ip",myHost)
+    //如果用户的账号是三员之一，会有ip限制，需要验证
+    if (u.useraccount == 'sysadmin' || u.useraccount == 'secadmin' || u.useraccount == 'auditor') {
+        if (u.userip != '' && u.userip != null && u.userip != myHost) {
+            ctx.body = {
+                message: '用户ip不符合,无法登录',
+                statusCode: 400,
+            }
+            return
+        }
 
-    // }
+    }
 
-    // //全局配置验证
-    // //获取全局配置(只有一条数据，所以id是1)
-    // const global_config = await getAllUserConfig()
-    // // console.log('u.loginfailures', u.loginfailures)
-    // // console.log('global_config[0].pwdnum', global_config[0].pwdnum)
-    // if (u.loginfailures > global_config[0].pwdnum) {
-    //     let userstatus = '异常'
-    //     //更新用户状态
-    //     const result = await updateUserStatus(u.useraccount, userstatus)
-    //     if (result != true) {
-    //         ctx.body = {
-    //             message: '更新用户状态为异常失败',
-    //             statusCode: 400,
-    //         }
-    //         return
-    //     }
-    //     ctx.body = {
-    //         message: '不登录失败次数超限，账户锁定，请联系安全保密管理员！',
-    //         statusCode: 400,
-    //     }
-    //     return
-    // }
+    //全局配置验证
+    //获取全局配置(只有一条数据，所以id是1)
+    const global_config = await getAllUserConfig()
+    // console.log('u.loginfailures', u.loginfailures)
+    // console.log('global_config[0].pwdnum', global_config[0].pwdnum)
+    if (u.loginfailures > global_config[0].pwdnum) {
+        let userstatus = '异常'
+        //更新用户状态
+        const result = await updateUserStatus(u.useraccount, userstatus)
+        if (result != true) {
+            ctx.body = {
+                message: '更新用户状态为异常失败',
+                statusCode: 400,
+            }
+            return
+        }
+        ctx.body = {
+            message: '不登录失败次数超限，账户锁定，请联系安全保密管理员！',
+            statusCode: 400,
+        }
+        return
+    }
 
 
 
-    // //登录验证
-    // if (!bcrypt.compareSync(userpassword, u.userpassword)) {
-    //     //三员的失败次数不记录
-    //     if (u.useraccount != 'sysadmin' && u.useraccount != 'secadmin' && u.useraccount != 'auditor') {
+    //登录验证
+    if (!bcrypt.compareSync(userpassword, u.userpassword)) {
+        //三员的失败次数不记录
+        if (u.useraccount != 'sysadmin' && u.useraccount != 'secadmin' && u.useraccount != 'auditor') {
 
-    //         let loginfailures = u.loginfailures
-    //         loginfailures++
-    //         //更新用户登录失败次数
-    //         const result = await updateUserLoginFailure(u.useraccount, loginfailures)
-    //         if (result != true) {
-    //             ctx.body = {
-    //                 message: '更新用户登录失败次数失败',
-    //                 statusCode: 400,
-    //             }
-    //             return
-    //         }
+            let loginfailures = u.loginfailures
+            loginfailures++
+            //更新用户登录失败次数
+            const result = await updateUserLoginFailure(u.useraccount, loginfailures)
+            if (result != true) {
+                ctx.body = {
+                    message: '更新用户登录失败次数失败',
+                    statusCode: 400,
+                }
+                return
+            }
                       
-    //     }
-    //     ctx.body = {
-    //         message: '用户名或密码错误',
-    //         statusCode: 400,
-    //     }
-    //     return
-    // }
+        }
+        ctx.body = {
+            message: '用户名或密码错误',
+            statusCode: 400,
+        }
+        return
+    }
 
-    // //检查用户是否被锁定
-    // if (u.userstatus == '异常') {
-    //     ctx.body = {
-    //         message: '用户账号异常,已被锁定',
-    //         statusCode: 400,
-    //     }
-    //     return
-    // }
+    //检查用户是否被锁定
+    if (u.userstatus == '异常') {
+        ctx.body = {
+            message: '用户账号异常,已被锁定',
+            statusCode: 400,
+        }
+        return
+    }
 
-    // //更新用户状态为在线
-    // let userstatus = '在线'
-    // const result = await updateUserStatus(u.useraccount, userstatus)
-    // console.log('aaaaaa', result)
-    // if (result != true) {
-    //     ctx.body = {
-    //         message: '更新用户状态为在线失败',
-    //         statusCode: 400,
-    //     }
-    //     return
-    // }
+    //更新用户状态为在线
+    let userstatus = '在线'
+    const result = await updateUserStatus(u.useraccount, userstatus)
+    console.log('aaaaaa', result)
+    if (result != true) {
+        ctx.body = {
+            message: '更新用户状态为在线失败',
+            statusCode: 400,
+        }
+        return
+    }
 
     //生成Token
     const userid = u.id
@@ -192,18 +192,18 @@ const userLogin = async function (ctx) {
         return
     }
 
-    // //更新登录ip //三员不用更新
-    // if (u.useraccount != 'sysadmin' && u.useraccount != 'secadmin' && u.useraccount != 'auditor') {
-    //     const result = await updateUserIP(u.useraccount, myHost)
-    //     if (result != true) {
-    //         ctx.body = {
-    //             message: '更新用户IP失败',
-    //             statusCode: 400,
-    //         }
-    //         return
-    //     }
+    //更新登录ip //三员不用更新
+    if (u.useraccount != 'sysadmin' && u.useraccount != 'secadmin' && u.useraccount != 'auditor') {
+        const result = await updateUserIP(u.useraccount, myHost)
+        if (result != true) {
+            ctx.body = {
+                message: '更新用户IP失败',
+                statusCode: 400,
+            }
+            return
+        }
 
-    // }
+    }
 
     const config = getYamlConfig()
     if (config.log.needLog && config.log.userLogin) {
