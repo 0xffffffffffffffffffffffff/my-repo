@@ -128,8 +128,8 @@ const deleteDepartmentInfo = async function (id) {
 
 const addDepartInfo = async function (fatherid, departname, departlevel, departorder, departdesc) {
 
-    if (fatherid == 0 ){
-        return '未选择组织机构'
+    if (fatherid == -1 ){
+        return '未选择组织等级'
     }
 
     if (departname == '' || departname == null){
