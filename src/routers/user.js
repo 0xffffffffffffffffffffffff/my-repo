@@ -17,21 +17,6 @@ router.use(async (ctx, next) => {
     await next()
 })
 
-router.use(async (ctx, next) => {
-    if (Object.keys(ctx.request.query).length > 0) {
-        info('query: ' + JSON.stringify(ctx.request.query))
-    }
-    if (Object.keys(ctx.request.params).length > 0) {
-        info('params: ' + JSON.stringify(ctx.request.params))
-    }
-    if (Object.keys(ctx.request.body).length > 0) {
-        info('body: ' + JSON.stringify(ctx.request.body))
-    }
-    const start = new Date()
-    await next()
-    const ms = new Date() - start
-    info(`${ctx.state.useraccount ? ctx.state.useraccount : ''}(${ctx.state.userIP}) ${ctx.method} ${ctx.url} - ${ms}ms`)
-})
 
 router.post('/login', user.userLogin)
 router.post("/logout/:useraccount", authToken, user.userLogOut)
