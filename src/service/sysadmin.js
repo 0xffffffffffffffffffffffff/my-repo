@@ -42,41 +42,25 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     const config = getYamlConfig()
 
     //设置需要添加的各字段
-    let id = Number(random(11, { letters: false }))
+    //let id = Number(random(11, { letters: false }))
+    let id = -1
     let uuid = id
-    let loginfailures = 1
+    let loginfailures = 0
     let uppasstime = await getTimeInfo()
     let usertotalspace = config.usertotalspace
     let userspace = usertotalspace
-    //let CreatedAt = util.GetNowTime()
+    let time = await getTimeInfo()
     let usertype = "普通用户"
     let userstatus = ""
-    let publishlevel = ""
-    let cat = ""
-    let uat = ""
+    let publishlevel = 1
+    let cat = time
+    let uat = time
     let dat = ""
     let roles = ""
-    let salt = ""
 
 
     //添加用户
     //userstatus,publishlevel字段不需要传
-    // await User.create({
-    //     id,
-    //     uuid,
-    //     username,
-    //     useraccount,
-    //     userpassword,
-    //     userorder,
-    //     departmentid,
-    //     userconfidentiality,
-    //     userip,
-    //     loginfailures,
-    //     uppasstime,
-    //     usertotalspace,
-    //     userspace,
-    //     usertype
-    // })
     salt = bcrypt.genSaltSync(10)
     const password = bcrypt.hashSync(userpassword, salt)
     await rpc.insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
@@ -91,32 +75,20 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
             console.log("成功创建用户")
             return true
         }
-        //sleep.msleep(100)
+        sleep.msleep(100)
     }
-    return "创建用户超时"
+    return true
 }
 
 
 const updateUser = async function (id, username, useraccount, userorder, userconfidentiality, userip, departmentid) {
     let uat = await getTimeInfo()
-    // User.findOne({ where: { id } }).then((user) => user.update({
-    //     username, 
-    //     useraccount, 
-    //     userorder, 
-    //     userconfidentiality, 
-    //     userip, 
-    //     departmentid,
-    //     uat
-    // }))
     rpc.updateUserData(id, "", username, useraccount, "", departmentid, "", "", userconfidentiality, -1, userorder, userip, -1, -1, -1, "", "", uat, "", "", "")
 }
 
 //删除用户（仅更新deletedat字段）
 const deleteUser = async function (id) {
     let dat = await getTimeInfo()
-    // User.findOne({ where: { id } }).then((user) => user.update({
-    //     dat
-    // }))
     rpc.updateUserData(id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", "", dat, "", "")
 }
 
@@ -149,10 +121,7 @@ const deleteDepartmentInfo = async function (id) {
 
     let dat = await getTimeInfo()
     let uat = dat
-    // Department.findOne({ where: { id } }).then((department) => department.update({
-    //     dat
-    // }))
-    rpc.updateDeptData(id, -1, -1, "", "", -1, "", "", uat, dat, "", "", "", "")
+    await rpc.updateDeptData(id, -1, -1, "", "", -1, "", "", uat, dat, "", "", "", "")
 }
 
 
@@ -163,7 +132,8 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
     let cat = await getTimeInfo()
     let uat = await getTimeInfo()
     let dat = ""
-    let id = Number(random(11, { letters: false }))
+    //let id = Number(random(11, { letters: false }))
+    let id = -1
     let usersendfile = "open"
     let userviewfile = "open"
     let orgid = ""
@@ -172,21 +142,7 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
 
 
     //添加部门
-    // await Department.create({
-    //     id,
-    //     fatherid, 
-    //     departname, 
-    //     departlevel, 
-    //     departorder, 
-    //     departdesc,
-    //     cat,
-    //     uat,
-    //     dat,
-    //     usersendfile,
-    //     userviewfile
-    // })
     await rpc.insertDeptData(id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department)
-
 
     //判断是否超时
     let i = 0
@@ -214,12 +170,6 @@ const updateDepartInfo = async function (id, departname, departorder, departdesc
     let department = ""
 
     //更新部门信息
-    // Department.findOne({ where: { id } }).then((user) => user.update({
-    //     departname, 
-    //     departorder, 
-    //     departdesc,
-    //     uat
-    // }))
     await rpc.updateDeptData(id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department)
 }
 

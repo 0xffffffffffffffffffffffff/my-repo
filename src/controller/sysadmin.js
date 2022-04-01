@@ -83,7 +83,7 @@ const addUserInfo = async function (ctx) {
         }
     } else {
         ctx.body = {
-            data: "创建用户失败",
+            data: u,
             statusCode: 500,
         }
     }
