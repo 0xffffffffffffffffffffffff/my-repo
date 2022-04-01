@@ -83,7 +83,7 @@ const addUserInfo = async function (ctx) {
         }
     } else {
         ctx.body = {
-            data: "创建用户失败",
+            data: u,
             statusCode: 500,
         }
     }
@@ -151,7 +151,7 @@ const getAllDepartment = async function (ctx) {
     let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {
-        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
+        if (struct[i].fatherid === -1 && struct[i].departlevel === 1) {
             output = struct[i]
             break
         }
@@ -210,7 +210,7 @@ const getTopDepartmentInfo = async function (ctx) {
     let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {
-        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
+        if (struct[i].fatherid === -1 && struct[i].departlevel === 1) {
             output = struct[i]
             break
         }

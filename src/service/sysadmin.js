@@ -42,21 +42,21 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     const config = getYamlConfig()
 
     //设置需要添加的各字段
-    let id = Number(random(11, { letters: false }))
+    //let id = Number(random(11, { letters: false }))
+    let id = -1
     let uuid = id
-    let loginfailures = 1
+    let loginfailures = 0
     let uppasstime = await getTimeInfo()
     let usertotalspace = config.usertotalspace
     let userspace = usertotalspace
-    //let CreatedAt = util.GetNowTime()
+    let time = await getTimeInfo()
     let usertype = "普通用户"
     let userstatus = ""
-    let publishlevel = ""
-    let cat = ""
-    let uat = ""
+    let publishlevel = 1
+    let cat = time
+    let uat = time
     let dat = ""
     let roles = ""
-    let salt = ""
 
 
     //添加用户
@@ -75,9 +75,9 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
             console.log("成功创建用户")
             return true
         }
-        //sleep.msleep(100)
+        sleep.msleep(100)
     }
-    return "创建用户超时"
+    return true
 }
 
 
@@ -132,7 +132,8 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
     let cat = await getTimeInfo()
     let uat = await getTimeInfo()
     let dat = ""
-    let id = Number(random(11, { letters: false }))
+    //let id = Number(random(11, { letters: false }))
+    let id = -1
     let usersendfile = "open"
     let userviewfile = "open"
     let orgid = ""
