@@ -336,17 +336,17 @@ const addDepartment = async function (ctx) {
     } = ctx.request.body
 
     
-    const u = await addDepartInfo(fatherid, departname, departlevel, departorder, departdesc)
+    const result = await addDepartInfo(fatherid, departname, departlevel, departorder, departdesc)
 
     
-    if (u == true) {
+    if (result == true) {
         ctx.body = {
             data: "创建部门成功",
             statusCode: 200,
         }
     } else {
         ctx.body = {
-            data: "创建部门失败",
+            message: result,
             statusCode: 500,
         }
     }
