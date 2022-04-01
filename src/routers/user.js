@@ -8,16 +8,6 @@ const { globCheck } = require('../middleware/globcheck')
 const { checkPermission } = require('../middleware/permission')
 const { info } = require('../util/log4js')
 
-router.use(async (ctx, next) => {
-    const userIP = ctx.request.headers['x-forwarded-for'] ||
-        ctx.request.connection.remoteAddress ||
-        ctx.request.socket.remoteAddress ||
-        ctx.request.connection.socket.remoteAddress
-    ctx.state.userIP = userIP
-    await next()
-})
-
-
 router.post('/login', user.userLogin)
 router.post("/logout/:useraccount", authToken, user.userLogOut)
 router.get('/info', authToken, user.userInfo)

@@ -3,7 +3,7 @@ const catchError = async (ctx, next) => {
     try {
         await next()
     } catch (e) {
-        error(e.message)
+        error(e)
     }
 }
 module.exports = catchError
