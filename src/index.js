@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 const Koa = require('koa')
 const app = new Koa()
-// const bodyParser = require('koa-bodyparser')
 const bodyParser = require('koa-body')
 const catchError = require('./middleware/catchError')
 const router = require('./routers/index')
