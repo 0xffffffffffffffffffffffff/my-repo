@@ -62,11 +62,11 @@ const getFilesPageByFileName = async function (filename) {
     return res
 }
 
-// insert functions
+//insert functions
 const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
     let id = Number(random(11, {letters: false}))
     let time = await util.getTimeInfo()
-    await rpc.insertFileData(id,util.getTimeInfo,time,"",ipfshash,userid,filename,size,"",time,classification,"","","","","","")
+    await rpc.insertFileData(id,util.getTimeInfo,time,"",ipfshash,userid,filename,size,"",time,classification,-1,"","","","",-1)
 }
 
 // //sqlite版本

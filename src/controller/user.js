@@ -134,9 +134,6 @@ const userLogin = async function (ctx) {
     }
 
 
-    console.log('输入的密码',userpassword)
-    console.log('用户密码',u.userpassword)
-    console.log('验证结果',bcrypt.compareSync(userpassword, u.userpassword))
 
     //登录验证
     if (!bcrypt.compareSync(userpassword, u.userpassword)) {
