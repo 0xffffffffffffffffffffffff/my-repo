@@ -13,6 +13,7 @@ const {
     getTimeInfo
 } = require('../util/time')
 const Config = require('../models/config')
+const { CITEXT } = require('sequelize/dist')
 
 const addUser = async function (username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
     //1.判断用户是否存在
@@ -127,6 +128,19 @@ const deleteDepartmentInfo = async function (id) {
 
 const addDepartInfo = async function (fatherid, departname, departlevel, departorder, departdesc) {
 
+    if (fatherid == 0 ){
+        return '未选择组织机构'
+    }
+
+    if (departname == '' || departname == null){
+        return '部门名不能为空'
+        
+    }
+
+    if (fatherid == null){
+        return '未选择2级部门'
+    }
+
 
     //设置需要添加的各字段
     let cat = await getTimeInfo()
@@ -153,7 +167,8 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
         }
         //sleep.msleep(100)
     }
-    return "创建部门超时"
+    //return "创建部门超时"
+    return true
 }
 
 const updateDepartInfo = async function (id, departname, departorder, departdesc) {

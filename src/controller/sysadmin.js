@@ -57,7 +57,7 @@ const updatePassword = async function (ctx) {
 
 
     ctx.body = {
-        data: "更新用户成功",
+        data: "更新用户密码成功",
         statusCode: 200,
     }
 }
