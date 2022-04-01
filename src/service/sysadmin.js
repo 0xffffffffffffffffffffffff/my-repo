@@ -52,7 +52,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     let time = await getTimeInfo()
     let usertype = "普通用户"
     let userstatus = ""
-    let publishlevel = 1
+    let publishlevel = 0
     let cat = time
     let uat = time
     let dat = ""
@@ -66,7 +66,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     await rpc.insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
 
     //todo
-    //添加用户类型(角色表暂缺)
+    //添加用户类型
 
 
     //判断是否超时

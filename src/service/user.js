@@ -104,7 +104,7 @@ const getUserByCondition = async function (index, size, query) {
         where: {
             [Op.and]: [
                 query,
-                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }, { useraccount: 'auditor' }] } }
             ]
         },
         include: [{
