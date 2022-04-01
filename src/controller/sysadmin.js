@@ -26,7 +26,6 @@ const Department = require('../models/department')
 
 const { Sequelize } = require('sequelize')
 const fs = require('fs')
-const json2xls = require('json2xls')
 const moment = require('moment')
 const { getYamlConfig } = require('../util/config')
 const XLSX = require('xlsx')
@@ -58,7 +57,7 @@ const updatePassword = async function (ctx) {
 
 
     ctx.body = {
-        data: "更新用户成功",
+        data: "更新用户密码成功",
         statusCode: 200,
     }
 }
@@ -73,17 +72,17 @@ const addUserInfo = async function (ctx) {
     } = ctx.request.body
 
     let departmentid = id
-    const u = await addUser(username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip)
+    const result = await addUser(username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip)
 
     
-    if (u == true) {
+    if (result == true) {
         ctx.body = {
             data: "创建用户成功",
             statusCode: 200,
         }
     } else {
         ctx.body = {
-            data: u,
+            message: result,
             statusCode: 500,
         }
     }
@@ -126,7 +125,7 @@ const deleteDepartment = async function (ctx) {
 
     const { id } = ctx.request.query
 
-    console.log("bbbbbbbbbbb",id)
+    
     
     const u = await deleteDepartmentInfo(id)
 
@@ -266,7 +265,8 @@ const getUsersByConditionPage = async function (ctx) {
         })
     }
     query.push({
-        dat:  null
+        [Op.or]:[{ dat : null},{ dat: '' }]
+        
     })
 
     const info = await getUserByCondition(index, size, query)
@@ -336,17 +336,17 @@ const addDepartment = async function (ctx) {
     } = ctx.request.body
 
     
-    const u = await addDepartInfo(fatherid, departname, departlevel, departorder, departdesc)
+    const result = await addDepartInfo(fatherid, departname, departlevel, departorder, departdesc)
 
     
-    if (u == true) {
+    if (result == true) {
         ctx.body = {
             data: "创建部门成功",
             statusCode: 200,
         }
     } else {
         ctx.body = {
-            data: "创建部门失败",
+            message: result,
             statusCode: 500,
         }
     }

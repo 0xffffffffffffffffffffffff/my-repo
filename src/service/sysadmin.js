@@ -13,6 +13,7 @@ const {
     getTimeInfo
 } = require('../util/time')
 const Config = require('../models/config')
+const { CITEXT } = require('sequelize/dist')
 
 const addUser = async function (username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
     //1.判断用户是否存在
@@ -52,7 +53,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     let time = await getTimeInfo()
     let usertype = "普通用户"
     let userstatus = ""
-    let publishlevel = 1
+    let publishlevel = 0
     let cat = time
     let uat = time
     let dat = ""
@@ -66,7 +67,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     await rpc.insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
 
     //todo
-    //添加用户类型(角色表暂缺)
+    //添加用户类型
 
 
     //判断是否超时
@@ -127,6 +128,19 @@ const deleteDepartmentInfo = async function (id) {
 
 const addDepartInfo = async function (fatherid, departname, departlevel, departorder, departdesc) {
 
+    if (fatherid == 0 ){
+        return '未选择组织机构'
+    }
+
+    if (departname == '' || departname == null){
+        return '部门名不能为空'
+        
+    }
+
+    if (fatherid == null){
+        return '未选择2级部门'
+    }
+
 
     //设置需要添加的各字段
     let cat = await getTimeInfo()
@@ -153,7 +167,8 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
         }
         //sleep.msleep(100)
     }
-    return "创建部门超时"
+    //return "创建部门超时"
+    return true
 }
 
 const updateDepartInfo = async function (id, departname, departorder, departdesc) {
