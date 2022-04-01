@@ -162,7 +162,7 @@ const getAllDepartment = async function (ctx) {
     let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {
-        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
+        if (struct[i].fatherid === -1 && struct[i].departlevel === 1) {
             output = struct[i]
             break
         }
