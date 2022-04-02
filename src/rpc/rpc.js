@@ -710,16 +710,15 @@ const main = async function (params) {
     try {
         const block1 = await rpc.getBlock(1)
         info('rpc 连接成功')
+        try {
+            const contract = await getContract('sfm')
+            info(`${contract.account_name} 合约已部署`)
+        } catch (e) {
+            info('rpc 初始化...')
+            await init()
+        }
     } catch (e) {
         error('rpc 连接失败', e)
-    }
-
-    try {
-        const contract = await getContract('sfm')
-        info(`${contract.account_name} 合约已部署`)
-    } catch (e) {
-        info('rpc 初始化...')
-        await init()
     }
 }
 
@@ -738,13 +737,14 @@ const init = async function (params) {
 }
 
 const initData = async function () {
-    await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 1, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
     // await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
+    await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 1, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
     await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 1, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
     await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
     await insertUserData(4, "0000004", "zhangsan04", "0000004", "$2a$10$nO9WfVZiec5PXyOzA.66ceNWZsq9U3JeUWwkm5rpEMRzQTZaYT/gK", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
     await insertUserData(5, "0000005", "zhangsan05", "0000005", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 1, "sysadmin", "2", "jimi", 2, 2, "", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 1, "sysadmin", "2", "jimi", 2, 2, "", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 1, "secadmin", "2", "jimi", 2, 2, "", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
     await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
     await insertDeptData(1, 0, 2, "submain", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
     await insertDeptData(2, 0, 2, "submain2", "node:ceshi", 3, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
@@ -767,7 +767,6 @@ const initData = async function () {
     await insertCasbData("g", "0000001", "yuangong", "", "", "", 1)
     await insertCasbData("g", "0000002", "yuangong", "", "", "", 1)
     await insertCasbData("g", "0000003", "yuangong", "", "", "", 1)
-    // await insertPerData(1, Date.now().toString(), Date.now().toString(), "", "")   
 }
 
 module.exports = {

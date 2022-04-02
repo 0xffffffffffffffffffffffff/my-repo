@@ -62,7 +62,7 @@ const {
 
 
 const {
-    getAllUserConfig
+    getAllGlobalConfig
 } = require('../service/globalconfig')
 
 const {
@@ -112,7 +112,7 @@ const userLogin = async function (ctx) {
 
     //全局配置验证
     //获取全局配置(只有一条数据，所以id是1)
-    const global_config = await getAllUserConfig()
+    const global_config = await getAllGlobalConfig()
     // console.log('u.loginfailures', u.loginfailures)
     // console.log('global_config[0].pwdnum', global_config[0].pwdnum)
     if (u.loginfailures > global_config[0].pwdnum) {
@@ -206,6 +206,7 @@ const userLogin = async function (ctx) {
     }
 
     const config = getYamlConfig()
+
     if (config.log.needLog && config.log.userLogin) {
         insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
     }
