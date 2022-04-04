@@ -26,7 +26,7 @@ const {
 } = require('../service/syslog')
 
 const {
-    getAllUserConfig,
+    getAllGlobalConfig,
     updateConfig,
     updateGlobalSendFileSetting
 } = require('../service/globalconfig')
@@ -210,7 +210,7 @@ const getSyslogList = async function (ctx) {
 //获取全局配置（用户管理-认证设置）
 const getGlobalConfig = async function (ctx) {
 
-    const info = await getAllUserConfig()
+    const info = await getAllGlobalConfig()
     ctx.body = {
         data: info,
         statusCode: 200,
@@ -222,11 +222,9 @@ const getGlobalConfig = async function (ctx) {
 const updateGlobalConfig = async function (ctx) {
 
     const {
-        id, pwdlen, pwdnum, pwdvp
+        pwdlen, pwdnum, pwdvp
     } = ctx.request.body
-
-    const u = await updateConfig(id, pwdlen, pwdnum, pwdvp)
-
+    const u = await updateConfig(pwdlen, pwdnum, pwdvp)
 
     ctx.body = {
         data: "更新全局配置成功",
@@ -338,9 +336,7 @@ const userFileSendSetting = async function (ctx) {
         return
     }
 
-
     const u = await updateGlobalSendFileSetting(usersf, defaultcu, userrf)
-
 
     ctx.body = {
         data: "更新全局文件配置成功",

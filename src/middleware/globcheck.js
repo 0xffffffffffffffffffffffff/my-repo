@@ -1,5 +1,5 @@
 const {
-    getAllUserConfig
+    getAllGlobalConfig
 } = require('../service/globalconfig')
 
 const {
@@ -68,7 +68,7 @@ const checkGlobPermission = async function(){
     //await checkDepartmentPermission()
     let query = {}
     //获取config表数据（只有一条）
-    const info = await getAllUserConfig()
+    const info = await getAllGlobalConfig()
     //usersf为用户可发送文件字段 //open为允许，close为禁止
     let user_send_file = info[0].usersf
 
