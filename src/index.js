@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 const Koa = require('koa')
 const app = new Koa()
-// const bodyParser = require('koa-bodyparser')
 const bodyParser = require('koa-body')
 const catchError = require('./middleware/catchError')
 const router = require('./routers/index')
@@ -25,6 +24,6 @@ app.use(router.allowedMethods())
 const PORT = 8000
 app.listen(PORT)
 
-// rpc.main()
+rpc.main() // 重启sfm-server无需取消注释
 
 info('server is started at ' + PORT)

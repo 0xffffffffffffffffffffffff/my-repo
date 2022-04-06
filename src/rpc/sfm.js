@@ -3,7 +3,7 @@ exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,u
     var key = users.get_primary_key();
     trans.send_inline("sfm","recvuser", {
                 id: key,
-                uuid: uuid,
+                uuid: key,
                 username: username,
                 useraccount: useraccount,
                 userpassword: userpassword,

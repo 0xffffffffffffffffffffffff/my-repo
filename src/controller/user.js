@@ -134,9 +134,6 @@ const userLogin = async function (ctx) {
     }
 
 
-    console.log('输入的密码',userpassword)
-    console.log('用户密码',u.userpassword)
-    console.log('验证结果',bcrypt.compareSync(userpassword, u.userpassword))
 
     //登录验证
     if (!bcrypt.compareSync(userpassword, u.userpassword)) {
@@ -755,7 +752,7 @@ const getAllDepartment = async function (ctx) {
     let output = {}
     //找到一级部门
     for (let i = 0; i < len; i++) {
-        if (struct[i].fatherid === 0 && struct[i].departlevel === 1) {
+        if (struct[i].fatherid === -1 && struct[i].departlevel === 1) {
             output = struct[i]
             break
         }

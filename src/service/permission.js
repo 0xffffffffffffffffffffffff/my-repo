@@ -13,8 +13,6 @@ const getOnePermission = async function (permission) {
     return result
 }
 
-
-
 module.exports = {
     selectOnePermissionByPath,
     getOnePermission

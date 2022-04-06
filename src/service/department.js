@@ -37,8 +37,6 @@ const getDepartmentByID = async function (id) {
 }
 
 
-
-
 const updateDepartmentFileSetting = async function (departmentid, usersendfile, userviewfile) {
            
     //查询部门是否存在
@@ -53,39 +51,27 @@ const updateDepartmentFileSetting = async function (departmentid, usersendfile, 
     //部门等级为1时，更新所有部门
     //部门等级为2时，先更新选中部门，再更新子部门
     if (depart.departlevel == 3) {
-        depart.update({
-            usersendfile,
-            userviewfile,
-            uat
-        })
+        // id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department) {
+        await rpc.updateDeptData(depart.id, -1, -1, "", "", -1, "", "", uat, "", usersendfile, userviewfile, "", "")
         return "成功"
 
     } else if (depart.departlevel == 1) {
         const Op = Sequelize
         let alldepart = await Department.findAll({ where: { [Op.or]:[{dat: null},{dat: ''}] } })
-        for (let i = 0; i < alldepart.length; i++) {
-            alldepart[i].update({
-                usersendfile,
-                userviewfile,
-                uat
-            })
+        for (let i = 0; i < alldepart.length; i++) {    
+            // id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department) {
+            await rpc.updateDeptData(alldepart[i].id, -1, -1, "", "", -1, "", "", uat, "", usersendfile, userviewfile, "", "")
         }
         return "成功"
 
     } else {
-        depart.update({
-            usersendfile,
-            userviewfile,
-            uat
-        })
+        // id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department) {
+        await rpc.updateDeptData(depart.id, -1, -1, "", "", -1, "", "", uat, "", usersendfile, userviewfile, "", "")
 
         let childdepart = await Department.findAll({ where: { fatherid: departmentid, [Op.or]: [{ dat: null }, { dat: '' }] } })
         for (let j = 0; j < childdepart.length; j++) {
-            childdepart[j].update({
-                usersendfile,
-                userviewfile,
-                uat
-            })
+            // id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department) {
+            await rpc.updateDeptData(childdepart[j].id, -1, -1, "", "", -1, "", "", uat, "", usersendfile, userviewfile, "", "")
         }
 
         return "成功"
