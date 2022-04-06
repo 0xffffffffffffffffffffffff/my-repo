@@ -308,7 +308,7 @@ const exportExcel = async function (user, date, filePath) {
 const updateUserPassword = async function (useraccount, userpassword, newpassword) {
 
     //1.获取全局配置(只有一条数据，所以id是1)
-    let config = await Config.findOne({ where: { id: 1 } })
+    let config = await Config.findOne({ where: { id: 0 } })
     console.log("配置文件", config)
 
     //2.全局配置验证（新密码不小于PwdLen）
