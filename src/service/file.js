@@ -117,6 +117,21 @@ const getFilesInfoByConditionPage = async function (searchindex, searchsize, typ
     return result
 }
 
+//删除文件（仅更新deletedat字段）
+const deleteFile = async function (file,userid) {
+    let dat = await getTimeInfo()
+    rpc.updateFileData(file.id, file.cat, file.uat, dat, file.ipfshash, file.userid, file.filename, file.size, file.type, file.uploaddate, file.classification, file.version, file.sendrecords, file.puslishrecords, file.filefrom, file.elements, file.count)
+    
+    //用户已被删除，故不需要过滤dat字段
+    user =  await User.findOne({ where: { userid } })
+    //删除文件后,更新用户空间文件大小
+    let userspace = user.userspace + file.size
+    let uat = await getTimeInfo()   
+    rpc.updateUserData(userid, user.uuid, user.username, user.useraccount, user.userpassword, user.departmentid, user.usertype, user.userstatus, user.userconfidentiality, user.publishlevel, user.userorder, user.userip, userspace, user.usertotalspace, user.loginfailures, user.uppasstime, user.cat, uat, user.dat, user.roles, user.salt)
+       
+    
+}
+
 module.exports = {
     getFileAll,
     getFileIdByFileName,
@@ -130,4 +145,5 @@ module.exports = {
     downIpfs,
     getFilesInfoByConditionPage,
     getFilesPageByFileName,
+    deleteFile
 }

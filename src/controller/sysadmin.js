@@ -21,6 +21,10 @@ const {
     updateUserPassword
 } = require('../service/user')
 
+const {
+    getFilesPageByUserID,
+    deleteFile
+} = require('../service/file')
 
 const Department = require('../models/department')
 
@@ -108,8 +112,21 @@ const updateUsersInfo = async function (ctx) {
 const deleteUserInfo = async function (ctx) {
     //const {id} = ctx.params
     const { id } = ctx.request.query
-    
+     
     const u = await deleteUser(id)
+
+    //通过用户id找到文件(user.id = file.userid)
+    const file = await getFilesPageByUserID(id)
+    console.log(file[0].id)
+
+    //删除用户的同时软删除文件
+    for (let i = 0; i < file.length; i++){
+        //let fileid = file[i].id
+        const result = await deleteFile(file[i], id)
+
+    }
+
+    
 
 
     ctx.body = {
