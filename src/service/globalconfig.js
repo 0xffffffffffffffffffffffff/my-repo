@@ -2,30 +2,34 @@ const Config = require('../models/config')
 const { updateConfigData } = require('../rpc/rpc')
 //const { Sequelize} = require('sequelize')
 
-const getAllUserConfig = async function () {
+const getAllGlobalConfig = async function () {
     const result = await Config.findAll()
     return result
 }
 
 
 
-const updateConfig = async function (id, pwdlen, pwdnum, pwdvp) {
+const updateConfig = async function (pwdlen, pwdnum, pwdvp) {
+    let id = 0
     // id, pwdlen, pwdnum, pwdvp, validityst, usersf, defaultcu, userrf, filemvp, usermc, filemc, sendal, publishal
-    await updateConfigData(1, pwdlen, pwdnum, pwdvp, "", "", "", "", -1, "", "", -1, -1)
+    await updateConfigData(id, pwdlen, pwdnum, pwdvp, "", "", "", "", -1, "", "", -1, -1)
     return "成功"
 }
 
 
 const updateGlobalSendFileSetting = async function (usersf, defaultcu, userrf) {
-    let id = 1
+    let id = 0
+    usersf = usersf != null ? usersf : ""
+    defaultcu = defaultcu != null ? defaultcu : ""
+    userrf = userrf != null ? userrf : ""
     // id, pwdlen, pwdnum, pwdvp, validityst, usersf, defaultcu, userrf, filemvp, usermc, filemc, sendal, publishal
-    await updateConfigData(1, -1, -1, -1, "", usersf, defaultcu, userrf, -1, "", "", -1, -1)
+    await updateConfigData(id, -1, -1, -1, "", usersf, defaultcu, userrf, -1, "", "", -1, -1)
 }
 
 
 
 module.exports = {
-    getAllUserConfig,
+    getAllGlobalConfig,
     updateConfig,
     updateGlobalSendFileSetting
 }
