@@ -3,6 +3,8 @@ const { Sequelize, DataTypes } = require('sequelize')
 const {
     getTimeInfo
 } = require('../util/time')
+const rpc = require('../rpc/rpc')
+
 
 const getDepartAll = async function () {
     const { Op } = Sequelize
@@ -38,7 +40,15 @@ const getDepartmentByID = async function (id) {
 
 
 const updateDepartmentFileSetting = async function (departmentid, usersendfile, userviewfile) {
-           
+
+    console.log('updatedepartment', departmentid, usersendfile, userviewfile)
+    if (usersendfile == null) {
+        usersendfile = ''
+    }
+    if (userviewfile == null) {
+        userviewfile = ''
+    }   
+    const { Op } = Sequelize
     //查询部门是否存在
     let depart = await Department.findOne({ where: { id : departmentid, [Op.or]: [{ dat: null }, { dat: '' }]} })
     if (depart == null){

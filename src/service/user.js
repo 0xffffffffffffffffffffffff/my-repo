@@ -132,7 +132,7 @@ const getUserInfoByCondition = async function (index, size, query, departname) {
             where: {
                 [Op.and]: [
                     query,
-                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }, { useraccount: 'auditor' }] } }
                 ]
             },
             include: [{
@@ -155,7 +155,7 @@ const getUserInfoByCondition = async function (index, size, query, departname) {
             where: {
                 [Op.and]: [
                     query,
-                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }, { useraccount: 'auditor' }] } }
                 ]
             },
             include: [{
@@ -185,7 +185,7 @@ const getUserInfoByConditionPage = async function (index, size, query, departnam
             where: {
                 [Op.and]: [
                     query,
-                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }, { useraccount: 'auditor' }] } },
                 ]
             }
             ,
@@ -214,7 +214,7 @@ const getUserInfoByConditionPage = async function (index, size, query, departnam
             where: {
                 [Op.and]: [
                     query,
-                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } }
+                    { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }, { useraccount: 'auditor' }] } }
                 ]
             }
             ,
@@ -253,7 +253,7 @@ const getAllUserExceptAdmin = async function () {
     const result = await User.findAll({
         where: {
             [Op.and]: [
-                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
+                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }, { useraccount: 'auditor' }] } },
                 { [Op.or]: [{ dat: "" }, { dat: null }] }
             ]
         },
@@ -356,7 +356,7 @@ const getExceptionUsers = async function () {
     const result = await User.findAll({
         where: {
             [Op.and]: [
-                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }] } },
+                { [Op.not]: { [Op.or]: [{ useraccount: 'sysadmin' }, { useraccount: 'secadmin' }, { useraccount: 'auditor' }] } },
                 { [Op.or]: [{ dat: "" }, { dat: null }] },
                 { userstatus: "异常" }
             ]
@@ -385,7 +385,6 @@ const removeException = async function (useraccount) {
 
 const updateUserSpace = async function (useraccount, usertotalspace) {
     let user = await User.findOne({ where: { useraccount } })
-    console.log('user, user.id', user, user.id)
     await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, usertotalspace, -1, "", "", "", "", "", "")
     return true
 }
@@ -574,9 +573,11 @@ const getAdminIP = async function () {
     })
     let auditor_ip = auditor.userip == null ? "" : auditor.userip
 
-
-    let result = { "sys_admin": `${sysadmin_ip}`, "sec_admin": `${secadmin_ip}`, "auditor": `${auditor_ip}` }
-
+    let result = {
+        sys_admin: sysadmin_ip,
+        sec_admin: secadmin_ip,
+        auditor: auditor_ip
+    }
     return result
 
 }
