@@ -70,3 +70,31 @@ const casbinTest1 = async function () {
 
 // 执行函数
 casbinTest1()
+
+/*
+[request_definition]
+r = sub, obj, act
+
+[policy_definition]
+p = sub, obj, act, eft
+
+[role_definition]
+g = _, _
+
+[policy_effect]
+e = some(where (p.eft == allow)) && !some(where (p.eft == deny))
+
+[matchers]
+m = g(r.sub, p.sub) && keyMatch(r.obj, p.obj) && regexMatch(r.act, p.act)
+
+await insertCasbData("p", "普通用户", "/sfm/user/*", "GET", "allow", "", 1)
+await insertCasbData("p", "普通用户", "/sfm/user/*", "POST", "allow", "", 1)
+await insertCasbData("p", "领导", "/sfm/user/*", "GET", "allow", "", 1)
+await insertCasbData("p", "领导", "/sfm/user/*", "POST", "allow", "", 1)
+await insertCasbData("p", "0000002", "/sfm/user/filesend", "POST", "deny", "", 1)
+await insertCasbData("g", "0000001", "领导", "", "", "", 1)
+await insertCasbData("g", "0000002", "普通用户", "", "", "", 1)
+await insertCasbData("g", "0000003", "普通用户", "", "", "", 1)
+await insertCasbData("g", "0000004", "普通用户", "", "", "", 1)
+await insertCasbData("g", "0000005", "普通用户", "", "", "", 1)
+*/
