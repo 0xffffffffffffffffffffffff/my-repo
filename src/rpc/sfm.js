@@ -1,7 +1,7 @@
 exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
     var users = db.users(action.account, action.account);
     var key = users.get_primary_key();
-    trans.send_inline("sfm","recvuser", {
+    trans.send_inline("testnetbppa1","recvuser", {
                 id: key,
                 uuid: key,
                 username: username,
@@ -80,7 +80,7 @@ exports.destoryuser = (id) => {
 exports.emplacedept = (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) => {
     var depts = db.depts(action.account, action.account);
     var key = depts.get_primary_key();
-    trans.send_inline("sfm","recvdept", {
+    trans.send_inline("testnetbppa1","recvdept", {
                 id: key,
                 fatherid: fatherid,
                 departlevel: departlevel,
@@ -146,7 +146,7 @@ exports.destorydept = (id) => {
 exports.emplacefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) => {
     var files = db.files(action.account, action.account);
     var key = files.get_primary_key();
-    trans.send_inline("sfm","recvfile", {
+    trans.send_inline("testnetbppa1","recvfile", {
                 id: key,
                 cat: cat,
                 uat: uat,
@@ -218,7 +218,7 @@ exports.destoryfile = (id) => {
 exports.emplaceper = (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) => {
     var permissions = db.permissions(action.account, action.account);
     var key = permissions.get_primary_key();
-    trans.send_inline("sfm","recvper", {
+    trans.send_inline("testnetbppa1","recvper", {
                 id: key,
                 cat: cat,
                 uat: uat,
@@ -278,7 +278,7 @@ exports.destoryper = (id) => {
 exports.emplacepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => {
     var pubs = db.pubs(action.account, action.account);
     var key = pubs.get_primary_key();
-    trans.send_inline("sfm","recvpub", {
+    trans.send_inline("testnetbppa1","recvpub", {
                 id: key,
                 fileid: fileid,
                 userid: userid,
@@ -370,7 +370,7 @@ exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,stat
 
     var sends = db.sends(action.account, action.account);
     var key = sends.get_primary_key();
-    trans.send_inline("sfm","recvsend", {
+    trans.send_inline("testnetbppa1","recvsend", {
                 id: key,
                 fileid: fileid,
                 userid: userid,
@@ -451,7 +451,7 @@ exports.destorysend = (id) => {
 exports.emplacewelog = (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) => {
     var welogs = db.welogs(action.account, action.account);
     var key = welogs.get_primary_key();
-    trans.send_inline("sfm","recvwelog", {
+    trans.send_inline("testnetbppa1","recvwelog", {
                 id: key,
                 useraccount: useraccount,
                 username: username,
@@ -481,7 +481,7 @@ exports.recvwelog = (id,useraccount,username,loginip,acttime,act,description,res
 exports.emplaceconf = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => {
     var configs = db.configs(action.account, action.account);
     var key = configs.get_primary_key();
-    trans.send_inline("sfm","recvconfig", {
+    trans.send_inline("testnetbppa1","recvconfig", {
                 id: key,
                 pwdlen: pwdlen,
                 pwdnum: pwdnum,
@@ -541,7 +541,7 @@ exports.emplacerole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,use
     var roles = db.roles(action.account, action.account);
     var key = roles.get_primary_key();
     //console.log('role#', key, ' created');
-    trans.send_inline("sfm","recvrole", {
+    trans.send_inline("testnetbppa1","recvrole", {
        id: key,
        cat: cat,
        uat: uat,
@@ -595,7 +595,7 @@ exports.updaterole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,user
 exports.emplacecasb = (ptype,v0,v1,v2,v3,v4,v5) => {
     var casbinrules = db.casbinrules(action.account, action.account);
     var key = casbinrules.get_primary_key();
-    trans.send_inline("sfm","recvcasb", {
+    trans.send_inline("testnetbppa1","recvcasb", {
                 v5: key,
                 ptype: ptype,
                 v0: v0,
