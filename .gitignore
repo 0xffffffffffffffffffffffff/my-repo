@@ -108,3 +108,5 @@ db/*.db
 db/data*
 db/SFM.*
 db/start_fibos/
+db/core
+db/CORE
