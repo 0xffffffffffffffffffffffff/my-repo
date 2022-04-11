@@ -13,7 +13,6 @@ const {
     getTimeInfo
 } = require('../util/time')
 const Config = require('../models/config')
-const { CITEXT } = require('sequelize/dist')
 
 const addUser = async function (username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
     //1.判断用户是否存在

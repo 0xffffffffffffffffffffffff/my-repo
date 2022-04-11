@@ -1,36 +1,62 @@
-# sfm-server
+# 安全文件管理系统 server + tracker部分
 
-## 项目目录
-`db`：数据库及SQL脚本
+## 启动项目
 
-`src`：
-- `models`：模型与数据库的表一一对应
-- `service`：封装`model`，实现对数据的增删查改等操作
-- `controller`：封装`service`，处理业务逻辑
-- `routers`：路由处理
-- `middleware`：中间件，进行身份认证等
-
-## 项目运行
-
-0. 确保已安装`sqlite3`、`Node.js`
-1. 快速开始
+0. 确保已安装`fibos`、`Node.js`
+1. 安装 server 依赖
     ```
     npm install
+    ```
+2. 安装 tracker 依赖
+    ```
+    cd tracker/
+    fibos --install
+    ```
+3. 启动 tracker
+    ```
+    npm run tracker
+    ```
+4. 启动 server
+    ```
     npm run start
     ```
-## RPC更新后的项目运行
-0. 确保已经安装 `sfm-fibos` 和 `sfm-server`在同一级目录
-1. `sfm-fibos`需安装相应的依赖，具体可以查询<https://github.com/dfpp/sfm-fibos>
-2. `sfm-server`通过npm安装相关以依赖，
+
+## 重启项目
+0. 清空 fibos 链上数据 （在 sfm-fibos 目录下）
     ```
-    su  //进入root
-    npm install
-    npm install sqlite3
-    npm install sleep
+    npm run fibos:clear
     ```
-3. 先进入`sfm-fibos/fibos`输入命令`sudo fibos start_fibos/node.js`启动fibos
-4. 再另一个终端中进入`sfm-server/db`输入命令`sudo fibos ../../sfm-fibos/fibos/tracker/index.js`启动tracker
-5. 在`sfm-server`目录下通过 `npm run start`启动本项目
+1. 清空 tracker 链下数据（在 sfm-server 目录下）
+    ```
+    npm run tracker:clear
+    ```
+2. 启动 tracker
+    ```
+    npm run tracker
+    ```
+3. 启动 server
+    ```
+    npm run start
+    ```
+
+## 项目目录
+
+```
+fibos-server/
+    ├── db                          // 数据库及SQL脚本
+    ├── src                         
+    │   ├── controller              // 封装`service`，处理业务逻辑
+    │   ├── middleware              // 中间件，进行身份认证、权限检测等
+    │   ├── service                 // 封装`model`，实现对数据的增删查改等操作
+    │   ├── models                  // 模型与数据库的表一一对应
+    │   ├── routers                 // 路由处理
+    │   ├── rpc                     // fibos rpc文件
+    │   └── util                    // 工具方法
+    └── tracker                     // fibos tracker
+        ├── defs                    // fibos 链下数据库表结构
+        └── hooks                   // hook fibos 事件
+```
+
 
 ## 提交过程
 
