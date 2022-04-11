@@ -2,24 +2,24 @@ let tracker;
 module.exports = (tr) => {
     tracker = tr;
     return {
-        "sfm/recvuser": (db, messages) => {
+        "testnetbppa1/recvuser": (db, messages) => {
             console.info("recvuser")
             let user = db.models.user;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvuser` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvuser` !== `${m.act.account}/${m.act.name}`) return;
                     user.createSync(m.act.data);
                 });
             } catch (e) {
                 console.error("user emplace Error:", e);
             }
         },
-        "sfm/updateuser": (db, messages) => {
+        "testnetbppa1/updateuser": (db, messages) => {
             console.info("updateuser")
             let user = db.models.user;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/updateuser` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updateuser` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = user.getSync(m.act.data.id);
                     if(m.act.data.uuid!="")temp.uuid =m.act.data.uuid;
                     if(m.act.data.username!="")temp.username =m.act.data.username;
@@ -47,12 +47,12 @@ module.exports = (tr) => {
                 console.error("user update Error:", e);
             }
         },
-        "sfm/recvdept": (db, messages) => {
+        "testnetbppa1/recvdept": (db, messages) => {
             console.error("recvdept")
             let dept = db.models.dept;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvdept` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvdept` !== `${m.act.account}/${m.act.name}`) return;
                     dept.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
@@ -60,12 +60,12 @@ module.exports = (tr) => {
                 console.error("dept emplace Error:", e);
             }
         },
-        "sfm/updatedept": (db, messages) => {
+        "testnetbppa1/updatedept": (db, messages) => {
             console.error("updatedept")
             let dept = db.models.dept;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/updatedept` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updatedept` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = dept.getSync(m.act.data.id);
                     if(m.act.data.fatherid!=-1)temp.fatherid=m.act.data.fatherid;
                     if(m.act.data.departlevel!=-1)temp.departlevel=m.act.data.departlevel;
@@ -88,24 +88,24 @@ module.exports = (tr) => {
                 console.error("dept update Error:", e);
             }
         },
-        "sfm/recvfile":(db,messages) => {
+        "testnetbppa1/recvfile":(db,messages) => {
             console.error("recvfile")
             let file = db.models.file;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvfile` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvfile` !== `${m.act.account}/${m.act.name}`) return;
                     file.createSync(m.act.data);
                 });
             } catch (e) {
                 console.error("file emplace Error:", e);
             }
         },
-        "sfm/updatefile":(db,messages) => {
+        "testnetbppa1/updatefile":(db,messages) => {
             console.error("updatefile")
             let file = db.models.file;
             try {
                     messages.forEach((m) => {
-                    if (`sfm/updatefile` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updatefile` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = file.getSync(m.act.data.id);
                     if(m.act.data.cat!="")temp.cat=m.act.data.cat;
                     if(m.act.data.uat!="")temp.uat=m.act.data.uat;
@@ -129,12 +129,12 @@ module.exports = (tr) => {
                             console.error("file update Error:", e);
                     }
         },
-        "sfm/recvper":(db,messages) => {
+        "testnetbppa1/recvper":(db,messages) => {
             console.error("recvper")
             let permission = db.models.permission;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvper` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvper` !== `${m.act.account}/${m.act.name}`) return;
                     permission.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
@@ -142,12 +142,12 @@ module.exports = (tr) => {
                 console.error("permission emplace Error:", e);
             }
         },
-        "sfm/updateper":(db,messages) => {
+        "testnetbppa1/updateper":(db,messages) => {
             console.error("updatepermission")
             let permission = db.models.permission;
             try {
                     messages.forEach((m) => {
-                    if (`sfm/updateper` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updateper` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = permission.getSync(m.act.data.id);
                     if(m.act.data.cat!="")temp.cat=m.act.data.cat;
                     if(m.act.data.uat!="")temp.uat=m.act.data.uat;
@@ -165,12 +165,12 @@ module.exports = (tr) => {
                             console.error("permission update Error:", e);
                     }
         },
-        "sfm/recvpub":(db,messages) => {
+        "testnetbppa1/recvpub":(db,messages) => {
             console.error("recvpub")
             let pub = db.models.pub;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvpub` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvpub` !== `${m.act.account}/${m.act.name}`) return;
                     pub.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
@@ -178,12 +178,12 @@ module.exports = (tr) => {
                 console.error("pub emplace Error:", e);
             }
         },
-        "sfm/updatepub":(db,messages) => {
+        "testnetbppa1/updatepub":(db,messages) => {
             console.error("updatepub")
             let pub = db.models.pub;
             try {
                        messages.forEach((m) => {
-                    if (`sfm/updatepub` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updatepub` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = pub.getSync(m.act.data.id);
                     if(m.act.data.fileid!=-1)temp.fileid=m.act.data.fileid;
                     if(m.act.data.userid!=-1)temp.userid=m.act.data.userid;
@@ -209,13 +209,13 @@ module.exports = (tr) => {
                             console.error("pub update Error:", e);
                     }
         },
-        "sfm/recvsend":(db,messages) => {
+        "testnetbppa1/recvsend":(db,messages) => {
             console.error("recvsend")
     
             let send = db.models.send;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvsend` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvsend` !== `${m.act.account}/${m.act.name}`) return;
                     send.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
@@ -224,12 +224,12 @@ module.exports = (tr) => {
             }
     
         },
-        "sfm/updatesend":(db,messages) => {
+        "testnetbppa1/updatesend":(db,messages) => {
             console.error("updatesend")
             let send = db.models.send;
             try {
                     messages.forEach((m) => {
-                    if (`sfm/updatesend` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updatesend` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = send.getSync(m.act.data.id);
                     if(m.act.data.fileid!=-1)temp.fileid=m.act.data.fileid;
                     if(m.act.data.userid!=-1)temp.userid=m.act.data.userid;
@@ -255,12 +255,12 @@ module.exports = (tr) => {
                             console.error("send update Error:", e);
                     }
     	},
-    	"sfm/recvwelog": (db, messages) => {
+    	"testnetbppa1/recvwelog": (db, messages) => {
             console.info("recvwelog")
             let welog = db.models.welog;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvwelog` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvwelog` !== `${m.act.account}/${m.act.name}`) return;
                     welog.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
@@ -268,12 +268,12 @@ module.exports = (tr) => {
                 console.error("welog emplace Error:", e);
             }
         },
-        "sfm/recvconfig": (db, messages) => {
+        "testnetbppa1/recvconfig": (db, messages) => {
             console.error("recvconfig")
             let config = db.models.config;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvconfig` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvconfig` !== `${m.act.account}/${m.act.name}`) return;
                     config.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
@@ -281,12 +281,12 @@ module.exports = (tr) => {
                 console.error("config emplace Error:", e);
             }
         },
-        "sfm/updateconfig":(db,messages) => {
+        "testnetbppa1/updateconfig":(db,messages) => {
             console.error("updateconfig")
             let config = db.models.config;
             try {
                     messages.forEach((m) => {
-                    if (`sfm/updateconfig` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updateconfig` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = config.getSync(m.act.data.id);
                     if(m.act.data.pwdlen!=-1)temp.pwdlen=m.act.data.pwdlen;
                     if(m.act.data.pwdnum!=-1)temp.pwdnum=m.act.data.pwdnum;
@@ -308,12 +308,12 @@ module.exports = (tr) => {
                             console.error("config update Error:", e);
                     }
     	},
-        "sfm/recvrole": (db, messages) => {
+        "testnetbppa1/recvrole": (db, messages) => {
             console.error("recvrole")
             let role = db.models.role;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvrole` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvrole` !== `${m.act.account}/${m.act.name}`) return;
                     role.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
@@ -321,12 +321,12 @@ module.exports = (tr) => {
                 console.error("role emplace Error:", e);
             }
         },
-        "sfm/updaterole":(db,messages) => {
+        "testnetbppa1/updaterole":(db,messages) => {
             console.error("updaterole")
             let role = db.models.role;
             try {
                     messages.forEach((m) => {
-                    if (`sfm/updaterole` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updaterole` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = role.getSync(m.act.data.id);
                     if(m.act.data.cat!="")temp.cat=m.act.data.cat;
                     if(m.act.data.uat!="")temp.uat=m.act.data.uat;
@@ -345,12 +345,12 @@ module.exports = (tr) => {
                             console.error("role update Error:", e);
                     }
     	},
-        "sfm/recvcasb": (db, messages) => {
+        "testnetbppa1/recvcasb": (db, messages) => {
             console.error("recvcasb")
             let casbin_rule = db.models.casbin_rule;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/recvcasb` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/recvcasb` !== `${m.act.account}/${m.act.name}`) return;
                     //casbin_rule.createSync(m.act.data);
                     db.driver.execQuerySync(`insert into casbin_rule (\`v5\`,\`p_type\`,\`v0\`,\`v1\`,\`v2\`,\`v3\`,\`v4\`,\`id\`) values ("${m.act.data.v5}","${m.act.data.ptype}","${m.act.data.v0}","${m.act.data.v1}","${m.act.data.v2}","${m.act.data.v3}","${m.act.data.v4}","${m.act.data.v5}")`);
                     console.log(m.act.data);
@@ -360,12 +360,12 @@ module.exports = (tr) => {
             }
         },
         
-        "sfm/updatecasb": (db, messages) => {
+        "testnetbppa1/updatecasb": (db, messages) => {
             console.error("updatecasb")
             let casbin_rule = db.models.casbin_rule;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/updatecasb` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/updatecasb` !== `${m.act.account}/${m.act.name}`) return;
                     let temp = casbin_rule.getSync(m.act.data.v5);
                     if(m.act.data.ptype!="")temp.p_type =m.act.data.ptype;
                     if(m.act.data.v0!="")temp.v0 =m.act.data.v0;
@@ -380,12 +380,12 @@ module.exports = (tr) => {
             }
         },
         
-        "sfm/destorycasb": (db, messages) => {
+        "testnetbppa1/destorycasb": (db, messages) => {
             console.error("destorycasb")
             let casbin_rule = db.models.casbin_rule;
             try {
                 messages.forEach((m) => {
-                    if (`sfm/destorycasb` !== `${m.act.account}/${m.act.name}`) return;
+                    if (`testnetbppa1/destorycasb` !== `${m.act.account}/${m.act.name}`) return;
                     db.driver.execQuerySync(`delete from casbin_rule where v5 = "${m.act.data.v5}" `); 
                 });
             } catch (e) {
