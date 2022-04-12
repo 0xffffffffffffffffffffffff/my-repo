@@ -25,7 +25,7 @@ fibos.load("producer");
 fibos.load("chain", {
 	"contracts-console": true,
 	"delete-all-blocks": true,
-	'genesis-json':'genesis.json'
+	//'genesis-json':'genesis.json'
 });
 
 fibos.load("chain_api");
