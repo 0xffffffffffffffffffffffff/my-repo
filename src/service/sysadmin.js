@@ -26,8 +26,8 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
         //console.log("账号位数不对")
         return "用户账号输入错误，必须为身份证"
     }
-    //3.部门名不能为空
-    if (departmentid == "" || departmentid == null) {
+    //3.部门名不能为空(===表示数据类型也必须相同)
+    if (departmentid === "" || userpassword === null) {
         //console.log("部门不能为空")
         return "部门不能为空"
     }
@@ -35,6 +35,12 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     if (userpassword == "" || userpassword == null) {
         userpassword = "1234567890"
     }
+
+    //5.用户密集不能为空
+    if (userconfidentiality == "" || userconfidentiality == null) {
+        return "用户密集不能为空"
+    }
+
 
 
 
