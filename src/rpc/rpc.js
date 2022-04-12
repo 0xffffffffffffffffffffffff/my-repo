@@ -30,8 +30,8 @@ const createAccount = async function (name) {
 }
 
 const contract = {
-    name: 'sfm',
-    sender: 'sfm',
+    name: 'testnetbppa1',
+    sender: 'testnetbppa1',
     code: fs.readFileSync(`${__dirname}/sfm.wasm`),
     abi: JSON.parse(fs.readFileSync(`${__dirname}/sfm.abi`, 'utf-8')),
 }
@@ -724,7 +724,7 @@ const main = async function (params) {
 
 const init = async function (params) {
     // 创建用户
-    await createAccount('sfm')
+    await createAccount('testnetbppa1')
 
     // 部署合约
     await deployContract()
