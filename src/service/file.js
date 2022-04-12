@@ -8,7 +8,11 @@ const util = require('../util/time')
 const ipfs = ipfsAPI({ host: 'localhost', port: '5001', protocol: 'http' })
 const fs = require('fs')
 const File = require('../models/file')
+const User = require('../models/user')
 
+const {
+    getTimeInfo
+} = require('../util/time')
 // select functions
 const getFileAll = async function () {
     return await File.findAll()
@@ -118,16 +122,14 @@ const getFilesInfoByConditionPage = async function (searchindex, searchsize, typ
 }
 
 //删除文件（仅更新deletedat字段）
-const deleteFile = async function (file,userid) {
+const deleteFile = async function (fileid,userid,user_space,file_size) {
     let dat = await getTimeInfo()
-    rpc.updateFileData(file.id, file.cat, file.uat, dat, file.ipfshash, file.userid, file.filename, file.size, file.type, file.uploaddate, file.classification, file.version, file.sendrecords, file.puslishrecords, file.filefrom, file.elements, file.count)
+    rpc.updateFileData(fileid, '', '', dat, '', -1, '', '', '', '', '', -1, '', '', '', '', -1)
     
-    //用户已被删除，故不需要过滤dat字段
-    user =  await User.findOne({ where: { userid } })
     //删除文件后,更新用户空间文件大小
-    let userspace = user.userspace + file.size
+    let userspace = user_space + file_size
     let uat = await getTimeInfo()   
-    rpc.updateUserData(userid, user.uuid, user.username, user.useraccount, user.userpassword, user.departmentid, user.usertype, user.userstatus, user.userconfidentiality, user.publishlevel, user.userorder, user.userip, userspace, user.usertotalspace, user.loginfailures, user.uppasstime, user.cat, uat, user.dat, user.roles, user.salt)
+    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, dat, "", "")
        
     
 }

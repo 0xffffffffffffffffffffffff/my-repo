@@ -18,7 +18,8 @@ const {
     getUserByCondition,
     getAllUserExceptAdmin,
     exportExcel,
-    updateUserPassword
+    updateUserPassword,
+    getUserByID
 } = require('../service/user')
 
 const {
@@ -110,24 +111,28 @@ const updateUsersInfo = async function (ctx) {
 
 // 删除用户
 const deleteUserInfo = async function (ctx) {
-    //const {id} = ctx.params
+    
     const { id } = ctx.request.query
+
+    const user = await getUserByID(id)
+    
      
     const u = await deleteUser(id)
 
     //通过用户id找到文件(user.id = file.userid)
     const file = await getFilesPageByUserID(id)
-    console.log(file[0].id)
 
-    //删除用户的同时软删除文件
-    for (let i = 0; i < file.length; i++){
-        //let fileid = file[i].id
-        const result = await deleteFile(file[i], id)
+    //通过用户id查找用户的剩余空间   
+    if (file.lenth != 0) {
+        //console.log(file[0].id)
+        //删除用户的同时软删除文件
+        for (let i = 0; i < file.length; i++) {
+            let fileid = file[i].id
+            const result = await deleteFile(fileid, id, user.userspace, file[i].size)
+
+        }
 
     }
-
-    
-
 
     ctx.body = {
         data: "删除用户成功",
