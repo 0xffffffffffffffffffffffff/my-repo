@@ -42,6 +42,10 @@ const getUserByAccount = async function (useraccount) {
     return await User.findOne({ where: { useraccount } })
 }
 
+const getUserByID = async function (id) {
+    return await User.findOne({ where: { id } })
+}
+
 // 获取发布权限，若有该部门发布权限则返回1否则为0
 const getPublishPermission = async function (useraccount, id) {
     const userres = await User.findOne({ where: { useraccount } })
@@ -605,6 +609,7 @@ const updateIP = async function (useraccount, userip) {
 module.exports = {
     getUsernameByAccount,
     getUserIdByAccount,
+    getUserByID,
     getUserInfo,
     getUserInfoByCondition,
     getPublishPermission,
