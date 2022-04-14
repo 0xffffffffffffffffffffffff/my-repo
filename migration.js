@@ -19,8 +19,8 @@ const testInfo = {
 const rpc = FIBOS(testInfo)
 
 const contract = {
-    name: 'sfm',
-    sender: 'sfm',
+    name: 'testnetbppa1',
+    sender: 'testnetbppa1',
     code: fs.readFileSync(`${__dirname}/src/rpc/sfm.wasm`),
     abi: JSON.parse(fs.readFileSync(`${__dirname}/src/rpc/sfm.abi`, 'utf-8')),
 }
