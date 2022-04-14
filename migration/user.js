@@ -6,7 +6,7 @@ const {
     runSQL
 } = require('./readmysql')
 
-//let userid = []
+let userid = []
 
 async function findDepartID(user,i,departid) {
     let departmentid
@@ -28,11 +28,11 @@ async function findDepartID(user,i,departid) {
 async function addUser(s2, departid){
     let user = await runSQL(s2)
     //console.log('输出',user)
-    console.log('一共几个用户',user.length)
-    console.log('第一个用户的用户名',user[0].user_name)
+    //console.log('一共几个用户',user.length)
+    //console.log('第一个用户的用户名',user[0].user_name)
     for (let i=0; i < user.length; i++){
-        console.log('第几轮循环',i)
-        console.log('用户id:',user[i].id)
+        //console.log('第几轮循环',i)
+        //console.log('用户id:',user[i].id)
         //id可能要重新生成
         let id = -1 //todo
         let uuid = i //todo
@@ -62,11 +62,11 @@ async function addUser(s2, departid){
 
         await insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
 
-        //userid.push(user[i].id)
+        userid.push(user[i].id)
     }
 
 
-    //connection.end()
+    return userid
 }
 
 module.exports = {

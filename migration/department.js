@@ -46,7 +46,7 @@ async function addDepart1(depart){
             //用一维数组记录原来MySQL的部门id
             departid.push(depart[i].id)
             console.log(departid)
-            return departid
+            //return departid
 
         }
     }
@@ -138,7 +138,7 @@ async function addDepartment(s1){
     //读取mysql所有部门信息
     let depart = await runSQL(s1)
     //先单独添加一级部门
-    let departid = await addDepart1(depart)
+    await addDepart1(depart)
     console.log('1级部门添加完成')
 
     await addDepart2(depart)
