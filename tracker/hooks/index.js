@@ -3,19 +3,18 @@ module.exports = (tr) => {
     tracker = tr;
     return {
         "testnetbppa1/recvuser": (db, messages) => {
-            console.info("recvuser")
             let user = db.models.user;
             try {
                 messages.forEach((m) => {
                     if (`testnetbppa1/recvuser` !== `${m.act.account}/${m.act.name}`) return;
                     user.createSync(m.act.data);
                 });
+                console.info("recvuser");
             } catch (e) {
                 console.error("user emplace Error:", e);
             }
         },
         "testnetbppa1/updateuser": (db, messages) => {
-            console.info("updateuser")
             let user = db.models.user;
             try {
                 messages.forEach((m) => {
@@ -43,12 +42,12 @@ module.exports = (tr) => {
                     if(m.act.data.salt!="")temp.salt=m.act.data.salt;
                     temp.saveSync(temp);
                 });
+                console.info("updateuser")
             } catch (e) {
                 console.error("user update Error:", e);
             }
         },
         "testnetbppa1/recvdept": (db, messages) => {
-            console.error("recvdept")
             let dept = db.models.dept;
             try {
                 messages.forEach((m) => {
@@ -56,12 +55,12 @@ module.exports = (tr) => {
                     dept.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
+                console.info("recvdept");
             } catch (e) {
                 console.error("dept emplace Error:", e);
             }
         },
         "testnetbppa1/updatedept": (db, messages) => {
-            console.error("updatedept")
             let dept = db.models.dept;
             try {
                 messages.forEach((m) => {
@@ -83,25 +82,24 @@ module.exports = (tr) => {
                     temp.saveSync(temp);
                     //console.log(temp);
                 });
-
+                console.info("updatedept");
             } catch (e) {
                 console.error("dept update Error:", e);
             }
         },
         "testnetbppa1/recvfile":(db,messages) => {
-            console.error("recvfile")
             let file = db.models.file;
             try {
                 messages.forEach((m) => {
                     if (`testnetbppa1/recvfile` !== `${m.act.account}/${m.act.name}`) return;
                     file.createSync(m.act.data);
                 });
+                console.info("recvfile");
             } catch (e) {
                 console.error("file emplace Error:", e);
             }
         },
         "testnetbppa1/updatefile":(db,messages) => {
-            console.error("updatefile")
             let file = db.models.file;
             try {
                     messages.forEach((m) => {
@@ -125,12 +123,12 @@ module.exports = (tr) => {
                     if(m.act.data.count!=-1)temp.count=m.act.data.count;
                     temp.saveSync(temp);
                 });
+                console.info("updatefile");
                     } catch (e) {
                             console.error("file update Error:", e);
                     }
         },
         "testnetbppa1/recvper":(db,messages) => {
-            console.error("recvper")
             let permission = db.models.permission;
             try {
                 messages.forEach((m) => {
@@ -138,12 +136,12 @@ module.exports = (tr) => {
                     permission.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
+                console.info("recvper");
             } catch (e) {
                 console.error("permission emplace Error:", e);
             }
         },
         "testnetbppa1/updateper":(db,messages) => {
-            console.error("updatepermission")
             let permission = db.models.permission;
             try {
                     messages.forEach((m) => {
@@ -161,12 +159,12 @@ module.exports = (tr) => {
                     if(m.act.data.roles!="")temp.roles=m.act.data.roles;
                     temp.saveSync(temp);
                 });
+                console.info("updatepermission");
                     } catch (e) {
                             console.error("permission update Error:", e);
                     }
         },
         "testnetbppa1/recvpub":(db,messages) => {
-            console.error("recvpub")
             let pub = db.models.pub;
             try {
                 messages.forEach((m) => {
@@ -174,12 +172,12 @@ module.exports = (tr) => {
                     pub.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
+                console.info("recvpub");
             } catch (e) {
                 console.error("pub emplace Error:", e);
             }
         },
         "testnetbppa1/updatepub":(db,messages) => {
-            console.error("updatepub")
             let pub = db.models.pub;
             try {
                        messages.forEach((m) => {
@@ -205,27 +203,27 @@ module.exports = (tr) => {
                     if(m.act.data.dat!="")temp.dat=m.act.data.dat;
                     temp.saveSync(temp);
                 });
+                    console.info("updatepub");
                     } catch (e) {
                             console.error("pub update Error:", e);
                     }
         },
         "testnetbppa1/recvsend":(db,messages) => {
-            console.error("recvsend")
-    
             let send = db.models.send;
             try {
                 messages.forEach((m) => {
                     if (`testnetbppa1/recvsend` !== `${m.act.account}/${m.act.name}`) return;
                     send.createSync(m.act.data);
                     //console.log(m.act.data);
+                    
                 });
+                console.info("recvsend");
             } catch (e) {
                 console.error("send emplace Error:", e);
             }
     
         },
         "testnetbppa1/updatesend":(db,messages) => {
-            console.error("updatesend")
             let send = db.models.send;
             try {
                     messages.forEach((m) => {
@@ -251,12 +249,12 @@ module.exports = (tr) => {
                     if(m.act.data.senddeptid!=-1)temp.senddeptid=m.act.data.senddeptid;
                     temp.saveSync(temp);
                 });
+                console.info("updatesend");
                     } catch (e) {
                             console.error("send update Error:", e);
                     }
     	},
     	"testnetbppa1/recvwelog": (db, messages) => {
-            console.info("recvwelog")
             let welog = db.models.welog;
             try {
                 messages.forEach((m) => {
@@ -264,12 +262,12 @@ module.exports = (tr) => {
                     welog.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
+                console.info("recvwelog");
             } catch (e) {
                 console.error("welog emplace Error:", e);
             }
         },
         "testnetbppa1/recvconfig": (db, messages) => {
-            console.error("recvconfig")
             let config = db.models.config;
             try {
                 messages.forEach((m) => {
@@ -277,12 +275,12 @@ module.exports = (tr) => {
                     config.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
+                console.info("recvconfig");
             } catch (e) {
                 console.error("config emplace Error:", e);
             }
         },
         "testnetbppa1/updateconfig":(db,messages) => {
-            console.error("updateconfig")
             let config = db.models.config;
             try {
                     messages.forEach((m) => {
@@ -303,13 +301,14 @@ module.exports = (tr) => {
                     temp.saveSync(temp);
                     //console.log(temp);
                     //console.log(m);
+                    
                 });
+                console.info("updateconfig");
                     } catch (e) {
                             console.error("config update Error:", e);
                     }
     	},
         "testnetbppa1/recvrole": (db, messages) => {
-            console.error("recvrole")
             let role = db.models.role;
             try {
                 messages.forEach((m) => {
@@ -317,12 +316,12 @@ module.exports = (tr) => {
                     role.createSync(m.act.data);
                     //console.log(m.act.data);
                 });
+                console.info("recvrole");
             } catch (e) {
                 console.error("role emplace Error:", e);
             }
         },
         "testnetbppa1/updaterole":(db,messages) => {
-            console.error("updaterole")
             let role = db.models.role;
             try {
                     messages.forEach((m) => {
@@ -341,12 +340,12 @@ module.exports = (tr) => {
                     //console.log(temp);
                     //console.log(m);
                 });
+                console.info("updaterole");
                     } catch (e) {
                             console.error("role update Error:", e);
                     }
     	},
         "testnetbppa1/recvcasb": (db, messages) => {
-            console.error("recvcasb")
             let casbin_rule = db.models.casbin_rule;
             try {
                 messages.forEach((m) => {
@@ -355,13 +354,13 @@ module.exports = (tr) => {
                     db.driver.execQuerySync(`insert into casbin_rule (\`v5\`,\`p_type\`,\`v0\`,\`v1\`,\`v2\`,\`v3\`,\`v4\`,\`id\`) values ("${m.act.data.v5}","${m.act.data.ptype}","${m.act.data.v0}","${m.act.data.v1}","${m.act.data.v2}","${m.act.data.v3}","${m.act.data.v4}","${m.act.data.v5}")`);
                     console.log(m.act.data);
                 });
+                console.info("recvcasb");
             } catch (e) {
                 console.error("casb emplace Error:", e);
             }
         },
         
         "testnetbppa1/updatecasb": (db, messages) => {
-            console.error("updatecasb")
             let casbin_rule = db.models.casbin_rule;
             try {
                 messages.forEach((m) => {
@@ -375,19 +374,20 @@ module.exports = (tr) => {
                     if(m.act.data.v4!="")temp.v4=m.act.data.v4;
                     temp.saveSync(temp);
                 });
+                console.info("updatecasb");
             } catch (e) {
                 console.error("user update Error:", e);
             }
         },
         
         "testnetbppa1/destorycasb": (db, messages) => {
-            console.error("destorycasb")
             let casbin_rule = db.models.casbin_rule;
             try {
                 messages.forEach((m) => {
                     if (`testnetbppa1/destorycasb` !== `${m.act.account}/${m.act.name}`) return;
                     db.driver.execQuerySync(`delete from casbin_rule where v5 = "${m.act.data.v5}" `); 
                 });
+                console.info("destorycasb");
             } catch (e) {
                 console.error("casb delete Error:", e);
             }
