@@ -711,7 +711,7 @@ const main = async function (params) {
         const block1 = await rpc.getBlock(1)
         info('rpc 连接成功')
         try {
-            const contract = await getContract('sfm')
+            const contract = await getContract('testnetbppa1')
             info(`${contract.account_name} 合约已部署`)
         } catch (e) {
             info('rpc 初始化...')
@@ -730,7 +730,7 @@ const init = async function (params) {
     await deployContract()
 
     // 查看合约
-    await getContract('sfm')
+    //await getContract('testnetbppa1')
 
     // 初始化一些测试数据
     await initData()
