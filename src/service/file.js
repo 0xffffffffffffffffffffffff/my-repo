@@ -129,9 +129,8 @@ const deleteFile = async function (fileid,userid,user_space,file_size) {
     //删除文件后,更新用户空间文件大小
     let userspace = user_space + file_size
     let uat = await getTimeInfo()   
-    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, dat, "", "")
+    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, "", "", "")
        
-    
 }
 
 module.exports = {

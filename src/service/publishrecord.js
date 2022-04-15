@@ -80,65 +80,44 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
 //     return result
 // }
 
-const getWaitPublishFileList = async function (userid, index, size, query, filename) {
+const getWaitPublishFileList = async function (userid, index, size, filename) {
     // 设置外键PublishRecord.fileid->File.id
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })
     //设置外键PublishRecord.departmentid->Department.id
     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })
     //查询条件
+    const query={}
+    const filewhere={}
+    const { Op } = Sequelize
+    if(filename!=undefined){
+        filewhere['filename'] = {
+            [Op.like]: '%' +filename + '%'
+        }
+    }
     query['userid'] = userid
     query['status'] = '1'
 
     //判断文件名是否为空，不为空时进行多条件查询，为空时返回所有等待发布记录
-    if (filename != null) {
-        const result = await PublishRecord.findAll({
-            where: query,
-            //subQuery: false,
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification'],
-                'where': {
-                    //模糊查询
-                    filename: { [Sequelize.Op.like]: `%${filename}%` }
-                }
-            }, {
-                model: Department,
-                required: true,
-                attributes: ['departname']
-            }],
+   
+    const result = await PublishRecord.findAll({
+        where: query,
+        //subQuery: false,
+        include: [{
+            model: File,
+            required: true,
+            attributes: ['filename', 'size', 'classification'],
+            where: filewhere
+        }, {
+            model: Department,
+            required: true,
+            attributes: ['departname']
+        }],
+        offset: (index - 1) * size, // 设置分页
+        limit: size,
+        raw: true // 不使用嵌套
+    })
 
-
-            offset: (index - 1) * size, // 设置分页
-            limit: size,
-            raw: true // 不使用嵌套
-        })
-
-        return result
-
-
-    } else {
-        const result = await PublishRecord.findAll({
-            where: query,
-            subQuery: false,
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification']
-            }, {
-                model: Department,
-                required: true,
-                attributes: ['departname']
-            }],
-            offset: (index - 1) * size, // 设置分页
-            limit: size,
-            raw: true // 不使用嵌套
-        })
-        console.log(result)
-        return result
-    }
-
-
+    return result
 }
 
 
@@ -170,7 +149,7 @@ const getWaitPublishFileList = async function (userid, index, size, query, filen
 //     return result
 // }
 
-const getPublishFileList = async function (userid, index, size, query, filename) {
+const getPublishFileList = async function (userid, index, size, filename) {
     // 设置外键PublishRecord.fileid->File.id
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })
     //设置外键PublishRecord.departmentid->Department.id
@@ -178,57 +157,35 @@ const getPublishFileList = async function (userid, index, size, query, filename)
     const { Op } = Sequelize
 
     //判断文件名是否为空，不为空时进行多条件查询，为空时返回所有等待发布记录
-    if (filename != null) {
-        const result = await PublishRecord.findAll({
-            where: {
-                [Op.and]: [query, { userid }, query, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
-            },
-            //subQuery: false,
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification'],
-                'where': {
-                    //模糊查询
-                    filename: { [Sequelize.Op.like]: `%${filename}%` }
-                }
-            }, {
-                model: Department,
-                required: true,
-                attributes: ['departname']
-            }],
-
-
-            offset: (index - 1) * size, // 设置分页
-            limit: size,
-            raw: true // 不使用嵌套
-        })
-
-        return result
-
-
-    } else {
-        const result = await PublishRecord.findAll({
-            where: {
-                [Op.and]: [query, { userid }, query, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
-            },
-            subQuery: false,
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification']
-            }, {
-                model: Department,
-                required: true,
-                attributes: ['departname']
-            }],
-            offset: (index - 1) * size, // 设置分页
-            limit: size,
-            raw: true // 不使用嵌套
-        })
-        console.log(result)
-        return result
+    const filewhere={}
+    if(filename!=undefined){
+        filewhere['filename'] = {
+            [Op.like]: '%' +filename + '%'
+        }
     }
+    const result = await PublishRecord.findAll({
+        where: {
+            [Op.and]: [{ userid }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+        },
+        //subQuery: false,
+        include: [{
+            model: File,
+            required: true,
+            attributes: ['filename', 'size', 'classification'],
+            where: filewhere
+        }, {
+            model: Department,
+            required: true,
+            attributes: ['departname']
+        }],
+
+
+        offset: (index - 1) * size, // 设置分页
+        limit: size,
+        raw: true // 不使用嵌套
+    })
+
+    return result
 
 
 }
@@ -357,7 +314,7 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
 //     return result
 // }
 
-const getRecePublishFileList = async function (useraccount, index, size, query, filename) {
+const getRecePublishFileList = async function (useraccount, index, size, filename) {
 
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
     console.log(departmentId)
@@ -368,64 +325,40 @@ const getRecePublishFileList = async function (useraccount, index, size, query, 
     //设置外键PublishRecord.userid->User.id
     PublishRecord.hasMany(User, { foreignKey: 'id', sourceKey: 'userid' })
     const { Op } = Sequelize
-    if (filename != null){
-        const result = await PublishRecord.findAll({
-            where: {
-                [Op.and]: [query, { pubdeptid: {[Op.in]:deptandfartherdept} }, { [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }] } }], // 查询条件：除去待审批和审批不通过的记录 同时为本部门的消息
-            },
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification'],
-                'where': {
-                    //模糊查询
-                    filename: { [Sequelize.Op.like]: `%${filename}%` }
-                }
-            }, {
-                model: Department,
-                required: true,
-                attributes: ['departname']
-            }, {
-                model: User,
-                required: true,
-                attributes: ['username']
-            }],
-            offset: (index - 1) * size,
-            limit: size,
-            raw: true
-        })
-        return result
-
-    }else{
-        const result = await PublishRecord.findAll({
-            where: {
-                [Op.and]: [query, { pubdeptid: {[Op.in]:deptandfartherdept} }, { [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
-            },
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification'],                
-            }, {
-                model: Department,
-                required: true,
-                attributes: ['departname']
-            }, {
-                model: User,
-                required: true,
-                attributes: ['username']
-            }],
-            offset: (index - 1) * size,
-            limit: size,
-            raw: true
-        })
-        return result
-
+    const filewhere={}
+    if(filename!=undefined){
+        filewhere['filename'] = {
+            [Op.like]: '%' +filename + '%'
+        }
     }
-    
+    const result = await PublishRecord.findAll({
+        where: {
+            [Op.and]: [{ pubdeptid: { [Op.in]: deptandfartherdept } }, { [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }] } }], // 查询条件：除去待审批和审批不通过的记录 同时为本部门的消息
+        },
+        include: [{
+            model: File,
+            required: true,
+            attributes: ['filename', 'size', 'classification'],
+            where: filewhere
+        }, {
+            model: Department,
+            required: true,
+            attributes: ['departname']
+        }, {
+            model: User,
+            required: true,
+            attributes: ['username']
+        }],
+        offset: (index - 1) * size,
+        limit: size,
+        raw: true
+    })
+    return result
+ 
 }
 
 
-const getApprovalPublishFilelist = async function (useraccount, index, size, query, filename) {
+const getApprovalPublishFilelist = async function (useraccount, index, size, filename) {
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
     let users_res = await User.findAll({where:{departmentid:departmentId}})
     let users =[]
@@ -438,60 +371,36 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, que
     //设置外键PublishRecord.userid->User.id
     PublishRecord.hasMany(User, { foreignKey: 'id', sourceKey: 'userid' })
     const { Op } = Sequelize
-    if (filename != null){
-        const result = await PublishRecord.findAll({
-            where: {
-                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid:{[Op.in]: users }}], // 查询条件：((status==1)and(fileapproval=!0))待审批
-            },
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification'],  
-                'where': {
-                    //模糊查询
-                    filename: { [Sequelize.Op.like]: `%${filename}%` }
-                }
-            }, {
-                model: Department,
-                required: true,
-                attributes: ['departname']
-            }, {
-                model: User,
-                required: true,
-                attributes: ['username']
-            }],
-            offset: (index - 1) * size,
-            limit: size,
-            raw: true
-        })
-        return result
-
-    }else{
-        const result = await PublishRecord.findAll({
-            where: {
-                [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid:{[Op.in]: users }}], // 查询条件：((status==1)and(fileapproval=!0))待审批
-            },
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification']
-            }, {
-                model: Department,
-                required: true,
-                attributes: ['departname']
-            }, {
-                model: User,
-                required: true,
-                attributes: ['username']
-            }],
-            offset: (index - 1) * size,
-            limit: size,
-            raw: true
-        })
-        return result
-
+    const filewhere={}
+    if(filename!=undefined){
+        filewhere['filename'] = {
+            [Op.like]: '%' +filename + '%'
+        }
     }
-    
+    const result = await PublishRecord.findAll({
+        where: {
+            [Op.and]: [{ status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid: { [Op.in]: users } }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+        },
+        include: [{
+            model: File,
+            required: true,
+            attributes: ['filename', 'size', 'classification'],
+            where: filewhere
+        }, {
+            model: Department,
+            required: true,
+            attributes: ['departname']
+        }, {
+            model: User,
+            required: true,
+            attributes: ['username']
+        }],
+        offset: (index - 1) * size,
+        limit: size,
+        raw: true
+    })
+    return result
+ 
 }
 
 const checkPublishRecord = async function (confirm) {
