@@ -3,7 +3,7 @@ needBackUp: true
 output_path: output/
 usertotalspace: 21474836480
 log:
-    needLog: false
+    needLog: true
     userLogin: true
     userLogout: true
     userUpload: true

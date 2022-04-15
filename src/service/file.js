@@ -8,7 +8,11 @@ const util = require('../util/time')
 const ipfs = ipfsAPI({ host: 'localhost', port: '5001', protocol: 'http' })
 const fs = require('fs')
 const File = require('../models/file')
+const User = require('../models/user')
 
+const {
+    getTimeInfo
+} = require('../util/time')
 // select functions
 const getFileAll = async function () {
     return await File.findAll()
@@ -117,6 +121,19 @@ const getFilesInfoByConditionPage = async function (searchindex, searchsize, typ
     return result
 }
 
+//删除文件（仅更新deletedat字段）
+const deleteFile = async function (fileid,userid,user_space,file_size) {
+    let dat = await getTimeInfo()
+    rpc.updateFileData(fileid, '', '', dat, '', -1, '', '', '', '', '', -1, '', '', '', '', -1)
+    
+    //删除文件后,更新用户空间文件大小
+    let userspace = user_space + file_size
+    let uat = await getTimeInfo()   
+    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, dat, "", "")
+       
+    
+}
+
 module.exports = {
     getFileAll,
     getFileIdByFileName,
@@ -130,4 +147,5 @@ module.exports = {
     downIpfs,
     getFilesInfoByConditionPage,
     getFilesPageByFileName,
+    deleteFile
 }

@@ -30,8 +30,8 @@ const createAccount = async function (name) {
 }
 
 const contract = {
-    name: 'sfm',
-    sender: 'sfm',
+    name: 'testnetbppa1',
+    sender: 'testnetbppa1',
     code: fs.readFileSync(`${__dirname}/sfm.wasm`),
     abi: JSON.parse(fs.readFileSync(`${__dirname}/sfm.abi`, 'utf-8')),
 }
@@ -724,7 +724,7 @@ const main = async function (params) {
 
 const init = async function (params) {
     // 创建用户
-    await createAccount('sfm')
+    await createAccount('testnetbppa1')
 
     // 部署合约
     await deployContract()
@@ -739,15 +739,17 @@ const init = async function (params) {
 const initData = async function () {
     // await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
     await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 1, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 1, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(4, "0000004", "zhangsan04", "0000004", "$2a$10$nO9WfVZiec5PXyOzA.66ceNWZsq9U3JeUWwkm5rpEMRzQTZaYT/gK", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(5, "0000005", "zhangsan05", "0000005", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 1, "yuangong", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 1, "sysadmin", "2", "jimi", 2, 2, "", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 1, "secadmin", "2", "jimi", 2, 2, "", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
-    await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
-    await insertDeptData(1, 0, 2, "submain", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
-    await insertDeptData(2, 0, 2, "submain2", "node:ceshi", 3, "org01", Date.now().toString(), Date.now().toString(), "", "send", "view", "users", "department",)
+    await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 1, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 20, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(4, "0000004", "zhangsan04", "0000004", "$2a$10$nO9WfVZiec5PXyOzA.66ceNWZsq9U3JeUWwkm5rpEMRzQTZaYT/gK", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 0, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(5, "0000005", "zhangsan05", "0000005", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 1, "系统管理员", "2", "jimi", 2, 2, "", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 1, "安全保密管理员", "2", "jimi", 2, 2, "", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    await insertUserData(6, "0000008", "auditor", "auditor", "$2a$10$ge60NVRXoK/VXsXsk8q48u3mLBuKIQSGFO1Q/fxYDxGe1z5Hy3f82", 1, "审计员", "2", "jimi", 2, 2, "", 200, 2000, 2, "12", Date.now().toString(), Date.now().toString(), "", "2", "salt1")
+    
+    await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department",)
+    await insertDeptData(1, 0, 2, "submain", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department",)
+    await insertDeptData(2, 0, 2, "submain2", "node:ceshi", 3, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department",)
     //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
 
     await insertFileData(1, Date.now().toString(), Date.now().toString(), "", "QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc", 1, "icudtl.dat", "1024", "ez", "uploaddate", "核心商密", 1, "sendrecords", "publishrecords", "filefrom", "elements", 1,)
@@ -761,12 +763,17 @@ const initData = async function () {
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
     await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
 
-    await insertCasbData("p", "yuangong", "/sfm/user/*", "GET", "allow", "", 1)
-    await insertCasbData("p", "yuangong", "/sfm/user/*", "POST", "allow", "", 1)
+    // await insertCasbData("p", "普通用户", "/sfm/user/*", "GET", "allow", "", 1)
+    // await insertCasbData("p", "普通用户", "/sfm/user/*", "POST", "allow", "", 1)
+    // await insertCasbData("p", "领导", "/sfm/user/*", "GET", "allow", "", 1)
+    // await insertCasbData("p", "领导", "/sfm/user/*", "POST", "allow", "", 1)
     await insertCasbData("p", "0000002", "/sfm/user/filesend", "POST", "deny", "", 1)
-    await insertCasbData("g", "0000001", "yuangong", "", "", "", 1)
-    await insertCasbData("g", "0000002", "yuangong", "", "", "", 1)
-    await insertCasbData("g", "0000003", "yuangong", "", "", "", 1)
+    // await insertCasbData("g", "0000001", "领导", "", "", "", 1)
+    // await insertCasbData("g", "0000002", "普通用户", "", "", "", 1)
+    // await insertCasbData("g", "0000003", "普通用户", "", "", "", 1)
+    // await insertCasbData("g", "0000004", "普通用户", "", "", "", 1)
+    // await insertCasbData("g", "0000005", "普通用户", "", "", "", 1)
+
 }
 
 module.exports = {
@@ -795,9 +802,9 @@ module.exports = {
     main,
 }
 
- //await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
- //await insertUserData(3,"0000001","zhangsan01","0000001","1234567890",2,"yuangong","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
- //await updateUserData(1,"","update","0000001","1234567890",0,"yuangong","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
+ //await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"普通用户","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
+ //await insertUserData(3,"0000001","zhangsan01","0000001","1234567890",2,"普通用户","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
+ //await updateUserData(1,"","update","0000001","1234567890",0,"普通用户","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
  //await insertDeptData(1,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
  //await insertDeptData(4,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
  //await updateDeptData(1,0,2,"update","node：ceshi",1,"org01","","update","send","view","users","department","ww",)
