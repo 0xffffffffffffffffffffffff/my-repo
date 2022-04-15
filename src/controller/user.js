@@ -563,14 +563,13 @@ const waitPublishFileList = async function (ctx) {
     const { userid, useraccount } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
-    let query = {}
     // if (filename != null) {
     //     let fileid = await getFileIdByFileName(filename)
     //     console.log(fileid)
     //     query['fileid'] = fileid
     // }
 
-    const info = await getWaitPublishFileList(userid, index, size, query, filename)
+    const info = await getWaitPublishFileList(userid, index, size, filename)
     //日志
     //if (config.log.needLog && config.log.userPublish) {
     //    insertSysLog(useraccount, "", ctx.state.userIP, 'getWaitPublishFileList','getWaitPublishFileList', 'success')
@@ -589,10 +588,8 @@ const publishFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
-    console.log(userid)
-    let query = {}
 
-    const info = await getPublishFileList(userid, index, size, query, filename)
+    const info = await getPublishFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -675,9 +672,8 @@ const recePublishFileList = async function (ctx) {
     const { useraccount } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
-    let query = {}
 
-    const info = await getRecePublishFileList(useraccount, index, size, query, filename)
+    const info = await getRecePublishFileList(useraccount, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -740,7 +736,7 @@ const approvalPublishFilelist = async function (ctx) {
         insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'success')
     }
 
-    const info = await getApprovalPublishFilelist(useraccount, index, size, query, filename)
+    const info = await getApprovalPublishFilelist(useraccount, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
