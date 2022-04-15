@@ -39,7 +39,7 @@ const getUserInfo = async function (query) {
 // }
 
 const getUserByAccount = async function (useraccount) {
-    return await User.findOne({ where: { useraccount } })
+    return await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
 }
 
 const getUserByID = async function (id) {
