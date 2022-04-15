@@ -90,7 +90,7 @@ const userLogin = async function (ctx) {
     const u = await getUserByAccount(useraccount)
     if (u == null) {
         ctx.body = {
-            message: '不存在该用户账号',
+            message: '用户账号密码错误',
             statusCode: 400,
         }
         return
@@ -127,7 +127,7 @@ const userLogin = async function (ctx) {
             return
         }
         ctx.body = {
-            message: '不登录失败次数超限，账户锁定，请联系安全保密管理员！',
+            message: '登录失败次数超限，账户锁定，请联系安全保密管理员！',
             statusCode: 400,
         }
         return
@@ -427,7 +427,8 @@ const fileSend = async function (ctx) {
 const waitSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getWaitSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getWaitSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -438,7 +439,8 @@ const waitSendFileList = async function (ctx) {
 const sendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -449,7 +451,8 @@ const sendFileList = async function (ctx) {
 const receAllSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getReceAllSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getReceAllSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -460,8 +463,8 @@ const receAllSendFileList = async function (ctx) {
 const receSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-
-    const info = await getReceSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getReceSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
