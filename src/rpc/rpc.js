@@ -730,11 +730,7 @@ const init = async function (params) {
     await deployContract()
 
     // 查看合约
-<<<<<<< HEAD
     //await getContract('testnetbppa1')
-=======
-    await getContract('testnetbppa1')
->>>>>>> 3df3425e7a28b9c353fa22c3e8dd2d24fad48425
 
     // 初始化一些测试数据
     await initData()
