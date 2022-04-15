@@ -88,7 +88,7 @@ const addUserInfo = async function (ctx) {
     } else {
         ctx.body = {
             message: result,
-            statusCode: 500,
+            statusCode: 403,
         }
     }
 }
@@ -369,7 +369,7 @@ const addDepartment = async function (ctx) {
     } else {
         ctx.body = {
             message: result,
-            statusCode: 500,
+            statusCode: 403,
         }
     }
 }
