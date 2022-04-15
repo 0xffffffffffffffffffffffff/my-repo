@@ -30,12 +30,11 @@ exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,u
 }
 
 exports.recvuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
-
     var users = db.users(action.account, action.account);
     users.emplace(action.account, {
         id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt
     });
-    console.log('user#', id, ' created');
+    console.log('User#', id, ' created');
 }
 
 exports.finduser = (id) => {
@@ -99,7 +98,6 @@ exports.emplacedept = (id, fatherid,departlevel,departname,departdesc,departorde
         actor: action.account,
         permission: "active"
     }]);
-    //console.log('dept#', id, ' created');
 }
 
 exports.recvdept = (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) => {
@@ -107,7 +105,7 @@ exports.recvdept = (id, fatherid,departlevel,departname,departdesc,departorder,o
     depts.emplace(action.account, {
         id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department
     });
-    console.log('dept#', id, ' created');
+    console.log('Dept#', id, ' created');
 }
 
 exports.finddept = (id) => {
@@ -175,7 +173,7 @@ exports.recvfile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate
     files.emplace(action.account, {
         id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count
     });
-    console.log('pub#', id, ' created');
+    console.log('File#', id, ' created');
 }
 
 exports.findfile = (id) => {
@@ -234,7 +232,6 @@ exports.emplaceper = (id,cat,uat,dat,namexx,permission,path,method,createby,upda
         actor: action.account,
         permission: "active"
     }]);
-    //console.log('permission#', id, ' created');
 }
 
 exports.recvper = (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) => {
@@ -242,7 +239,7 @@ exports.recvper = (id,cat,uat,dat,namexx,permission,path,method,createby,updateb
     permissions.emplace(action.account, {
         id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles
     });
-    console.log('pub#', id, ' created');
+    console.log('Permission#', id, ' created');
 }
 
 exports.findper = (id) => {
@@ -264,14 +261,14 @@ exports.updateper = (id,cat,uat,dat,namexx,permission,path,method,createby,updat
     if(updateby!="")itr.data.updateby=updateby;
     if(roles!="")itr.data.roles=roles;
     itr.update(action.account);
-    console.log('permission#', id, ' updated');
+    console.log('Permission#', id, ' updated');
 }
 
 exports.destoryper = (id) => {
     var permissions = db.permissions(action.account,action.account);
     var itr = permissions.find(id);
     itr.remove();
-    console.log('permission#', id, ' removed');
+    console.log('Permission#', id, ' removed');
 }
 
 
@@ -302,8 +299,6 @@ exports.emplacepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,s
         actor: action.account,
         permission: "active"
     }]);
-    //console.log('publishrecord#', id, ' created');
-
 }
 
 exports.recvpub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => {
@@ -311,13 +306,11 @@ exports.recvpub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,stat
     pubs.emplace(action.account, {
         id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat
     });
-
-    console.log('pub#', id, ' created');
+    console.log('Publishrecord#', id, ' created');
 }
 
 
 exports.findpub = (id) => {
-
     var pubs = db.pubs(action.account, action.account);
     console.log(pubs.find(id))
 
@@ -326,7 +319,6 @@ exports.findpub = (id) => {
 
 
 exports.updatepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => { 
-
     var pubs = db.pubs(action.account, action.account);
     var itr = pubs.find(id);
     if(fileid!=-1)itr.data.fileid=fileid;
@@ -348,26 +340,19 @@ exports.updatepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,st
     if(uat!="")itr.data.uat=uat;
     if(dat!="")itr.data.dat=dat;
     itr.update(action.account);
-    console.log('publishrecord#', id, ' updated');
-
+    console.log('Publishrecord#', id, ' updated');
 }
 
 
 exports.destorypub = (id) => {
-
     var pubs = db.pubs(action.account,action.account);
-
     var itr = pubs.find(id);
-
     itr.remove();
-
-    console.log('publishrecord#', id, ' removed');
-
+    console.log('Publishrecord#', id, ' removed');
 }
 
 
 exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => {
-
     var sends = db.sends(action.account, action.account);
     var key = sends.get_primary_key();
     trans.send_inline("testnetbppa1","recvsend", {
@@ -394,7 +379,6 @@ exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,stat
         actor: action.account,
         permission: "active"
     }]);
-    //console.log('send#', id, ' created');
 }
 
 exports.recvsend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => {
@@ -402,18 +386,15 @@ exports.recvsend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,
     sends.emplace(action.account, {
         id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid
     });
-
-    console.log('send#', id, ' created');
+    console.log('Send#', id, ' created');
 }
 
 exports.findsend = (id) => {
     var sends = db.sends(action.account, action.account);
     console.log(sends.find(id))
-
 }
 
 exports.updatesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => { 
-
     var sends = db.sends(action.account, action.account);
     var itr = sends.find(id);
     if(fileid!=-1)itr.data.fileid=fileid;
@@ -435,16 +416,14 @@ exports.updatesend = (id,fileid,userid,senddate,validtime,enddate,receiver,statu
     if(dat!="")itr.data.dat=dat;
     if(senddeptid!=-1)itr.data.senddeptid=senddeptid;
     itr.update(action.account);
-    console.log('send#', id, ' updated');
+    console.log('Send#', id, ' updated');
 }
 
 exports.destorysend = (id) => {
-
     var sends = db.sends(action.account,action.account);
     var itr = sends.find(id);
     itr.remove();
-    console.log('send#', id, ' removed');
-
+    console.log('Send#', id, ' removed');
 }
 
 
@@ -467,7 +446,6 @@ exports.emplacewelog = (id,useraccount,username,loginip,acttime,act,description,
         actor: action.account,
         permission: "active"
     }]);
-    //console.log('welog#', id, ' created');
 }
 
 exports.recvwelog = (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) => {
@@ -475,7 +453,7 @@ exports.recvwelog = (id,useraccount,username,loginip,acttime,act,description,res
     welogs.emplace(action.account, {
         id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat
     });
-    console.log('welog#', id, ' created');
+    console.log('Welog#', id, ' created');
 }
 
 exports.emplaceconf = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => {
@@ -499,17 +477,14 @@ exports.emplaceconf = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf
         actor: action.account,
         permission: "active"
     }]);
-    //console.log('config#', id, ' created');
 }
 
 exports.recvconfig = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => {
     var configs = db.configs(action.account, action.account);
     configs.emplace(action.account, {
-
         id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal
-
     });
-    console.log('config#', id, ' created');
+    console.log('Config#', id, ' created');
 }
 
 exports.findconfig = (id) => {
@@ -533,7 +508,7 @@ exports.updateconfig = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userr
     if(sendal!=-1)itr.data.sendal=sendal;
     if(publishal!=-1)itr.data.publishal=publishal;
     itr.update(action.account);
-    console.log('config#', id, ' updated');
+    console.log('Config#', id, ' updated');
 }
 
 
@@ -559,15 +534,11 @@ exports.emplacerole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,use
 }
 
 exports.recvrole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,users) => {
-
     var roles = db.roles(action.account, action.account);
     roles.emplace(action.account, {
-
         id,cat,uat,dat,name,info,creatby,updateby,permissions,users
-
-
     })
-    //console.log('role#', id, ' created');
+    console.log('Role#', id, ' created');
 }
 
 exports.findrole = (id) => {
@@ -589,7 +560,7 @@ exports.updaterole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,user
     if(permissions!="")itr.data.permissions=permissions;
     if(users!="")itr.data.users=users;
     itr.update(action.account);
-    console.log('role#', id, ' updated');
+    console.log('Role#', id, ' updated');
 }
 
 exports.emplacecasb = (ptype,v0,v1,v2,v3,v4,v5) => {
@@ -610,12 +581,11 @@ exports.emplacecasb = (ptype,v0,v1,v2,v3,v4,v5) => {
 }
 
 exports.recvcasb = (ptype,v0,v1,v2,v3,v4,v5) => {
-
     var casbinrules = db.casbinrules(action.account, action.account);
     casbinrules.emplace(action.account, {
         ptype,v0,v1,v2,v3,v4,v5
     });
-    console.log('casbin#', v5, ' created');
+    console.log('Casbin#', v5, ' created');
 }
 
 exports.findcasb = (id) => {
@@ -624,7 +594,6 @@ exports.findcasb = (id) => {
 }
 //更新所有非空字段
 exports.updatecasb = (ptype,v0,v1,v2,v3,v4,v5) => {
-
     var casbinrules = db.casbinrules(action.account, action.account);
     var itr = casbinrules.find(v5);
     if(ptype!="")itr.data.ptype = ptype;
