@@ -55,7 +55,7 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
-                info('User插入成功', useraccount)
+                info('User插入成功', uuid, username)
                 resolve(res)
             }).catch((err) => {
                 reject('User插入失败 ' + err)
@@ -96,7 +96,7 @@ const insertDeptData = async function (id, fatherid, departlevel, departname, de
     })
 }
 
-const updateDeptData = async function (id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department) {
+const updateDeptData = async function (id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department) { 
     const text = 'test of dept'
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -119,7 +119,7 @@ const updateDeptData = async function (id, fatherid, departlevel, departname, de
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
-                info('Dept更新成功', departname)
+                info('Dept更新成功',id, departname)
                 resolve(res)
             }).catch((err) => {
                 reject('Dept更新失败 ' + err)
@@ -154,10 +154,47 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
-                info('File插入成功', filename, ipfshash)
+                info('File插入成功', filename)
                 resolve(res)
             }).catch((err) => {
                 reject('File插入失败 ' + err)
+            })
+        })
+    })
+}
+
+const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid) {
+    const text = 'test of Pub'
+    return new Promise((resolve, reject) => {
+        rpc.contract(contract.name).then((ctx) => {
+            ctx.emplacesend(
+                {
+                    id: id,
+                    fileid: fileid,
+                    userid: userid,
+                    senddate: senddate,
+                    validtime: validtime,
+                    enddate: enddate,
+                    receiver: receiver,
+                    status: status,
+                    detail: detail,
+                    approvehis: approvehis,
+                    comments: comments,
+                    approver: approver,
+                    subapprover: subapprover,
+                    fileapproval: fileapproval,
+                    maxclass: maxclass,
+                    cat: cat,
+                    uat: uat,
+                    dat: dat,
+                    senddeptid: senddeptid,
+                },
+                { authorization: [contract.sender] },
+            ).then((res) => {
+                info('Send插入成功', fileid)
+                resolve(res)
+            }).catch((err) => {
+                reject('Send插入失败 ' + err)
             })
         })
     })
@@ -167,5 +204,6 @@ module.exports = {
     insertUserData,
     insertDeptData,
     updateDeptData,
-    insertFileData
+    insertFileData,
+    insertSendData
 }
