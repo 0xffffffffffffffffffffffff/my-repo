@@ -16,7 +16,7 @@ const Config = require('../models/config')
 
 const addUser = async function (username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
     //1.判断用户是否存在
-    let user = await User.findOne({ where: { useraccount } })
+    let user = await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
     if (user != null) {
         //console.log("用户账号已存在")
         return "创建用户失败，用户账号已存在"
