@@ -27,11 +27,15 @@ async function findUserID(file,i,userid) {
 
 async function addFile(s3, userid){
     let file = await runSQL(s3)
-    
+    let cnt = 0
     for (let i=0; i < file.length; i++){
         
         //id链上自增,随便赋值
-        let id = -1 //todo
+        //id链上自增,随便赋值
+        let id = cnt++
+        if(cnt == 10000){
+            cnt = 0 
+        }
         let cat = `${file[i].created_at}`
         let uat = `${file[i].updated_at}`
         let dat = `${file[i].deleted_at}`
