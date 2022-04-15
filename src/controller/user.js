@@ -405,9 +405,9 @@ const fileSend = async function (ctx) {
         if (config.log.needLog && config.log.userSend) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send fail', 'fail')
         }
-        ctx.message = {
-            data: "文件发送失败",
-            statusCode: 403,
+        ctx.body = {
+            message: "文件发送失败",
+            statusCode: 403
         }
     } else {
         if (config.log.needLog && config.log.userSend) {
@@ -489,7 +489,7 @@ const filePublish = async function (ctx) {
             }
             ctx.body = {
                 message: '权限错误',
-                statusCode: 403,
+                statusCode: 403
             }
             return
         }
@@ -515,7 +515,7 @@ const filePublish = async function (ctx) {
         }
         ctx.body = {
             message: "文件发布失败",
-            statusCode: 403,
+            statusCode: 403
         }
     } else {
         if (config.log.needLog && config.log.userPublish) {
@@ -544,7 +544,7 @@ const checkPublishPermission = async function (ctx) {
         }
         ctx.message = {
             message: '无该部门发布权限',
-            statusCode: 403,
+            statusCode: 403
         }
     } else {
         if (config.log.needLog && config.log.userPublish) {
@@ -697,7 +697,7 @@ const approvalSendFilelist = async function (ctx) {
         }
         ctx.body = {
             message: '本用户非部门领导，如需更改请联系安全员',
-            statusCode: 403,
+            statusCode: 403
         }
         return
     }
@@ -728,7 +728,7 @@ const approvalPublishFilelist = async function (ctx) {
         }
         ctx.body = {
             message: '本用户非部门领导，如需更改请联系安全员',
-            statusCode: 403,
+            statusCode: 403
         }
         return
     }
@@ -802,7 +802,7 @@ const approvalSendFile = async function (ctx) {
         }
         ctx.body = {
             message: "非部门领导",
-            statusCode: 403,
+            statusCode: 403
         }
         return
     }
@@ -831,7 +831,7 @@ const approvalSendFile = async function (ctx) {
         if (res == "审批超时") {
             ctx.body = {
                 message: "审批超时",
-                statusCode: 403,
+                statusCode: 403
             }
         }
     }
@@ -849,7 +849,7 @@ const approvalPublishFile = async function (ctx) {
     } else {
         ctx.body = {
             message: "非部门管理员",
-            statusCode: 403,
+            statusCode: 403
         }
         if (config.log.needLog && config.log.userPermission) {
             //insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'fail')
@@ -881,7 +881,7 @@ const approvalPublishFile = async function (ctx) {
         if (res == "审批超时") {
             ctx.body = {
                 message: "审批超时",
-                statusCode: 403,
+                statusCode: 403
             }
         }
     }
