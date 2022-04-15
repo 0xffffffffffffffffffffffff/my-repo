@@ -128,8 +128,44 @@ const updateDeptData = async function (id, fatherid, departlevel, departname, de
     })
 }
 
+const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count) {
+    const text = 'test of file'
+    return new Promise((resolve, reject) => {
+        rpc.contract(contract.name).then((ctx) => {
+            ctx.emplacefile(
+                {
+                    id: id,
+                    cat: cat,
+                    uat: uat,
+                    dat: dat,
+                    ipfshash: ipfshash,
+                    userid: userid,
+                    filename: filename,
+                    size: size,
+                    type: type,
+                    uploaddate: uploaddate,
+                    classification: classification,
+                    version: version,
+                    sendrecords: sendrecords,
+                    publishrecords: publishrecords,
+                    filefrom: filefrom,
+                    elements: elements,
+                    count: count,
+                },
+                { authorization: [contract.sender] },
+            ).then((res) => {
+                info('File插入成功', filename, ipfshash)
+                resolve(res)
+            }).catch((err) => {
+                reject('File插入失败 ' + err)
+            })
+        })
+    })
+}
+
 module.exports = {
     insertUserData,
     insertDeptData,
-    updateDeptData
+    updateDeptData,
+    insertFileData
 }
