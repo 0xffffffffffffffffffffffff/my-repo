@@ -133,7 +133,7 @@ const deleteUserInfo = async function (ctx) {
         }
 
     }
-
+    await deleteUser(id)
     ctx.body = {
         data: "删除用户成功",
         statusCode: 200,
