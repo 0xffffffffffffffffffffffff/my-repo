@@ -36,7 +36,7 @@ const updatePassword = async function (ctx) {
     }else{
         ctx.body = {
             message: u,
-            statusCode: 500,
+            statusCode: 403,
         }
     }   
 }

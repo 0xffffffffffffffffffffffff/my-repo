@@ -70,8 +70,8 @@ const updatePassword = async function (ctx) {
         }
     } else {
         ctx.body = {
-            data: u,
-            statusCode: 500,
+            message: u,
+            statusCode: 403
         }
     }
 }
@@ -93,8 +93,8 @@ const resetUserPassword = async function (ctx) {
         }
     } else {
         ctx.body = {
-            data: u,
-            statusCode: 500,
+            message: u,
+            statusCode: 403
         }
     }
 }
@@ -307,8 +307,8 @@ const getDepartmentFileSetting = async function (ctx) {
 
     if (department_id == 0 || department_id == null) {
         ctx.body = {
-            data: "获取前端参数失败",
-            statusCode: 500
+            message: "获取前端参数失败",
+            statusCode: 401
         }
         return
     }
@@ -330,8 +330,8 @@ const userFileSendSetting = async function (ctx) {
 
     if (usersf == null && defaultcu == null && userrf == null) {
         ctx.body = {
-            data: "未获取到前端参数",
-            statusCode: 500,
+            message: "未获取到前端参数",
+            statusCode: 401
         }
         return
     }
@@ -353,8 +353,8 @@ const allocateDepartAdmin = async function (ctx) {
 
     if (useraccount == null || departmentid == null || usertype == null) {
         ctx.body = {
-            data: "未获取到前端参数",
-            statusCode: 500,
+            message: "未获取到前端参数",
+            statusCode: 401,
         }
         return
     }
@@ -388,8 +388,8 @@ const deleteDepartAdmin = async function (ctx) {
 
     if (useraccount == null || departmentid == null) {
         ctx.body = {
-            data: "未获取到前端参数",
-            statusCode: 500,
+            message: "未获取到前端参数",
+            statusCode: 401
         }
         return
     }
@@ -405,8 +405,8 @@ const deleteDepartAdmin = async function (ctx) {
 
     if (usertype == "") {
         ctx.body = {
-            data: "url路径错误",
-            statusCode: 500,
+            message: "url路径错误",
+            statusCode: 403
         }
         return
     }
@@ -437,8 +437,8 @@ const adminPublishLevelSetting = async function (ctx) {
 
     if (useraccount == null || publishlevel == null) {
         ctx.body = {
-            data: "未获取到前端参数",
-            statusCode: 500,
+            message: "未获取到前端参数",
+            statusCode: 401
         }
         return
     }
@@ -482,8 +482,8 @@ const updateAdminIP = async function (ctx) {
 
     if (admin_account == null) {
         ctx.body = {
-            data: "未获取到前端参数",
-            statusCode: 500,
+            message: "未获取到前端参数",
+            statusCode: 401
         }
         return
     }
@@ -516,8 +516,8 @@ const departmentFileSetting = async function (ctx) {
 
     if (departmentid == null) {
         ctx.body = {
-            data: "未获取到前端参数",
-            statusCode: 500,
+            message: "未获取到前端参数",
+            statusCode: 401
         }
         return
     }

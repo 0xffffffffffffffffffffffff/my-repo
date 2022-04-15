@@ -33,7 +33,7 @@ const globCheck = async (ctx, next) => {
         if (send_permission == false) {
             ctx.body = {
                 message: "对不起，您没有该接口访问权限，请联系安全员",
-                statusCode: 403,
+                statusCode: 403
             }
             return
         }
@@ -41,7 +41,7 @@ const globCheck = async (ctx, next) => {
         if (download_permission == false) {
             ctx.body = {
                 message: "对不起，您没有该接口访问权限，请联系安全员",
-                statusCode: 403,
+                statusCode: 403
             }
             return
 
@@ -51,7 +51,7 @@ const globCheck = async (ctx, next) => {
         if (publish_permission == false) {
             ctx.body = {
                 message: "对不起，您没有该接口访问权限，请联系安全员",
-                statusCode: 403,
+                statusCode: 403
             }
             return
         }
