@@ -127,7 +127,7 @@ const userLogin = async function (ctx) {
             return
         }
         ctx.body = {
-            message: '不登录失败次数超限，账户锁定，请联系安全保密管理员！',
+            message: '登录失败次数超限，账户锁定，请联系安全保密管理员！',
             statusCode: 400,
         }
         return
