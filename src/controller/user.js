@@ -320,6 +320,7 @@ const uploadMySpace = async function (ctx) {
     //文件信息入库
     for (let i = 0; i < length; i++) {
         f = filelist_json.filelist[i]
+        console.log('上传的文件名',f.filename)
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
     }
 
@@ -340,7 +341,6 @@ const uploadMySpace = async function (ctx) {
             const reader = fs.createReadStream(files.path)
 
             // 获取上传文件扩展名
-            //let filePath = path.join(__dirname, '') + `/${files.name}`
             let filePath = path.join(dir) + `/${files.name}`
             // 创建可写流
             const upStream = fs.createWriteStream(filePath)
@@ -349,7 +349,7 @@ const uploadMySpace = async function (ctx) {
         } else {
             for (const file of files) {
                 const reader = fs.createReadStream(file.path)
-                let filePath = path.join(__dirname, '') + `/${file.name}`
+                let filePath = path.join(dir) + `/${file.name}`
                 const upStream = fs.createWriteStream(filePath)
                 reader.pipe(upStream)
             }
