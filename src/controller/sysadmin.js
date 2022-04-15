@@ -83,12 +83,12 @@ const addUserInfo = async function (ctx) {
     if (result == true) {
         ctx.body = {
             data: "创建用户成功",
-            statusCode: 200,
+            statusCode: 200
         }
     } else {
         ctx.body = {
             message: result,
-            statusCode: 500,
+            statusCode: 403
         }
     }
 }
@@ -133,7 +133,7 @@ const deleteUserInfo = async function (ctx) {
         }
 
     }
-
+    await deleteUser(id)
     ctx.body = {
         data: "删除用户成功",
         statusCode: 200,
@@ -364,12 +364,12 @@ const addDepartment = async function (ctx) {
     if (result == true) {
         ctx.body = {
             data: "创建部门成功",
-            statusCode: 200,
+            statusCode: 200
         }
     } else {
         ctx.body = {
             message: result,
-            statusCode: 500,
+            statusCode: 403
         }
     }
 }

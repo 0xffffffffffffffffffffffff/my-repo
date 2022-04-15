@@ -39,7 +39,7 @@ const getUserInfo = async function (query) {
 // }
 
 const getUserByAccount = async function (useraccount) {
-    return await User.findOne({ where: { useraccount } })
+    return await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
 }
 
 const getUserByID = async function (id) {
@@ -604,6 +604,12 @@ const updateIP = async function (useraccount, userip) {
     return "成功"
 }
 
+const deleteUser = async function (userid) {
+    let dat = await getTimeInfo()
+    let uat=dat
+    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", uat, dat ,"", "")
+    
+}
 
 
 module.exports = {
@@ -634,5 +640,6 @@ module.exports = {
     getUserAccountById,
     updateUserIP,
     updateUserStatus,
-    updateUserLoginFailure
+    updateUserLoginFailure,
+    deleteUser
 }

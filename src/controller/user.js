@@ -90,7 +90,7 @@ const userLogin = async function (ctx) {
     const u = await getUserByAccount(useraccount)
     if (u == null) {
         ctx.body = {
-            message: '不存在该用户账号',
+            message: '用户账号密码错误',
             statusCode: 400,
         }
         return
@@ -127,7 +127,7 @@ const userLogin = async function (ctx) {
             return
         }
         ctx.body = {
-            message: '不登录失败次数超限，账户锁定，请联系安全保密管理员！',
+            message: '登录失败次数超限，账户锁定，请联系安全保密管理员！',
             statusCode: 400,
         }
         return
@@ -320,6 +320,7 @@ const uploadMySpace = async function (ctx) {
     //文件信息入库
     for (let i = 0; i < length; i++) {
         f = filelist_json.filelist[i]
+        console.log('上传的文件名',f.filename)
         const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
     }
 
@@ -340,7 +341,6 @@ const uploadMySpace = async function (ctx) {
             const reader = fs.createReadStream(files.path)
 
             // 获取上传文件扩展名
-            //let filePath = path.join(__dirname, '') + `/${files.name}`
             let filePath = path.join(dir) + `/${files.name}`
             // 创建可写流
             const upStream = fs.createWriteStream(filePath)
@@ -349,7 +349,7 @@ const uploadMySpace = async function (ctx) {
         } else {
             for (const file of files) {
                 const reader = fs.createReadStream(file.path)
-                let filePath = path.join(__dirname, '') + `/${file.name}`
+                let filePath = path.join(dir) + `/${file.name}`
                 const upStream = fs.createWriteStream(filePath)
                 reader.pipe(upStream)
             }
@@ -406,8 +406,8 @@ const fileSend = async function (ctx) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send fail', 'fail')
         }
         ctx.body = {
-            data: "文件发送失败",
-            statusCode: 500,
+            message: "文件发送失败",
+            statusCode: 403
         }
     } else {
         if (config.log.needLog && config.log.userSend) {
@@ -427,7 +427,8 @@ const fileSend = async function (ctx) {
 const waitSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getWaitSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getWaitSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -438,7 +439,8 @@ const waitSendFileList = async function (ctx) {
 const sendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -449,7 +451,8 @@ const sendFileList = async function (ctx) {
 const receAllSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getReceAllSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getReceAllSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -460,8 +463,8 @@ const receAllSendFileList = async function (ctx) {
 const receSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-
-    const info = await getReceSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getReceSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -485,8 +488,8 @@ const filePublish = async function (ctx) {
                 insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission', description, 'fail')
             }
             ctx.body = {
-                data: '权限错误',
-                statusCode: 403,
+                message: '权限错误',
+                statusCode: 403
             }
             return
         }
@@ -511,8 +514,8 @@ const filePublish = async function (ctx) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'filePublish', description, 'fail')
         }
         ctx.body = {
-            data: "文件发布失败",
-            statusCode: 500,
+            message: "文件发布失败",
+            statusCode: 403
         }
     } else {
         if (config.log.needLog && config.log.userPublish) {
@@ -539,9 +542,9 @@ const checkPublishPermission = async function (ctx) {
         if (config.log.needLog && config.log.userPublish) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission', description, 'fail')
         }
-        ctx.body = {
-            data: '无该部门发布权限',
-            statusCode: 403,
+        ctx.message = {
+            message: '无该部门发布权限',
+            statusCode: 403
         }
     } else {
         if (config.log.needLog && config.log.userPublish) {
@@ -560,14 +563,13 @@ const waitPublishFileList = async function (ctx) {
     const { userid, useraccount } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
-    let query = {}
     // if (filename != null) {
     //     let fileid = await getFileIdByFileName(filename)
     //     console.log(fileid)
     //     query['fileid'] = fileid
     // }
 
-    const info = await getWaitPublishFileList(userid, index, size, query, filename)
+    const info = await getWaitPublishFileList(userid, index, size, filename)
     //日志
     //if (config.log.needLog && config.log.userPublish) {
     //    insertSysLog(useraccount, "", ctx.state.userIP, 'getWaitPublishFileList','getWaitPublishFileList', 'success')
@@ -586,10 +588,8 @@ const publishFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
-    console.log(userid)
-    let query = {}
 
-    const info = await getPublishFileList(userid, index, size, query, filename)
+    const info = await getPublishFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -672,9 +672,8 @@ const recePublishFileList = async function (ctx) {
     const { useraccount } = ctx.state
     const { index, size } = ctx.params
     const { filename } = ctx.request.body
-    let query = {}
 
-    const info = await getRecePublishFileList(useraccount, index, size, query, filename)
+    const info = await getRecePublishFileList(useraccount, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -697,8 +696,8 @@ const approvalSendFilelist = async function (ctx) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'fail')
         }
         ctx.body = {
-            data: '本用户非部门领导，如需更改请联系安全员',
-            statusCode: 403,
+            message: '本用户非部门领导，如需更改请联系安全员',
+            statusCode: 403
         }
         return
     }
@@ -728,8 +727,8 @@ const approvalPublishFilelist = async function (ctx) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'fail')
         }
         ctx.body = {
-            data: '本用户非部门领导，如需更改请联系安全员',
-            statusCode: 403,
+            message: '本用户非部门领导，如需更改请联系安全员',
+            statusCode: 403
         }
         return
     }
@@ -737,7 +736,7 @@ const approvalPublishFilelist = async function (ctx) {
         insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'success')
     }
 
-    const info = await getApprovalPublishFilelist(useraccount, index, size, query, filename)
+    const info = await getApprovalPublishFilelist(useraccount, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -802,8 +801,8 @@ const approvalSendFile = async function (ctx) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'fail')
         }
         ctx.body = {
-            data: "非部门领导",
-            statusCode: 403,
+            message: "非部门领导",
+            statusCode: 403
         }
         return
     }
@@ -814,7 +813,7 @@ const approvalSendFile = async function (ctx) {
     console.log(description)
     if (res == "审批记录已更新，请刷新页面") {
         ctx.body = {
-            data: "审批记录已更新，请刷新页面",
+            message: "审批记录已更新，请刷新页面",
             statusCode: 202,
         }
     } else if (res == "审批完成") {
@@ -831,8 +830,8 @@ const approvalSendFile = async function (ctx) {
         }
         if (res == "审批超时") {
             ctx.body = {
-                data: "审批超时",
-                statusCode: 500,
+                message: "审批超时",
+                statusCode: 403
             }
         }
     }
@@ -849,8 +848,8 @@ const approvalPublishFile = async function (ctx) {
         console.log('权限检查通过')
     } else {
         ctx.body = {
-            data: "非部门管理员",
-            statusCode: 403,
+            message: "非部门管理员",
+            statusCode: 403
         }
         if (config.log.needLog && config.log.userPermission) {
             //insertSysLog(useraccount, "", ctx.state.userIP,'getLeaderaccess','getLeaderaccess', 'fail')
@@ -881,8 +880,8 @@ const approvalPublishFile = async function (ctx) {
         }
         if (res == "审批超时") {
             ctx.body = {
-                data: "审批超时",
-                statusCode: 500,
+                message: "审批超时",
+                statusCode: 403
             }
         }
     }
