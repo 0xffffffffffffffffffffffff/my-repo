@@ -427,7 +427,8 @@ const fileSend = async function (ctx) {
 const waitSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getWaitSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getWaitSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -438,7 +439,8 @@ const waitSendFileList = async function (ctx) {
 const sendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -449,7 +451,8 @@ const sendFileList = async function (ctx) {
 const receAllSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-    const info = await getReceAllSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getReceAllSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
@@ -460,8 +463,8 @@ const receAllSendFileList = async function (ctx) {
 const receSendFileList = async function (ctx) {
     const { userid } = ctx.state
     const { index, size } = ctx.params
-
-    const info = await getReceSendFileList(userid, index, size)
+    const { filename } = ctx.request.body
+    const info = await getReceSendFileList(userid, index, size, filename)
     ctx.body = {
         count: info.length,
         data: info,
