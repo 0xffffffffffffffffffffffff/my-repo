@@ -697,7 +697,7 @@ const approvalSendFilelist = async function (ctx) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'fail')
         }
         ctx.body = {
-            data: '本用户非部门领导，如需更改请联系安全员',
+            message: '本用户非部门领导，如需更改请联系安全员',
             statusCode: 403,
         }
         return
@@ -728,7 +728,7 @@ const approvalPublishFilelist = async function (ctx) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'getLeaderaccess', 'getLeaderaccess', 'fail')
         }
         ctx.body = {
-            data: '本用户非部门领导，如需更改请联系安全员',
+            message: '本用户非部门领导，如需更改请联系安全员',
             statusCode: 403,
         }
         return
