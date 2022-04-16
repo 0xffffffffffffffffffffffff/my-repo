@@ -733,7 +733,7 @@ const init = async function (params) {
     //await getContract('testnetbppa1')
 
     // 初始化一些测试数据
-    await initData()
+    //await initData()
 }
 
 const initData = async function () {
