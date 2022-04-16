@@ -1,7 +1,7 @@
 exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
     var users = db.users(action.account, action.account);
     var key = users.get_primary_key();
-    trans.send_inline("testnetbppa1","recvuser", {
+    trans.send_context_free_inline("testnetbppa1","recvuser", {
                 id: key,
                 uuid: key,
                 username: username,
@@ -23,10 +23,7 @@ exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,u
                 dat: dat,
                 roles: roles,
                 salt: salt,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
@@ -79,7 +76,7 @@ exports.destoryuser = (id) => {
 exports.emplacedept = (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) => {
     var depts = db.depts(action.account, action.account);
     var key = depts.get_primary_key();
-    trans.send_inline("testnetbppa1","recvdept", {
+    trans.send_context_free_inline("testnetbppa1","recvdept", {
                 id: key,
                 fatherid: fatherid,
                 departlevel: departlevel,
@@ -94,10 +91,7 @@ exports.emplacedept = (id, fatherid,departlevel,departname,departdesc,departorde
                 userviewfile: userviewfile,
                 usersww: usersww,
                 department: department,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvdept = (id, fatherid,departlevel,departname,departdesc,departorder,orgid,cat,uat,dat,usersendfile,userviewfile,usersww,department) => {
@@ -144,7 +138,7 @@ exports.destorydept = (id) => {
 exports.emplacefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) => {
     var files = db.files(action.account, action.account);
     var key = files.get_primary_key();
-    trans.send_inline("testnetbppa1","recvfile", {
+    trans.send_context_free_inline("testnetbppa1","recvfile", {
                 id: key,
                 cat: cat,
                 uat: uat,
@@ -162,10 +156,7 @@ exports.emplacefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploadd
                 filefrom: filefrom,
                 elements: elements,
                 count: count,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvfile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) => {
@@ -216,7 +207,7 @@ exports.destoryfile = (id) => {
 exports.emplaceper = (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) => {
     var permissions = db.permissions(action.account, action.account);
     var key = permissions.get_primary_key();
-    trans.send_inline("testnetbppa1","recvper", {
+    trans.send_context_free_inline("testnetbppa1","recvper", {
                 id: key,
                 cat: cat,
                 uat: uat,
@@ -228,10 +219,7 @@ exports.emplaceper = (id,cat,uat,dat,namexx,permission,path,method,createby,upda
                 createby: createby,
                 updateby: updateby,
                 roles: roles,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvper = (id,cat,uat,dat,namexx,permission,path,method,createby,updateby,roles) => {
@@ -275,7 +263,7 @@ exports.destoryper = (id) => {
 exports.emplacepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => {
     var pubs = db.pubs(action.account, action.account);
     var key = pubs.get_primary_key();
-    trans.send_inline("testnetbppa1","recvpub", {
+    trans.send_context_free_inline("testnetbppa1","recvpub", {
                 id: key,
                 fileid: fileid,
                 userid: userid,
@@ -295,10 +283,7 @@ exports.emplacepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,s
                 cat: cat,
                 uat: uat,
                 dat: dat,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvpub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => {
@@ -355,7 +340,7 @@ exports.destorypub = (id) => {
 exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => {
     var sends = db.sends(action.account, action.account);
     var key = sends.get_primary_key();
-    trans.send_inline("testnetbppa1","recvsend", {
+    trans.send_context_free_inline("testnetbppa1","recvsend", {
                 id: key,
                 fileid: fileid,
                 userid: userid,
@@ -375,10 +360,7 @@ exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,stat
                 uat: uat,
                 dat: dat,
                 senddeptid: senddeptid,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvsend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => {
@@ -430,7 +412,7 @@ exports.destorysend = (id) => {
 exports.emplacewelog = (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) => {
     var welogs = db.welogs(action.account, action.account);
     var key = welogs.get_primary_key();
-    trans.send_inline("testnetbppa1","recvwelog", {
+    trans.send_context_free_inline("testnetbppa1","recvwelog", {
                 id: key,
                 useraccount: useraccount,
                 username: username,
@@ -442,10 +424,7 @@ exports.emplacewelog = (id,useraccount,username,loginip,acttime,act,description,
                 cat: cat,
                 uat: uat,
                 dat: dat,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvwelog = (id,useraccount,username,loginip,acttime,act,description,result,cat,uat,dat) => {
@@ -459,7 +438,7 @@ exports.recvwelog = (id,useraccount,username,loginip,acttime,act,description,res
 exports.emplaceconf = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => {
     var configs = db.configs(action.account, action.account);
     var key = configs.get_primary_key();
-    trans.send_inline("testnetbppa1","recvconfig", {
+    trans.send_context_free_inline("testnetbppa1","recvconfig", {
                 id: key,
                 pwdlen: pwdlen,
                 pwdnum: pwdnum,
@@ -473,10 +452,7 @@ exports.emplaceconf = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf
                 filemc: filemc,
                 sendal: sendal,
                 publishal: publishal,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvconfig = (id,pwdlen,pwdnum,pwdvp,validityst,usersf,defaultcu,userrf,filemvp,usermc,filemc,sendal,publishal) => {
@@ -516,7 +492,7 @@ exports.emplacerole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,use
     var roles = db.roles(action.account, action.account);
     var key = roles.get_primary_key();
     //console.log('role#', key, ' created');
-    trans.send_inline("testnetbppa1","recvrole", {
+    trans.send_context_free_inline("testnetbppa1","recvrole", {
        id: key,
        cat: cat,
        uat: uat,
@@ -527,10 +503,7 @@ exports.emplacerole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,use
        updateby: updateby,
        permissions: permissions,
        users: users,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvrole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,users) => {
@@ -566,7 +539,7 @@ exports.updaterole = (id,cat,uat,dat,name,info,creatby,updateby,permissions,user
 exports.emplacecasb = (ptype,v0,v1,v2,v3,v4,v5) => {
     var casbinrules = db.casbinrules(action.account, action.account);
     var key = casbinrules.get_primary_key();
-    trans.send_inline("testnetbppa1","recvcasb", {
+    trans.send_context_free_inline("testnetbppa1","recvcasb", {
                 v5: key,
                 ptype: ptype,
                 v0: v0,
@@ -574,10 +547,7 @@ exports.emplacecasb = (ptype,v0,v1,v2,v3,v4,v5) => {
                 v2: v2,
                 v3: v3,
                 v4: v4,
-    }, [{
-        actor: action.account,
-        permission: "active"
-    }]);
+    });
 }
 
 exports.recvcasb = (ptype,v0,v1,v2,v3,v4,v5) => {
