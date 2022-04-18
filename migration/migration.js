@@ -26,7 +26,9 @@ const {
     addPublishRecord
 } = require('./publishrecord')
 
-
+const {
+    addGlobalConfig
+} = require('./config')
 
 
 
@@ -38,6 +40,7 @@ let s2 = 'select * from user'
 let s3 = 'select * from file'
 let s4 = 'select * from send_record'
 let s5 = 'select * from publish_record'
+let s6 = 'select * from global_config'
 
 
 async function main(){
@@ -53,8 +56,11 @@ async function main(){
     console.log('文件id数组', fileid)
     //发送记录迁移
     await addSendRecord(s4, userid, fileid, departid)
-    //console.log('发送记录数组',sendrecordid)
+    //发布记录迁移
     await addPublishRecord(s5, userid, fileid, departid)
+    //全局配置迁移
+    await addGlobalConfig(s6)
+
     //终止数据库连接
     await connectionEnd()
     
