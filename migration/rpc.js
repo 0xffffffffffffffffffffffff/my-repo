@@ -237,11 +237,44 @@ const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid
     })
 }
 
+const insertConfigData = async function (id, pwdlen, pwdnum, pwdvp, validityst, usersf, defaultcu, userrf, filemvp, usermc, filemc, sendal, publishal) {
+    const text = 'test of config'
+    return new Promise((resolve, reject) => {
+        rpc.contract(contract.name).then((ctx) => {
+            ctx.emplaceconf(
+                {
+                    id: id,
+                    pwdlen: pwdlen,
+                    pwdnum: pwdnum,
+                    pwdvp: pwdvp,
+                    validityst: validityst,
+                    usersf: usersf,
+                    defaultcu: defaultcu,
+                    userrf: userrf,
+                    filemvp: filemvp,
+                    usermc: usermc,
+                    filemc: filemc,
+                    sendal: sendal,
+                    publishal: publishal,
+                },
+                { authorization: [contract.sender] },
+            ).then((res) => {
+                info('config插入成功')
+                resolve(res)
+            }).catch((err) => {
+                reject('config插入失败 ' + err)
+            })
+        })
+    })
+
+}
+
 module.exports = {
     insertUserData,
     insertDeptData,
     updateDeptData,
     insertFileData,
     insertSendData,
-    insertPubData
+    insertPubData,
+    insertConfigData
 }

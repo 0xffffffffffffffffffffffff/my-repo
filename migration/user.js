@@ -31,14 +31,10 @@ async function addUser(s2, departid){
         //id可能要重新生成
         let id = -1 //todo
         let uuid = i //todo
-        console.log('用户名:',user[i].user_name)
         let username = user[i].user_name
         let useraccount = user[i].user_account
         let userpassword = user[i].user_password
         let departmentid = await findDepartID(user,i,departid)
-        
-        
-        //let departmentid = user[i].department_id //todo
         let usertype = user[i].user_type
         let userstatus = user[i].user_status
         let userconfidentiality = user[i].user_confidentiality
