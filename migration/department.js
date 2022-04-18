@@ -39,14 +39,13 @@ async function addDepart1(depart){
             let usersww = ''
             let department = ''
 
-            //console.log('fatherid:',depart[i].father_id)
+
             
 
             await insertDeptData(id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department)
             //用一维数组记录原来MySQL的部门id
             departid.push(depart[i].id)
-            console.log(departid)
-            //return departid
+
 
         }
     }
@@ -54,7 +53,6 @@ async function addDepart1(depart){
 }
 
 async function addDepart2(depart){
-    console.log('其它部门开始添加')
     //非一级部门信息上链 (除fatherid均上链)
     for (let i = 0; i < depart.length; i++) {
         if (depart[i].id != 1) {
@@ -80,13 +78,13 @@ async function addDepart2(depart){
             let usersww = ''
             let department = ''
 
-            //console.log('fatherid:',depart[i].father_id)
+
             
             await insertDeptData(id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department)
             
             //用一维数组记录原来MySQL的部门id
             departid.push(depart[i].id)
-            //console.log(departid)
+
         }
     }
 }
@@ -98,16 +96,12 @@ async function updatefatherid(depart){
     let departmentid
     for (let i = 0; i < depart.length; i++) {
         if (depart[i].id != 1) {
-            console.log('length', departid.length)
             for (let j = 0; j < departid.length; j++) {
                 departmentid = `${departid[j]}`
-                console.log('数组存储的原mysql的部门id:', departmentid)
-                console.log('原mysql的父级部门id', depart[i].father_id)
                 //若数组departid中的值等于原MySQL中的fatherid
                 //j正好是现在链上自增的fatherid
                 if (departmentid == depart[i].father_id) {
                     fatherid = j
-                    console.log('fatherid:', fatherid)
                     break    
                 } 
 
@@ -116,15 +110,12 @@ async function updatefatherid(depart){
             for (let k = 0; k < departid.length; k++) {
                 if (departid[k] == depart[i].id) {
                     id = k
-                    console.log('id:', id)
                     break
 
                 }
 
             }
-            console.log('loop:', i)
-            console.log('更新fatherid', fatherid)
-            console.log('更新部门的id', id)
+
             await updateDeptData(id, fatherid, -1, "", "", -1, "", "", "", "", "", "", "", "")
         }
     }
@@ -139,7 +130,6 @@ async function addDepartment(s1){
     let depart = await runSQL(s1)
     //先单独添加一级部门
     await addDepart1(depart)
-    console.log('1级部门添加完成')
 
     await addDepart2(depart)
 
