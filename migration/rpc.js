@@ -200,10 +200,48 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
     })
 }
 
+const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat) {
+    const text = 'test of Pub'
+    return new Promise((resolve, reject) => {
+        rpc.contract(contract.name).then((ctx) => {
+            ctx.emplacepub(
+                {
+                    id: id,
+                    fileid: fileid,
+                    userid: userid,
+                    publishdate: publishdate,
+                    pubdeptid: pubdeptid,
+                    validtime: validtime,
+                    enddate: enddate,
+                    status: status,
+                    detail: detail,
+                    approveresult: approveresult,
+                    comments: comments,
+                    approvehis: approvehis,
+                    approver: approver,
+                    subapprover: subapprover,
+                    fileapproval: fileapproval,
+                    maxclass: maxclass,
+                    cat: cat,
+                    uat: uat,
+                    dat: dat,
+                },
+                { authorization: [contract.sender] },
+            ).then((res) => {
+                info('Pub插入成功', fileid)
+                resolve(res)
+            }).catch((err) => {
+                reject('Pub插入失败 ' + err)
+            })
+        })
+    })
+}
+
 module.exports = {
     insertUserData,
     insertDeptData,
     updateDeptData,
     insertFileData,
-    insertSendData
+    insertSendData,
+    insertPubData
 }

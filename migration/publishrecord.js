@@ -1,0 +1,92 @@
+const {
+    insertSendData
+} = require('./rpc')
+
+const {
+    runSQL
+} = require('./readmysql')
+
+//let sendrecordid = []
+
+async function findUserID(publishrecord,i,userid) {
+    let user_id
+    //user[]存的是用户的id,是int类型;而MySQL中的user_id是字符串类型
+    for (let j = 0; j < userid.length; j++) {
+        let str = `${userid[j]}`
+        if (str == publishrecord[i].user_id) {
+            user_id = j
+
+        }
+    }
+
+}
+
+async function findFileID(publishrecord,i,fileid) {
+    let file_id
+    //fileid[]存的是文件的id,是int类型;而MySQL中的file_id是字符串类型
+    for (let j = 0; j < fileid.length; j++) {
+        let str = `${fileid[j]}`
+        if (str == publishrecord[i].file_id) {
+            file_id = j
+            return file_id
+        }
+    }
+
+}
+
+async function findDepartID(department_id,departid) {
+    let departmentid
+    //departid[]存的是部门的id,是int类型;而MySQL中的department_id是字符串类型
+    for (let j = 0; j < departid.length; j++) {
+        let str = `${departid[j]}`
+        if (str == department_id) {
+            departmentid = j
+            return departmentid
+        }
+    }
+
+}
+
+async function addPublishRecord(s5, userid, fileid, departid){
+    let publishrecord = await runSQL(s5)
+    let cnt =0 
+    
+    for (let i=0; i < publishrecord.length; i++){
+        
+        //id链上自增，可以随便赋值
+        //id不能赋固定值,如果两条靠近的数据一摸一样会报重复交易的错误
+        let id = cnt++
+        if(cnt == 10000){
+            cnt = 0 
+        }
+        let file_id = await findFileID(publishrecord,i,fileid)
+        let user_id = await findUserID(publishrecord,i,userid)
+        let publishdate = sendrecord[i].publish_date
+        let pubdeptid = await findDepartID(publishrecord[i].publish_department_id,i,departid)
+        let validtime = publishrecord[i].validity_period
+        let enddate = publishrecord[i].end_date
+        let status = publishrecord[i].status
+        let detail = publishrecord[i].detail
+        let approveresult = publishrecord[i].approve_result
+        let comments = publishrecord[i].comments
+        let approvehis = publishrecord[i].approve_his
+        let approver = publishrecord[i].approver
+        let subapprover = publishrecord[i].sub_approver
+        let fileapproval = publishrecord[i].file_approval
+        let maxclass = publishrecord[i].max_classification 
+        let cat = `${publishrecord[i].created_at}`
+        let uat = `${publishrecord[i].updated_at}`
+        let dat = `${publishrecord[i].deleted_at}`
+
+        await insertPubData(id, file_id, user_id, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat)
+
+        //sendrecordid.push(file[i].id)
+        
+    }
+
+    
+}
+
+module.exports = {
+    addPublishRecord
+}

@@ -22,6 +22,10 @@ const {
     addSendRecord
 } = require('./sendrecord')
 
+const {
+    addPublishRecord
+} = require('./publishrecord')
+
 
 
 
@@ -33,6 +37,7 @@ let s1 = 'select * from department'
 let s2 = 'select * from user'
 let s3 = 'select * from file'
 let s4 = 'select * from send_record'
+let s5 = 'select * from publish_record'
 
 
 async function main(){
@@ -49,6 +54,7 @@ async function main(){
     //发送记录迁移
     await addSendRecord(s4, userid, fileid, departid)
     //console.log('发送记录数组',sendrecordid)
+    await addPublishRecord(s5, userid, fileid, departid)
     //终止数据库连接
     await connectionEnd()
     

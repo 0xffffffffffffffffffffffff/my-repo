@@ -13,13 +13,12 @@ async function findUserID(sendrecord,i,userid) {
     //user[]存的是用户的id,是int类型;而MySQL中的user_id是字符串类型
     for (let j = 0; j < userid.length; j++) {
         let str = `${userid[j]}`
-        //console.log('str:',str)
-        //console.log('user[i].department_id',user[i].department_id)
+        
         if (str == sendrecord[i].user_id) {
             user_id = j
-            console.log('查找的用户id', user_id)
+            
             return user_id
-            //break
+            
         }
     }
 
@@ -30,33 +29,31 @@ async function findFileID(sendrecord,i,fileid) {
     //fileid[]存的是文件的id,是int类型;而MySQL中的file_id是字符串类型
     for (let j = 0; j < fileid.length; j++) {
         let str = `${fileid[j]}`
-        //console.log('str:',str)
-        //console.log('user[i].department_id',user[i].department_id)
+        
         if (str == sendrecord[i].file_id) {
             file_id = j
-            console.log('查找的部门id', file_id)
+           
             return file_id
-            //break
+            
         }
     }
 
 }
 
 async function findDepartID(department_id,departid) {
-    console.log('wy11111111')
+
     let departmentid
     //departid[]存的是部门的id,是int类型;而MySQL中的department_id是字符串类型
     for (let j = 0; j < departid.length; j++) {
-        console.log('bbbbbbbb')
+        
         let str = `${departid[j]}`
-        console.log('ccccccc',str)
-        console.log('ddddddd',department_id)
+
         if (str == department_id) {
-            console.log('wy3333333')
+
             departmentid = j
-            console.log('查找到用户的部门id', departmentid)
+          
             return departmentid
-            //break
+            
         }
     }
 

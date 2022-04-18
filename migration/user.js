@@ -13,13 +13,11 @@ async function findDepartID(user,i,departid) {
     //departid[]存的是部门的id,是int类型;而MySQL中的department_id是字符串类型
     for (let j = 0; j < departid.length; j++) {
         let str = `${departid[j]}`
-        console.log('str:',str)
-        console.log('user[i].department_id',user[i].department_id)
+ 
         if (str == user[i].department_id) {
             departmentid = j
-            console.log('查找到用户的部门id', departmentid)
             return departmentid
-            //break
+            
         }
     }
 
@@ -27,12 +25,9 @@ async function findDepartID(user,i,departid) {
 
 async function addUser(s2, departid){
     let user = await runSQL(s2)
-    //console.log('输出',user)
-    //console.log('一共几个用户',user.length)
-    //console.log('第一个用户的用户名',user[0].user_name)
+
     for (let i=0; i < user.length; i++){
-        //console.log('第几轮循环',i)
-        //console.log('用户id:',user[i].id)
+
         //id可能要重新生成
         let id = -1 //todo
         let uuid = i //todo
