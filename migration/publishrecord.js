@@ -1,5 +1,5 @@
 const {
-    insertSendData
+    insertPubData
 } = require('./rpc')
 
 const {
@@ -15,6 +15,7 @@ async function findUserID(publishrecord,i,userid) {
         let str = `${userid[j]}`
         if (str == publishrecord[i].user_id) {
             user_id = j
+            return user_id
 
         }
     }
@@ -61,8 +62,9 @@ async function addPublishRecord(s5, userid, fileid, departid){
         }
         let file_id = await findFileID(publishrecord,i,fileid)
         let user_id = await findUserID(publishrecord,i,userid)
-        let publishdate = sendrecord[i].publish_date
-        let pubdeptid = await findDepartID(publishrecord[i].publish_department_id,i,departid)
+        let publishdate = publishrecord[i].publish_date
+        let pub_dep_tid = await findDepartID(publishrecord[i].publish_department_id,i,departid)
+        let pubdeptid = `${pub_dep_tid}`
         let validtime = publishrecord[i].validity_period
         let enddate = publishrecord[i].end_date
         let status = publishrecord[i].status
@@ -74,6 +76,9 @@ async function addPublishRecord(s5, userid, fileid, departid){
         let subapprover = publishrecord[i].sub_approver
         let fileapproval = publishrecord[i].file_approval
         let maxclass = publishrecord[i].max_classification 
+        if (maxclass == null){
+            maxclass = ''
+        }
         let cat = `${publishrecord[i].created_at}`
         let uat = `${publishrecord[i].updated_at}`
         let dat = `${publishrecord[i].deleted_at}`
