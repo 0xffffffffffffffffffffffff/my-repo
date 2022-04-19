@@ -11,8 +11,15 @@ const checkPermission = async (ctx, next) => {
     // await enforcer.loadPolicy()
     let userPolicy = await enforcer.getFilteredPolicy(0, useraccount)
     console.log('userPolicy', userPolicy)
-    let checked = await enforcer.enforce(useraccount, ctx.path, ctx.method)
-    console.log('check permission', useraccount, ctx.path, ctx.method, checked)
+    let url = ctx.path
+    //去掉收到的发布文件路径中的index和size
+    let receiveFile = url.indexOf('recepubfilelist') != -1
+    if (receiveFile){
+        url = '/sfm/user/recepubfilelist'
+    }
+    
+    let checked = await enforcer.enforce(useraccount, url, ctx.method)
+    console.log('check permission', useraccount, url, ctx.method, checked)
     if (checked) {
         await next()
     } else {

@@ -605,7 +605,7 @@ const getPartPermissionPage = async function (ctx) {
         const sendFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/filesend', 'POST')
         const releaseFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/filepublish', 'POST')
         const receiveFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/downloadfile', 'GET')
-        const viewFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/downloadfile', 'GET')
+        const viewFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/recepubfilelist', 'POST')
         if (!sendFile) {
             forbiddenPermission.push('send_file')
         }
@@ -693,7 +693,7 @@ const forbiddenOnePermission = async function (ctx) {
         send_file: { path: '/sfm/user/filesend', method: 'POST' },
         release_file: { path: '/sfm/user/filepublish', method: 'POST' },
         receive_file: { path: '/sfm/user/downloadfile', method: 'GET' },
-        view_file: { path: '/sfm/user/downloadfile', method: 'GET' }
+        view_file: { path: '/sfm/user/recepubfilelist', method: 'GET' }
     }
     const added = await enforcer.addPolicy(useraccount, map[permission_type].path, map[permission_type].method, 'deny')
     const p = await enforcer.getPolicy()
@@ -736,7 +736,7 @@ const permitOnePermission = async function (ctx) {
         send_file: { path: '/sfm/user/filesend', method: 'POST' },
         release_file: { path: '/sfm/user/filepublish', method: 'POST' },
         receive_file: { path: '/sfm/user/downloadfile', method: 'GET' },
-        view_file: { path: '/sfm/user/downloadfile', method: 'GET' }
+        view_file: { path: '/sfm/user/recepubfilelist', method: 'GET' }
     }
     const removed = await enforcer.removePolicy(useraccount, map[permission_type].path, map[permission_type].method, 'deny')
 
