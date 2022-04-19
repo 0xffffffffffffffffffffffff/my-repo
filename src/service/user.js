@@ -39,6 +39,7 @@ const getUserInfo = async function (query) {
 // }
 
 const getUserByAccount = async function (useraccount) {
+    const { Op } = Sequelize
     return await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
 }
 
