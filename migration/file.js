@@ -23,8 +23,8 @@ async function findUserID(file,i,userid) {
 
 }
 
-async function addFile(s3, userid){
-    let file = await runSQL(s3)
+async function addFile(s4, userid){
+    let file = await runSQL(s4)
     let cnt = 0
     for (let i=0; i < file.length; i++){
         

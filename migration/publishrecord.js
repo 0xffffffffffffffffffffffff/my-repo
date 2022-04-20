@@ -48,8 +48,8 @@ async function findDepartID(department_id,departid) {
 
 }
 
-async function addPublishRecord(s5, userid, fileid, departid){
-    let publishrecord = await runSQL(s5)
+async function addPublishRecord(s6, userid, fileid, departid){
+    let publishrecord = await runSQL(s6)
     let cnt =0 
     
     for (let i=0; i < publishrecord.length; i++){

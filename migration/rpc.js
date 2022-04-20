@@ -269,6 +269,31 @@ const insertConfigData = async function (id, pwdlen, pwdnum, pwdvp, validityst, 
 
 }
 
+const insertCasbData = async function (ptype, v0, v1, v2, v3, v4, v5) {
+    const text = 'test of casb'
+    return new Promise((resolve, reject) => {
+        rpc.contract(contract.name).then((ctx) => {
+            ctx.emplacecasb(
+                {
+                    ptype: ptype,
+                    v0: v0,
+                    v1: v1,
+                    v2: v2,
+                    v3: v3,
+                    v4: v4,
+                    v5: v5,
+                },
+                { authorization: [contract.sender] },
+            ).then((res) => {
+                info('casbin插入成功', ptype, v0, v1, v2, v3)
+                resolve(res)
+            }).catch((err) => {
+                reject('casbin插入失败 ' + err)
+            })
+        })
+    })
+}
+
 module.exports = {
     insertUserData,
     insertDeptData,
@@ -276,5 +301,6 @@ module.exports = {
     insertFileData,
     insertSendData,
     insertPubData,
-    insertConfigData
+    insertConfigData,
+    insertCasbData
 }

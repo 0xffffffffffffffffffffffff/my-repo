@@ -7,8 +7,8 @@ const {
 } = require('./readmysql')
 
 
-async function addGlobalConfig(s6){
-    let config = await runSQL(s6)
+async function addGlobalConfig(s7){
+    let config = await runSQL(s7)
 
     for (let i=0; i < config.length; i++){
 

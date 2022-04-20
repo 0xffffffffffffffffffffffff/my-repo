@@ -59,8 +59,8 @@ async function findDepartID(department_id,departid) {
 
 }
 
-async function addSendRecord(s4, userid, fileid, departid){
-    let sendrecord = await runSQL(s4)
+async function addSendRecord(s5, userid, fileid, departid){
+    let sendrecord = await runSQL(s5)
     let cnt =0 
     
     for (let i=0; i < sendrecord.length; i++){
