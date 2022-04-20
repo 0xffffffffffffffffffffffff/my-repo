@@ -9,6 +9,7 @@ const {
 
 async function addCabinRule(s8){
     let casbin = await runSQL(s8)
+    let cnt = 0
 
     for (let i=0; i < casbin.length; i++){
 
