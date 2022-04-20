@@ -23,8 +23,44 @@ async function findDepartID(user,i,departid) {
 
 }
 
-async function addUser(s2, departid){
-    let user = await runSQL(s2)
+async function addAdmin(admin, departid){
+    //let user = await runSQL(s2)
+
+    for (let i=0; i < admin.length; i++){
+
+        //id可能要重新生成
+        let id = -1 //todo
+        let uuid = i //todo
+        let username = admin[i].user_name
+        let useraccount = admin[i].user_account
+        let userpassword = admin[i].user_password
+        let departmentid = await findDepartID(admin,i,departid)
+        let usertype = admin[i].user_type
+        let userstatus = admin[i].user_status
+        let userconfidentiality = admin[i].user_confidentiality
+        let publishlevel = admin[i].publish_level
+        let userorder = admin[i].user_order
+        let userip = admin[i].user_ip
+        let userspace = admin[i].user_space
+        let usertotalspace = admin[i].user_total_space
+        let loginfailures = admin[i].login_failures
+        let uppasstime = admin[i].uppass_time
+        let cat = `${admin[i].created_at}`
+        let uat = `${admin[i].updated_at}`
+        let dat = `${admin[i].deleted_at}`
+        let roles = ''
+        let salt = ''
+
+        await insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
+
+        userid.push(admin[i].id)
+    }
+
+
+}
+
+async function addOrdinaryUser(user, departid){
+    //let user = await runSQL(s2)
 
     for (let i=0; i < user.length; i++){
 
@@ -56,6 +92,16 @@ async function addUser(s2, departid){
         userid.push(user[i].id)
     }
 
+}
+
+async function addUser(s2, s3, departid){
+    let user = await runSQL(s2)
+    let admin = await runSQL(s3)
+    //先添加三员,因为三员id必须是1，2，3
+    await addAdmin(admin, departid)
+    //添加普通用户
+    await addOrdinaryUser(user, departid)
+    console.log('用户id数组',userid)
 
     return userid
 }
