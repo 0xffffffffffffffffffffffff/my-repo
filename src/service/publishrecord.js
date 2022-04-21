@@ -226,65 +226,38 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
     //设置外键PublishRecord.userid->User.id
     PublishRecord.hasMany(User, { foreignKey: 'id', sourceKey: 'userid' })
     const { Op } = Sequelize
-    if (filename != null) {
-        const result = await PublishRecord.findAll({
-            where: {
-                [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
-            },
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification'],
-                'where': {
-                    //模糊查询
-                    filename: { [Sequelize.Op.like]: `%${filename}%` }
-                }
-            }, {
-                model: Department,
-                where: {
-                    departlevel: 1, // 部门为全体部门
-                },
-                required: true,
-                attributes: ['departname']
-            }, {
-                model: User,
-                required: true,
-                attributes: ['username']
-            }],
-            offset: (index - 1) * size,
-            limit: size,
-            raw: true
-        })
-        return result
-
-    } else {
-        const result = await PublishRecord.findAll({
-            where: {
-                [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
-            },
-            include: [{
-                model: File,
-                required: true,
-                attributes: ['filename', 'size', 'classification']
-            }, {
-                model: Department,
-                where: {
-                    departlevel: 1, // 部门为全体部门
-                },
-                required: true,
-                attributes: ['departname']
-            }, {
-                model: User,
-                required: true,
-                attributes: ['username']
-            }],
-            offset: (index - 1) * size,
-            limit: size,
-            raw: true
-        })
-        return result
-
+    const filewhere={}
+    if(filename!=null){
+        filewhere['filename'] = {
+            [Op.like]: '%' +filename + '%'
+        }
     }
+    const result = await PublishRecord.findAll({
+        where: {
+            [Op.not]: { [Op.and]: [{ status: '1' } , { fileapproval: '1' }] }, // , { fileapproval: '1' }]// 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+        },
+        include: [{
+            model: File,
+            required: true,
+            attributes: ['filename', 'size', 'classification'],
+            'where': filewhere
+        }, {
+            model: Department,
+            where: {
+                // departlevel: 1, // 部门为全体部门
+            },
+            required: true,
+            attributes: ['departname']
+        }, {
+            model: User,
+            required: true,
+            attributes: ['username']
+        }],
+        offset: (index - 1) * size,
+        limit: size,
+        raw: true
+    })
+    return result
 
 }
 
@@ -365,7 +338,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, fil
     for(let i=0;i<users_res.length;i++){
         users.push(users_res[i].getDataValue("id"))
     }
-    //console.log(users)
+    console.log(departmentId, users)
     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
     //设置外键PublishRecord.userid->User.id
@@ -379,7 +352,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, fil
     }
     const result = await PublishRecord.findAll({
         where: {
-            [Op.and]: [{ status: '1' }, { [Op.not]: { fileapproval: '0' } }, { pubdeptid: { [Op.in]: users } }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+            [Op.and]: [{ status: '1' }, { [Op.not]: { fileapproval: '0' } }, {userid: {[Op.in]:users}}], // 查询条件：((status==1)and(fileapproval=!0))待审批
         },
         include: [{
             model: File,
