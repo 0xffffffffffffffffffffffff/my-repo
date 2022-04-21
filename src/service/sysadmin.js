@@ -13,6 +13,9 @@ const {
     getTimeInfo
 } = require('../util/time')
 const Config = require('../models/config')
+const { Sequelize } = require('sequelize')
+const { Op } = Sequelize
+
 
 const addUser = async function (username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
     //1.判断用户是否存在
@@ -40,9 +43,6 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     if (userconfidentiality == "" || userconfidentiality == null) {
         return "用户密集不能为空"
     }
-
-
-
 
     //读取配置文件，获取usertotalspace字段
     const config = getYamlConfig()
@@ -102,14 +102,14 @@ const deleteUser = async function (id) {
 //删除部门（仅更新deletedat字段）
 const deleteDepartmentInfo = async function (id) {
     //查询子部门是否存在
-    let childdepartment = await Department.findOne({ where: { fatherid: id } })
+    let childdepartment = await Department.findOne({ where: { fatherid: id, [Op.or]: [{ dat: null }, { dat: '' }] } })
     //若存在，则不可删除
     if (childdepartment != null) {
         console.log("子部门存在，不可删除")
         return false
     } else {
         //若不存在，则查询部门下是否有用户
-        let user = await User.findOne({ where: { departmentid: id } })
+        let user = await User.findOne({ where: { departmentid: id, [Op.or]: [{ dat: null }, { dat: '' }] } })
         //若存在用户则不可删除
         if (user != null) {
             console.log("该部门下存在用户，不可删除")
@@ -118,7 +118,7 @@ const deleteDepartmentInfo = async function (id) {
     }
 
     //一级部门不可删除
-    let department = await Department.findOne({ where: { id } })
+    let department = await Department.findOne({ where: { id, [Op.or]: [{ dat: null }, { dat: '' }] } })
     if (department.departlevel == 1) {
         console.log("1级部门不可删除")
         return false
