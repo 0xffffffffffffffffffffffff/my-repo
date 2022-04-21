@@ -147,14 +147,18 @@ const deleteDepartment = async function (ctx) {
 
     const { id } = ctx.request.query
 
-    
-    
     const u = await deleteDepartmentInfo(id)
-
-
-    ctx.body = {
-        data: "删除部门成功",
-        statusCode: 200,
+    console.log('u', u)
+    if (u === false) {
+        ctx.body = {
+            message: "删除部门失败",
+            statusCode: 403,
+        }
+    } else {
+        ctx.body = {
+            data: "删除部门成功",
+            statusCode: 200,
+        }
     }
 }
 

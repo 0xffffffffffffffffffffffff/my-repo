@@ -593,30 +593,34 @@ const getPartPermissionPage = async function (ctx) {
 
     //遍历用户
     for (let i = 0; i < user.length; i++) {
-        let forbiddenPermission = []
+        let forbiddenPermission = {
+            send_file: false,
+            release_file: false,
+            receive_file: false,
+            view_file: false,
+        }
         //通过用户账号等于casbin中的v0，得到用户策略（casbin中的所有信息）,userPolicy格式：
         // [
         //     [ 'zhangsan101', '/sfm/file/publish/info', 'GET' ],
         //     [ 'zhangsan101', '/sfm/file/upload', 'POST' ],
         //     [ 'zhangsan101', '/sfm/file/upload2', 'POST' ]
         //   ]       
-        let userPolicy = await enforcer.getFilteredPolicy(0, user[i].useraccount)
         // console.log('user[i].useraccount', user[i].useraccount, userPolicy)
         const sendFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/filesend', 'POST')
         const releaseFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/filepublish', 'POST')
         const receiveFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/downloadfile', 'GET')
-        const viewFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/recepubfilelist', 'POST')
+        const viewFile = await enforcer.enforce(user[i].useraccount, '/sfm/user/recepubfilelist', 'GET')
         if (!sendFile) {
-            forbiddenPermission.push('send_file')
+            forbiddenPermission.send_file = true
         }
         if (!releaseFile) {
-            forbiddenPermission.push('release_file')
+            forbiddenPermission.release_file = true
         }
         if (!receiveFile) {
-            forbiddenPermission.push('receive_file')
+            forbiddenPermission.receive_file = true
         }
         if (!viewFile) {
-            forbiddenPermission.push('view_file')
+            forbiddenPermission.view_file = true
         }
         //遍历用户策略
         // for (let j = 0; j < userPolicy.length; j++) {
@@ -632,7 +636,6 @@ const getPartPermissionPage = async function (ctx) {
         // }
 
         //拼接结构体
-        //在user表中添加了forbiddenPermission数组
         json = {
             "id": user[i].id,
             "username": user[i].username,
