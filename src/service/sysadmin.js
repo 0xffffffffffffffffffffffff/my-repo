@@ -71,9 +71,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     const password = bcrypt.hashSync(userpassword, salt)
     await rpc.insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
 
-    //todo
-    //添加用户类型
-
+    
 
     //判断是否超时
     for (let i = 0; i < 10; i++) {
