@@ -9,11 +9,13 @@ const auditor = require('./auditor')
 const { info } = require('../util/log4js')
 
 router.use(async (ctx, next) => {
-    const userIP = ctx.request.headers['x-forwarded-for'] ||
-        ctx.request.connection.remoteAddress ||
-        ctx.request.socket.remoteAddress ||
-        ctx.request.connection.socket.remoteAddress
+    // const userIP = ctx.request.headers['x-forwarded-for'] ||
+    //     ctx.request.connection.remoteAddress ||
+    //     ctx.request.socket.remoteAddress ||
+    //     ctx.request.connection.socket.remoteAddress
+    const userIP = ctx.request.socket.remoteAddress
     ctx.state.userIP = userIP
+
     await next()
 })
 
