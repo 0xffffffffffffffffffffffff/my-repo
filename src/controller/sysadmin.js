@@ -301,9 +301,12 @@ const getUsersByConditionPage = async function (ctx) {
         
     })
 
+    const user = await getAllUserExceptAdmin()
+    console.log(user.length)
+
     const info = await getUserByCondition(index, size, query)
     ctx.body = {
-        count: info.length,
+        count: user.length,
         data: info,
         statusCode: 200,
     }
