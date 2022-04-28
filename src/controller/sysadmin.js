@@ -58,13 +58,23 @@ const updatePassword = async function (ctx) {
     } = ctx.request.body
 
      
-    const u = await updateUserPassword(useraccount, userpassword, new_password)
-
-
-    ctx.body = {
-        data: "更新用户密码成功",
-        statusCode: 200,
+    const result = await updateUserPassword(useraccount, userpassword, new_password)
+    if (result == true){
+        ctx.body = {
+            data: "更新用户密码成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            message: result,
+            statusCode: 200,
+        }
     }
+
+    
+
+
+    
 }
 
 
@@ -295,9 +305,12 @@ const getUsersByConditionPage = async function (ctx) {
         
     })
 
+    const user = await getAllUserExceptAdmin()
+    console.log(user.length)
+
     const info = await getUserByCondition(index, size, query)
     ctx.body = {
-        count: info.length,
+        count: user.length,
         data: info,
         statusCode: 200,
     }
