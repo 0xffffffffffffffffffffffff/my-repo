@@ -58,13 +58,23 @@ const updatePassword = async function (ctx) {
     } = ctx.request.body
 
      
-    const u = await updateUserPassword(useraccount, userpassword, new_password)
-
-
-    ctx.body = {
-        data: "更新用户密码成功",
-        statusCode: 200,
+    const result = await updateUserPassword(useraccount, userpassword, new_password)
+    if (result == true){
+        ctx.body = {
+            data: "更新用户密码成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            message: result,
+            statusCode: 200,
+        }
     }
+
+    
+
+
+    
 }
 
 
