@@ -96,8 +96,8 @@ const userLogin = async function (ctx) {
         return
     }
 
-    const myHost = getIPAdress()
-    console.log("当前ip",myHost)
+    const myHost = ctx.state.userIP
+
     //如果用户的账号是三员之一，会有ip限制，需要验证
     if (u.useraccount == 'sysadmin' || u.useraccount == 'secadmin' || u.useraccount == 'auditor') {
         if (u.userip != '' && u.userip != null && u.userip != myHost) {
