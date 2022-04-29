@@ -17,7 +17,7 @@ router.get('/info', authToken, user.userInfo)
 // router.get('/allfile', fileall)
 
 // TODO
-// router.put("/updatepassword", updatePassword) // 更改密码
+//router.put("/updatepassword", updatePassword) // 更改密码
 // router.get("/addlog", addMenuLog)             // 用户菜单日志
 
 router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
@@ -31,7 +31,7 @@ router.get('/downloadfile', authToken, globCheck, checkPermission, user.mySpaceD
 // //------------------我的空间（所有用户）------------------
 router.post('/uploadmyspace', authToken, user.uploadMySpace) // 上传文件到我的空间 rpc参数待确认
 router.post('/myspacelist/:index/:size', authToken, user.fileList) // 用户空间文件列表
-router.post("/deletemyspacefile", deleteMySpaceFile) // 删除发送记录
+router.post("/deletemyspacefile", authToken, user.deleteMySpaceFile) // 删除发送记录
 
 // //------------------发送文件（所有用户）------------------
 router.post('/filesend', authToken, globCheck, checkPermission, user.fileSend) // 多文件文件发送 

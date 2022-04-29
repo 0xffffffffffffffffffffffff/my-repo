@@ -374,15 +374,16 @@ const uploadMySpace = async function (ctx) {
 const fileList = async function (ctx) {
     // const userid = 101 // 使用zhangsan101测试
     const { userid } = ctx.state
-    // const { index, size } = ctx.params
+    const { index, size } = ctx.params
     const { filename } = ctx.request.body
     let files = []
     // 按文件名条件查询
     if (filename != null) {
-        files = await getFileByFileNameAndUserID(userid, filename)
+        files = await getFileByFileNameAndUserID(userid, filename,index ,size)
     } else {
-        files = await getFilesPageByUserID(userid)
+        files = await getFilesPageByUserID(userid, index, size)
     }
+    console.log('文件列表对象',files)
     ctx.body = {
         data: files,
         statusCode: 200,
