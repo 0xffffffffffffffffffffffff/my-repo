@@ -105,7 +105,7 @@ const getUserByCondition = async function (index, size, query) {
 
     const { Op } = Sequelize
 
-    const result = await User.findAll({
+    const result = await User.findAndCountAll({
         where: {
             [Op.and]: [
                 query,
@@ -186,7 +186,7 @@ const getUserInfoByConditionPage = async function (index, size, query, departnam
 
     const { Op } = Sequelize
     if (departname != null) {
-        const result = await User.findAll({
+        const result = await User.findAndCountAll({
             where: {
                 [Op.and]: [
                     query,
@@ -215,7 +215,7 @@ const getUserInfoByConditionPage = async function (index, size, query, departnam
 
     } else {
 
-        const result = await User.findAll({
+        const result = await User.findAndCountAll({
             where: {
                 [Op.and]: [
                     query,

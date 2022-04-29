@@ -431,7 +431,6 @@ const waitSendFileList = async function (ctx) {
     const { filename } = ctx.request.body
     const info = await getWaitSendFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -443,7 +442,6 @@ const sendFileList = async function (ctx) {
     const { filename } = ctx.request.body
     const info = await getSendFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -455,7 +453,6 @@ const receAllSendFileList = async function (ctx) {
     const { filename } = ctx.request.body
     const info = await getReceAllSendFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -467,7 +464,6 @@ const receSendFileList = async function (ctx) {
     const { filename } = ctx.request.body
     const info = await getReceSendFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -576,7 +572,6 @@ const waitPublishFileList = async function (ctx) {
     //    insertSysLog(useraccount, "", ctx.state.userIP, 'getWaitPublishFileList','getWaitPublishFileList', 'success')
     //}
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -592,7 +587,6 @@ const publishFileList = async function (ctx) {
 
     const info = await getPublishFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -659,7 +653,6 @@ const receAllPublishFileList = async function (ctx) {
 
     const info = await getReceAllPublishFileList(userid, index, size, query, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -676,7 +669,6 @@ const recePublishFileList = async function (ctx) {
 
     const info = await getRecePublishFileList(useraccount, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -708,7 +700,6 @@ const approvalSendFilelist = async function (ctx) {
 
     const info = await getApprovalSendFilelist(useraccount, index, size, query, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -739,7 +730,6 @@ const approvalPublishFilelist = async function (ctx) {
 
     const info = await getApprovalPublishFilelist(useraccount, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
