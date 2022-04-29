@@ -12,7 +12,8 @@ const { Sequelize } = require('sequelize')
 const bcrypt = require('bcryptjs')
 const {
     getFileIdByFileName,
-    getFilesPageByFileName
+    getFilesPageByFileName,
+    getFileSizeByFileid
 } = require('../service/file')
 const {
     getUserByAccount,
@@ -23,7 +24,8 @@ const {
     getUserByCondition,
     updateUserIP,
     updateUserStatus,
-    updateUserLoginFailure
+    updateUserLoginFailure,
+    getUserByID
 } = require('../service/user')
 
 const {
@@ -381,12 +383,18 @@ const fileList = async function (ctx) {
         files = await getFilesPageByUserID(userid)
     }
     ctx.body = {
-        count: files.length,
         data: files,
         statusCode: 200,
     }
 }
 
+const deleteMySpaceFile = async function (ctx) {
+    const { userid } = ctx.state
+    const { fileid } = ctx.request.body
+    let file_size = await getFileSizeByFileid(fileid)
+    let user = await getUserByID(userid)
+    await deleteFile(fileid, userid, user.userspace, file_size)
+}
 
 
 // send functions
@@ -902,5 +910,6 @@ module.exports = {
     getUsersByConditionPage,
     getAllDepartment,
     approvalSendFile,
-    approvalPublishFile
+    approvalPublishFile,
+    deleteMySpaceFile
 }
