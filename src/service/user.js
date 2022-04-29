@@ -314,10 +314,9 @@ const updateUserPassword = async function (useraccount, userpassword, newpasswor
 
     //1.获取全局配置(只有一条数据，所以id是1)
     let config = await Config.findOne({ where: { id: 0 } })
-    console.log("配置文件", config)
 
     //2.全局配置验证（新密码不小于PwdLen）
-    if (config.pwdlen < userpassword.length) {
+    if (config.pwdlen > newpassword.length) {
         console.log("密码长度过短")
         return "密码长度过短"
 

@@ -39,7 +39,16 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
         userpassword = "1234567890"
     }
 
-    //5.用户密集不能为空
+    //5.全局配置验证（新密码不小于PwdLen）
+    let globalConfig = await Config.findOne({ where: { id: 0 } })
+
+    if (globalConfig.pwdlen > userpassword.length) {
+        console.log("密码长度过短")
+        return "密码长度过短"
+
+    }
+
+    //6.用户密集不能为空
     if (userconfidentiality == "" || userconfidentiality == null) {
         return "用户密集不能为空"
     }
