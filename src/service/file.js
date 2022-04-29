@@ -28,14 +28,17 @@ const getFileByHashAndFileNameAndUserID = async function (ipfshash, filename, us
     return res.getDataValue('id')
 }
 
-const getFileByFileNameAndUserID = async function (userid, filename) {
+const getFileByFileNameAndUserID = async function (userid, filename, index, size) {
     let like = '%' + filename.split('').join('%') + '%'
     const Op = Sequelize.Op;
     const res = await File.findAndCountAll({
         where: {
             filename: { [Op.like]: like },
             userid
-        }
+        },
+        offset: (index - 1) * size,
+        limit: size,
+        raw: true // 不使用嵌套
     })
     return res
 }
@@ -61,7 +64,12 @@ const getFileSizeByFileid = async function (id) {
 
 const getFilesPageByUserID = async function (userid) {
     // todo 分页查询
-    const res = await File.findAndCountAll({ where: { userid } })
+    const res = await File.findAndCountAll({ 
+        where: { userid } ,
+        offset: (index - 1) * size,
+        limit: size,
+        raw: true // 不使用嵌套
+    })
     return res
 }
 
