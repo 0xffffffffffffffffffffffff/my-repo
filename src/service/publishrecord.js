@@ -234,7 +234,7 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
     }
     const result = await PublishRecord.findAndCountAll({
         where: {
-            [Op.not]: { [Op.and]: [{ status: '1' } , { fileapproval: '1' }] }, // , { fileapproval: '1' }]// 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.and]:[{[Op.not]: { [Op.and]: [{ status: '1' } , { fileapproval: '1' }]}}], // , { fileapproval: '1' }]// 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
@@ -244,7 +244,7 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
         }, {
             model: Department,
             where: {
-                // departlevel: 1, // 部门为全体部门
+                departlevel: 0, // 部门为全体部门
             },
             required: true,
             attributes: ['departname']

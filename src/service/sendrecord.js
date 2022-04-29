@@ -172,6 +172,7 @@ const getReceSendFileList = async function (userid, index, size, filename) {
 
 const getApprovalSendFilelist = async function (useraccount, index, size, query, filename) {
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
+    const myid = await getUserIdByAccount(useraccount)
     const filewhere={}
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id  
     //设置外键PublishRecord.userid->User.id
@@ -183,7 +184,7 @@ const getApprovalSendFilelist = async function (useraccount, index, size, query,
     }
     const result = await SendRecord.findAndCountAll({
         where: {
-            [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批
+            [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { [Op.not]: { userid: myid } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批,过滤自己的请求
         },
         include: [
             {
