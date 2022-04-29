@@ -310,7 +310,6 @@ const getUsersByConditionPage = async function (ctx) {
 
     const info = await getUserByCondition(index, size, query)
     ctx.body = {
-        count: user.length,
         data: info,
         statusCode: 200,
     }
