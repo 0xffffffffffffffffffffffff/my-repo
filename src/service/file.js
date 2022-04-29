@@ -31,9 +31,9 @@ const getFileByHashAndFileNameAndUserID = async function (ipfshash, filename, us
 const getFileByFileNameAndUserID = async function (userid, filename) {
     let like = '%' + filename.split('').join('%') + '%'
     const Op = Sequelize.Op;
-    const res = await File.findAll({ 
-        where: { 
-            filename: {[Op.like]: like},
+    const res = await File.findAndCountAll({
+        where: {
+            filename: { [Op.like]: like },
             userid
         }
     })
@@ -54,9 +54,14 @@ const getFilesByUserIDAndHash = async function (userid, ipfshash) {
     return fileres.getDataValue('id')
 }
 
+const getFileSizeByFileid = async function (id) {
+    const fileres = await File.findOne({ where: { id } })
+    return fileres.getDataValue('size')
+}
+
 const getFilesPageByUserID = async function (userid) {
     // todo 分页查询
-    const res = await File.findAll({ where: { userid } })
+    const res = await File.findAndCountAll({ where: { userid } })
     return res
 }
 
@@ -68,9 +73,9 @@ const getFilesPageByFileName = async function (filename) {
 
 //insert functions
 const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
-    let id = Number(random(11, {letters: false}))
+    let id = Number(random(11, { letters: false }))
     let time = await util.getTimeInfo()
-    await rpc.insertFileData(id,time,time,"",ipfshash,userid,filename,size,"",time,classification,-1,"","","","",-1)
+    await rpc.insertFileData(id, time, time, "", ipfshash, userid, filename, size, "", time, classification, -1, "", "", "", "", -1)
 }
 
 // //sqlite版本
@@ -87,19 +92,19 @@ const insertFileByUserID = async function (userid, filename, classification, ipf
 // }
 
 const downIpfs = async function (hashStr, getPath) {
-    return new Promise((resolve, reject)=>{
-        ipfs.get(hashStr,async (err,result)=>{
-         if(err) throw err;
-         console.log(result);  //注意：调用get方法时回调函数中的参数是一个数组形式 内容在content中
-         
-         //fs.writeFileSync(getPath,result[0].content);
-         console.log('file: ' + getPath);
-         console.log('从ipfs中下载文件成功!')
-         //写入文件
-         return resolve(result[0].content)
-     })
-     })
-    
+    return new Promise((resolve, reject) => {
+        ipfs.get(hashStr, async (err, result) => {
+            if (err) throw err;
+            console.log(result);  //注意：调用get方法时回调函数中的参数是一个数组形式 内容在content中
+
+            //fs.writeFileSync(getPath,result[0].content);
+            console.log('file: ' + getPath);
+            console.log('从ipfs中下载文件成功!')
+            //写入文件
+            return resolve(result[0].content)
+        })
+    })
+
 }
 
 
@@ -122,15 +127,15 @@ const getFilesInfoByConditionPage = async function (searchindex, searchsize, typ
 }
 
 //删除文件（仅更新deletedat字段）
-const deleteFile = async function (fileid,userid,user_space,file_size) {
+const deleteFile = async function (fileid, userid, user_space, file_size) {
     let dat = await getTimeInfo()
     rpc.updateFileData(fileid, '', '', dat, '', -1, '', '', '', '', '', -1, '', '', '', '', -1)
-    
-    //删除文件后,更新用户空间文件大小
-    let userspace = user_space + file_size
-    let uat = await getTimeInfo()   
+    await updateSpace(userid, user_space + file_size)
+}
+
+const updateSpace = async function (userid, userspace) {
+    let uat = await getTimeInfo()
     rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, "", "", "")
-       
 }
 
 module.exports = {
@@ -146,5 +151,7 @@ module.exports = {
     downIpfs,
     getFilesInfoByConditionPage,
     getFilesPageByFileName,
-    deleteFile
+    deleteFile,
+    updateSpace,
+    getFileSizeByFileid
 }

@@ -99,7 +99,7 @@ const getWaitPublishFileList = async function (userid, index, size, filename) {
 
     //判断文件名是否为空，不为空时进行多条件查询，为空时返回所有等待发布记录
    
-    const result = await PublishRecord.findAll({
+    const result = await PublishRecord.findAndCountAll({
         where: query,
         //subQuery: false,
         include: [{
@@ -163,7 +163,7 @@ const getPublishFileList = async function (userid, index, size, filename) {
             [Op.like]: '%' +filename + '%'
         }
     }
-    const result = await PublishRecord.findAll({
+    const result = await PublishRecord.findAndCountAll({
         where: {
             [Op.and]: [{ userid }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
@@ -232,9 +232,9 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
             [Op.like]: '%' +filename + '%'
         }
     }
-    const result = await PublishRecord.findAll({
+    const result = await PublishRecord.findAndCountAll({
         where: {
-            [Op.not]: { [Op.and]: [{ status: '1' } , { fileapproval: '1' }] }, // , { fileapproval: '1' }]// 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.and]:[{[Op.not]: { [Op.and]: [{ status: '1' } , { fileapproval: '1' }]}}], // , { fileapproval: '1' }]// 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,
@@ -244,7 +244,7 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
         }, {
             model: Department,
             where: {
-                // departlevel: 1, // 部门为全体部门
+                departlevel: 0, // 部门为全体部门
             },
             required: true,
             attributes: ['departname']
@@ -304,7 +304,7 @@ const getRecePublishFileList = async function (useraccount, index, size, filenam
             [Op.like]: '%' +filename + '%'
         }
     }
-    const result = await PublishRecord.findAll({
+    const result = await PublishRecord.findAndCountAll({
         where: {
             [Op.and]: [{ pubdeptid: { [Op.in]: deptandfartherdept } }, { [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }] } }], // 查询条件：除去待审批和审批不通过的记录 同时为本部门的消息
         },
@@ -350,7 +350,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, fil
             [Op.like]: '%' +filename + '%'
         }
     }
-    const result = await PublishRecord.findAll({
+    const result = await PublishRecord.findAndCountAll({
         where: {
             [Op.and]: [{ status: '1' }, { [Op.not]: { fileapproval: '0' } }, {userid: {[Op.in]:users}}], // 查询条件：((status==1)and(fileapproval=!0))待审批
         },

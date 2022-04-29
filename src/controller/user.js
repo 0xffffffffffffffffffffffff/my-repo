@@ -12,7 +12,8 @@ const { Sequelize } = require('sequelize')
 const bcrypt = require('bcryptjs')
 const {
     getFileIdByFileName,
-    getFilesPageByFileName
+    getFilesPageByFileName,
+    getFileSizeByFileid
 } = require('../service/file')
 const {
     getUserByAccount,
@@ -23,7 +24,8 @@ const {
     getUserByCondition,
     updateUserIP,
     updateUserStatus,
-    updateUserLoginFailure
+    updateUserLoginFailure,
+    getUserByID
 } = require('../service/user')
 
 const {
@@ -382,12 +384,18 @@ const fileList = async function (ctx) {
         files = await getFilesPageByUserID(userid)
     }
     ctx.body = {
-        count: files.length,
         data: files,
         statusCode: 200,
     }
 }
 
+const deleteMySpaceFile = async function (ctx) {
+    const { userid } = ctx.state
+    const { fileid } = ctx.request.body
+    let file_size = await getFileSizeByFileid(fileid)
+    let user = await getUserByID(userid)
+    await deleteFile(fileid, userid, user.userspace, file_size)
+}
 
 
 // send functions
@@ -431,7 +439,6 @@ const waitSendFileList = async function (ctx) {
     const { filename } = ctx.request.body
     const info = await getWaitSendFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -443,7 +450,6 @@ const sendFileList = async function (ctx) {
     const { filename } = ctx.request.body
     const info = await getSendFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -455,7 +461,6 @@ const receAllSendFileList = async function (ctx) {
     const { filename } = ctx.request.body
     const info = await getReceAllSendFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -467,7 +472,6 @@ const receSendFileList = async function (ctx) {
     const { filename } = ctx.request.body
     const info = await getReceSendFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -576,7 +580,6 @@ const waitPublishFileList = async function (ctx) {
     //    insertSysLog(useraccount, "", ctx.state.userIP, 'getWaitPublishFileList','getWaitPublishFileList', 'success')
     //}
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -592,7 +595,6 @@ const publishFileList = async function (ctx) {
 
     const info = await getPublishFileList(userid, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -659,7 +661,6 @@ const receAllPublishFileList = async function (ctx) {
 
     const info = await getReceAllPublishFileList(userid, index, size, query, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -676,7 +677,6 @@ const recePublishFileList = async function (ctx) {
 
     const info = await getRecePublishFileList(useraccount, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -708,7 +708,6 @@ const approvalSendFilelist = async function (ctx) {
 
     const info = await getApprovalSendFilelist(useraccount, index, size, query, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -739,7 +738,6 @@ const approvalPublishFilelist = async function (ctx) {
 
     const info = await getApprovalPublishFilelist(useraccount, index, size, filename)
     ctx.body = {
-        count: info.length,
         data: info,
         statusCode: 200,
     }
@@ -913,5 +911,6 @@ module.exports = {
     getUsersByConditionPage,
     getAllDepartment,
     approvalSendFile,
-    approvalPublishFile
+    approvalPublishFile,
+    deleteMySpaceFile
 }

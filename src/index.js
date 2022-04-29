@@ -2,6 +2,7 @@
 const Koa = require('koa')
 const app = new Koa()
 const bodyParser = require('koa-body')
+const { keypairsGenerate, messageCrypto } = require('./crypto')
 const catchError = require('./middleware/catchError')
 const router = require('./routers/index')
 const rpc = require('./rpc/rpc')
@@ -23,7 +24,6 @@ app.use(router.routes())
 app.use(router.allowedMethods())
 const PORT = 8000
 app.listen(PORT)
-
 rpc.main() // 重启sfm-server无需注释
 
 info('server is started at ' + PORT)
