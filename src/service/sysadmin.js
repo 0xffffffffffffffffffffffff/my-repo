@@ -72,13 +72,13 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     let uat = time
     let dat = ""
     let roles = ""
-
+    let pubkey = ""
 
     //添加用户
     //userstatus,publishlevel字段不需要传
     salt = bcrypt.genSaltSync(10)
     const password = bcrypt.hashSync(userpassword, salt)
-    await rpc.insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
+    await rpc.insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey)
 
     
 
@@ -102,7 +102,7 @@ const updateUser = async function (id, username, useraccount, userorder, usercon
 //删除用户（仅更新deletedat字段）
 const deleteUser = async function (id) {
     let dat = await getTimeInfo()
-    rpc.updateUserData(id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", "", dat, "", "")
+    rpc.updateUserData(id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", "", dat, "", "", "", "")
 }
 
 

@@ -333,7 +333,7 @@ const updateUserPassword = async function (useraccount, userpassword, newpasswor
     let loginfailures = 1
     const salt = bcrypt.genSaltSync(10)
     const password = bcrypt.hashSync(newpassword, salt)
-    await rpc.updateUserData(user.id, "", "", "", password, -1, "", "", "", -1, -1, "", -1, -1, loginfailures, uppasstime, "", "", "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", password, -1, "", "", "", -1, -1, "", -1, -1, loginfailures, uppasstime, "", "", "", "", "","")
     return true
 }
 
@@ -345,7 +345,7 @@ const resetPassword = async function (useraccount) {
     let uppasstime = await getTimeInfo()
     let loginfailures = 1
     let user = await User.findOne({ where: { useraccount } })
-    await rpc.updateUserData(user.id, "", "", "", password, -1, "", "", "", -1, -1, "", -1, -1, loginfailures, uppasstime, "", "", "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", password, -1, "", "", "", -1, -1, "", -1, -1, loginfailures, uppasstime, "", "", "", "", "","")
     return true
 
 }
@@ -382,14 +382,14 @@ const removeException = async function (useraccount) {
     let userstatus = "在线"
     let loginfailures = 1
     let user = await User.findOne({ where: { useraccount } })
-    await rpc.updateUserData(user.id, "", "", "", "", -1, "", userstatus, "", -1, -1, "", -1, -1, loginfailures, "", "", "", "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", userstatus, "", -1, -1, "", -1, -1, loginfailures, "", "", "", "", "", "","")
     return true
 }
 
 
 const updateUserSpace = async function (useraccount, usertotalspace) {
     let user = await User.findOne({ where: { useraccount } })
-    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, usertotalspace, -1, "", "", "", "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, usertotalspace, -1, "", "", "", "", "", "","")
     return true
 }
 
@@ -402,7 +402,7 @@ const updateUserIP = async function (useraccount, userip) {
     }
     let uat = await getTimeInfo()
     // id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt
-    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, userip, -1, -1, -1, "", "", uat, "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, userip, -1, -1, -1, "", "", uat, "", "", "","")
     return true
 }
 
@@ -415,7 +415,7 @@ const updateUserStatus = async function (useraccount, userstatus) {
     }
     let uat = await getTimeInfo()
     // id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt
-    await rpc.updateUserData(user.id, "", "", "", "", -1, "", userstatus, "", -1, -1, "", -1, -1, -1, "", "", uat, "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", userstatus, "", -1, -1, "", -1, -1, -1, "", "", uat, "", "", "","")
     return true
 }
 
@@ -429,7 +429,7 @@ const updateUserLoginFailure = async function (useraccount, loginfailures) {
 
     let uat = await getTimeInfo()
     // id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt
-    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, loginfailures, "", "", uat, "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, loginfailures, "", "", uat, "", "", "","")
     return true
     // let user = await User.findOne({ where: { useraccount } })
     // console.log('user, user.id', user, user.id)
@@ -474,7 +474,7 @@ const updateDepartAdmin = async function (useraccount, departmentid, user_type) 
     }
 
     let uat = await getTimeInfo()
-    await rpc.updateUserData(user.id, "", "", "", "", -1, usertype, "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, usertype, "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "","")
     return "成功"
 
 
@@ -520,7 +520,7 @@ const deleteDepartAdminOrLeader = async function (useraccount, departmentid, use
     }
 
     let uat = await getTimeInfo()
-    await rpc.updateUserData(user.id, "", "", "", "", -1, usertype, "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, usertype, "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "","")
     return "成功"
 }
 
@@ -540,7 +540,7 @@ const publicLevelSetting = async function (useraccount, publishlevel) {
 
     let uat = await getTimeInfo()
     //更新用户
-    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "")
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "","")
     return "成功"
 
 }
@@ -607,7 +607,7 @@ const updateIP = async function (useraccount, userip) {
 const deleteUser = async function (userid) {
     let dat = await getTimeInfo()
     let uat=dat
-    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", uat, dat ,"", "")
+    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", uat, dat ,"", "","","")
     
 }
 

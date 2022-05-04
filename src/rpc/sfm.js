@@ -1,4 +1,4 @@
-exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
+exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey) => {
     var users = db.users(action.account, action.account);
     var key = users.get_primary_key();
     trans.send_context_free_inline("testnetbppa1","recvuser", {
@@ -23,13 +23,14 @@ exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,u
                 dat: dat,
                 roles: roles,
                 salt: salt,
+                pubkey: pubkey
     });
 }
 
-exports.recvuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
+exports.recvuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey) => {
     var users = db.users(action.account, action.account);
     users.emplace(action.account, {
-        id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt
+        id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey
     });
     console.log('User#', id, ' created');
 }
@@ -39,7 +40,7 @@ exports.finduser = (id) => {
     console.log(users.find(id))
 }
 //更新所有非空字段
-exports.updateuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt) => {
+exports.updateuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey) => {
     var users = db.users(action.account, action.account);
     var itr = users.find(id);
     if(uuid!="")itr.data.uuid = uuid;
@@ -62,6 +63,7 @@ exports.updateuser = (id, uuid,username,useraccount,userpassword,departmentid,us
     if(dat!="")itr.data.dat=dat;
     if(roles!="")itr.data.roles=roles;
     if(salt!="")itr.data.salt=salt;
+    if(pubkey!="")itr.data.pubkey=pubkey;
     itr.update(action.account);
     console.log('User#', id, ' updated');
 }
@@ -135,7 +137,7 @@ exports.destorydept = (id) => {
 }
 
 
-exports.emplacefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) => {
+exports.emplacefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count,filekey,iv) => {
     var files = db.files(action.account, action.account);
     var key = files.get_primary_key();
     trans.send_context_free_inline("testnetbppa1","recvfile", {
@@ -156,13 +158,15 @@ exports.emplacefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploadd
                 filefrom: filefrom,
                 elements: elements,
                 count: count,
+                filekey: filekey,
+                iv: iv
     });
 }
 
-exports.recvfile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) => {
+exports.recvfile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count,filekey,iv) => {
     var files = db.files(action.account, action.account);
     files.emplace(action.account, {
-        id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count
+        id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count,filekey,iv
     });
     console.log('File#', id, ' created');
 }
@@ -172,7 +176,7 @@ exports.findfile = (id) => {
     console.log(files.find(id))
 }
 
-exports.updatefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count) => {
+exports.updatefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploaddate,classification,version,sendrecords,publishrecords,filefrom,elements,count,filekey,iv) => {
     var files = db.files(action.account, action.account);
     var itr = files.find(id);
     if(cat!="")itr.data.cat=cat;
@@ -191,6 +195,8 @@ exports.updatefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploadda
     if(filefrom!="")itr.data.filefrom=filefrom;
     if(elements!="")itr.data.elements=elements;
     if(count!=-1)itr.data.count=count;
+    if(filekey!="")itr.data.filekey=filekey;
+    if(iv!=-1)itr.data.iv=iv;
     itr.update(action.account);
     console.log('File#', id, ' updated');
     

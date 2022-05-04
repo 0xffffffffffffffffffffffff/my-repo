@@ -5,7 +5,7 @@ const { Sequelize, DataTypes, DATE } = require('sequelize')
 const rpc = require('../rpc/rpc')
 const util = require('../util/time')
 
-const ipfs = ipfsAPI({ host: 'localhost', port: '5001', protocol: 'http' })
+const ipfs = ipfsAPI({ host: '10.161.152.55', port: '5001', protocol: 'http' })
 const fs = require('fs')
 const File = require('../models/file')
 const User = require('../models/user')
@@ -62,7 +62,7 @@ const getFileSizeByFileid = async function (id) {
     return fileres.getDataValue('size')
 }
 
-const getFilesPageByUserID = async function (userid) {
+const getFilesPageByUserID = async function (userid, index, size) {
     // todo 分页查询
     const res = await File.findAndCountAll({ 
         where: { userid } ,
@@ -80,7 +80,7 @@ const getFilesPageByFileName = async function (filename) {
 }
 
 //insert functions
-const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
+const insertFileByUserID = async function (userid, filename, classification, ipfshash, size, filekey) {
     let id = Number(random(11, { letters: false }))
     let time = await util.getTimeInfo()
     await rpc.insertFileData(id, time, time, "", ipfshash, userid, filename, size, "", time, classification, -1, "", "", "", "", -1)
@@ -143,7 +143,7 @@ const deleteFile = async function (fileid, userid, user_space, file_size) {
 
 const updateSpace = async function (userid, userspace) {
     let uat = await getTimeInfo()
-    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, "", "", "")
+    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, "", "", "", "")
 }
 
 module.exports = {

@@ -58,8 +58,9 @@ const getContract = async function (name) {
     return code
 }
 
-const insertUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt) {
+const insertUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey) {
     const text = 'test of user'
+    if(pubkey===undefined)pubkey=""
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplaceuser(
@@ -85,6 +86,7 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
                     dat: dat,
                     roles: roles,
                     salt: salt,
+                    pubkey: pubkey
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -97,7 +99,7 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
     })
 }
 
-const updateUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt) {
+const updateUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey) {
     const text = 'test of user'
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -124,6 +126,7 @@ const updateUserData = async function (id, uuid, username, useraccount, userpass
                     dat: dat,
                     roles: roles,
                     salt: salt,
+                    pubkey: pubkey
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
