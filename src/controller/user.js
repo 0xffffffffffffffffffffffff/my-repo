@@ -217,6 +217,8 @@ const userLogin = async function (ctx) {
     ctx.body = {
         data: {
             token,
+            useraccount,
+            roles: u.roles,
         },
         statusCode: 200,
     }

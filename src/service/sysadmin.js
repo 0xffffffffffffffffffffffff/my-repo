@@ -71,7 +71,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     let cat = time
     let uat = time
     let dat = ""
-    let roles = ""
+    let roles = "user"
 
 
     //添加用户
