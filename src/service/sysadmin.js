@@ -168,7 +168,7 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
     //同一部门下部门名不能相同
     //查询父级id=fatherid,
     const depart = await findSameDepart(fatherid, departname)
-    console.log('department:',depart)
+    
     
     if (depart != null){
         return '该部门下部门名不能相同'
@@ -205,6 +205,13 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
 }
 
 const updateDepartInfo = async function (id, departname, departorder, departdesc) {
+    const depart = await findSameDepart(fatherid, departname)
+    
+    
+    if (depart != null){
+        return '该部门下部门名不能相同'
+    }
+
     let uat = await getTimeInfo()
     console.log("更新日期", uat)
     let fatherid = -1
@@ -219,6 +226,7 @@ const updateDepartInfo = async function (id, departname, departorder, departdesc
 
     //更新部门信息
     await rpc.updateDeptData(id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department)
+    return true
 }
 
 

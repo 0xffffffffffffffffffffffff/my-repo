@@ -315,7 +315,7 @@ const getUsersByConditionPage = async function (ctx) {
     })
 
     const user = await getAllUserExceptAdmin()
-    console.log(user.length)
+    //console.log(user.length)
 
     const info = await getUserByCondition(index, size, query)
     ctx.body = {
@@ -407,13 +407,22 @@ const updateDepartmentInfo = async function (ctx) {
         id, departname, departorder, departdesc
     } = ctx.request.body
     
-    const u = await updateDepartInfo(id, departname, departorder, departdesc)
+    const result = await updateDepartInfo(id, departname, departorder, departdesc)
+    if (result == true){
+        ctx.body = {
+            data: "更新部门成功",
+            statusCode: 200,
+        }
 
-
-    ctx.body = {
-        data: "更新部门成功",
-        statusCode: 200,
+    }else{
+        ctx.body = {
+            message: result,
+            statusCode: 403
+        }
     }
+
+
+    
 }
 
 
