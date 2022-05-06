@@ -95,8 +95,15 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
 
 
 const updateUser = async function (id, username, useraccount, userorder, userconfidentiality, userip, departmentid) {
+    if (username == ''){
+        return '用户名不能为空'
+    }
+    if (useraccount.length != 15 || useraccount.length != 18){
+        return '用户账户只能是15位或18位'
+    }
     let uat = await getTimeInfo()
     rpc.updateUserData(id, "", username, useraccount, "", departmentid, "", "", userconfidentiality, -1, userorder, userip, -1, -1, -1, "", "", uat, "", "", "")
+    return true
 }
 
 //删除用户（仅更新deletedat字段）

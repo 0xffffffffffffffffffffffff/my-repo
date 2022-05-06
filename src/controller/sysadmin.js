@@ -110,13 +110,22 @@ const updateUsersInfo = async function (ctx) {
         id, username, useraccount, userorder, userconfidentiality, userip, departmentid
     } = ctx.request.body
     
-    const u = await updateUser(id, username, useraccount, userorder, userconfidentiality, userip, departmentid)
+    const result = await updateUser(id, username, useraccount, userorder, userconfidentiality, userip, departmentid)
+    if (result == true){
+        ctx.body = {
+            data: "更新用户成功",
+            statusCode: 200,
+        }
 
-
-    ctx.body = {
-        data: "更新用户成功",
-        statusCode: 200,
+    }else{
+        ctx.body = {
+            message: result,
+            statusCode: 403
+        }
     }
+
+
+    
 }
 
 // 删除用户
