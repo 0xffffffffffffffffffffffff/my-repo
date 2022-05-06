@@ -144,6 +144,11 @@ const deleteDepartmentInfo = async function (id) {
     await rpc.updateDeptData(id, -1, -1, "", "", -1, "", "", uat, dat, "", "", "", "")
 }
 
+const findSameDepart = async function(fatherid, departname){
+    const department = await Department.findOne({ where: { fatherid, departname } })
+    return department
+
+}
 
 const addDepartInfo = async function (fatherid, departname, departlevel, departorder, departdesc) {
 
@@ -158,6 +163,15 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
 
     if (fatherid == null){
         return '未选择2级部门'
+    }
+
+    //同一部门下部门名不能相同
+    //查询父级id=fatherid,
+    const depart = await findSameDepart(fatherid, departname)
+    console.log('department:',depart)
+    
+    if (depart != null){
+        return '该部门下部门名不能相同'
     }
 
 
