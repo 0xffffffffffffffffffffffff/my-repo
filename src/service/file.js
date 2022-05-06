@@ -62,7 +62,7 @@ const getFileSizeByFileid = async function (id) {
     return fileres.getDataValue('size')
 }
 
-const getFilesPageByUserID = async function (userid) {
+const getFilesPageByUserID = async function (userid,index,size) {
     // todo 分页查询
     const res = await File.findAndCountAll({ 
         where: { userid } ,
