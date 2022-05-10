@@ -150,7 +150,7 @@ const getReceSendFileList = async function (userid, index, size, filename) {
     }
     const result = await SendRecord.findAndCountAll({
         where: {
-            [Op.and]:[{[Op.not]: { [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }]} }},{receiver:useraccount}], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
+            [Op.and]:[{ [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }]} },{receiver:useraccount}], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
         include: [{
             model: File,

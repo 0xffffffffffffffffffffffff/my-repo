@@ -323,7 +323,7 @@ const uploadMySpace = async function (ctx) {
     for (let i = 0; i < length; i++) {
         f = filelist_json.filelist[i]
         console.log('上传的文件名',f.filename)
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, f.filekey)
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, "232",1)
     }
 
     const config = getYamlConfig()

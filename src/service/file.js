@@ -80,10 +80,10 @@ const getFilesPageByFileName = async function (filename) {
 }
 
 //insert functions
-const insertFileByUserID = async function (userid, filename, classification, ipfshash, size, filekey) {
+const insertFileByUserID = async function (userid, filename, classification, ipfshash, size, filekey, iv) {
     let id = Number(random(11, { letters: false }))
     let time = await util.getTimeInfo()
-    await rpc.insertFileData(id, time, time, "", ipfshash, userid, filename, size, "", time, classification, -1, "", "", "", "", -1)
+    await rpc.insertFileData(id, time, time, "", ipfshash, userid, filename, size, "", time, classification, -1, "", "", "", "", -1,filekey,iv)
 }
 
 // //sqlite版本
