@@ -56,29 +56,7 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
     return '添加发布记录失败'
 }
 
-// const getWaitPublishFileList = async function (useraccount, index, size,query) {
-//     const userid = await getUserIdByAccount(useraccount)
-//     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
-//     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
-//     query['userid']=userid
-//     query['status']='1'
-//     const result = await PublishRecord.findAndCountAll({
-//         where: query, // 查询条件：status为1为待审批
-//         include: [{ // 链接File与Department
-//             model: File,
-//             required: true,
-//             attributes:['filename']
-//         }, {
-//             model: Department,
-//             required: true,
-//             attributes:['departname']
-//         }],
-//         offset: (index - 1) * size, // 设置分页
-//         limit: size,
-//         raw:true
-//     })
-//     return result
-// }
+
 
 const getWaitPublishFileList = async function (userid, index, size, filename) {
     // 设置外键PublishRecord.fileid->File.id
@@ -123,31 +101,6 @@ const getWaitPublishFileList = async function (userid, index, size, filename) {
 
 
 
-// const getPublishFileList = async function (useraccount, index, size, query) {
-//     const userid = await getUserIdByAccount(useraccount)
-
-//     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
-//     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
-//     const { Op } = Sequelize
-//     const result = await PublishRecord.findAndCountAll({
-//         where: {
-//             [Op.and]: [query, { userid }, query, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
-//         },
-//         include: [{
-//             model: File,
-//             required: true,
-//             attributes: ['filename']
-//         }, {
-//             model: Department,
-//             required: true,
-//             attributes: ['departname']
-//         }],
-//         offset: (index - 1) * size,
-//         limit: size,
-//         raw: true
-//     })
-//     return result
-// }
 
 const getPublishFileList = async function (userid, index, size, filename) {
     // 设置外键PublishRecord.fileid->File.id
@@ -190,33 +143,7 @@ const getPublishFileList = async function (userid, index, size, filename) {
 
 }
 
-// const getReceAllPublishFileList = async function (useraccount, index, size) {
-//     const departmentId = await getUserDepartmentIdByAccount(useraccount)
-//     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
-//     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
-//     const { Op } = Sequelize
-//     const result = await PublishRecord.findAndCountAll({
-//         where: {
-//             [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
-//         },
-//         include: [{
-//             model: File,
-//             required: true,
-//             attributes: ['filename']
-//         }, {
-//             model: Department,
-//             where: {
-//                 departlevel: 1, // 部门为全体部门
-//             },
-//             required: true,
-//             attributes: ['departname']
-//         }],
-//         offset: (index - 1) * size,
-//         limit: size,
-//         raw: true
-//     })
-//     return result
-// }
+
 
 const getReceAllPublishFileList = async function (userid, index, size, query, filename) {
     // 设置外键PublishRecord.fileid->File.id
@@ -261,31 +188,7 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
 
 }
 
-// const getRecePublishFileList = async function (useraccount, index, size, query) {
 
-//     const departmentId = await getUserDepartmentIdByAccount(useraccount)
-//     PublishRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键PublishRecord.fileid->File.id
-//     PublishRecord.hasMany(Department, { foreignKey: 'id', sourceKey: 'pubdeptid' })// 设置外键PublishRecord.departmentid->Department.id
-//     const { Op } = Sequelize
-//     const result = await PublishRecord.findAndCountAll({
-//         where: {
-//             [Op.and]: [query, { pubdeptid: departmentId }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录 同时为本部门的消息
-//         },
-//         include: [{
-//             model: File,
-//             required: true,
-//             attributes: ['filename']
-//         }, {
-//             model: Department,
-//             required: true,
-//             attributes: ['departname']
-//         }],
-//         offset: (index - 1) * size,
-//         limit: size,
-//         raw: true
-//     })
-//     return result
-// }
 
 const getRecePublishFileList = async function (useraccount, index, size, filename) {
 
