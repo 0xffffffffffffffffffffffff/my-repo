@@ -32,7 +32,8 @@
                 {"name":"uat","type":"string"},
                 {"name":"dat","type":"string"},
                 {"name":"roles","type":"string"},
-                {"name":"salt","type":"string"}
+                {"name":"salt","type":"string"},
+                {"name":"pubkey","type":"string"}
             ]
         },
         {
@@ -89,7 +90,9 @@
                 {"name":"publishrecords","type":"string"},
                 {"name":"filefrom","type":"string"},
                 {"name":"elements","type":"string"},
-                {"name":"count","type":"int64"}
+                {"name":"count","type":"int64"},
+                {"name":"filekey","type":"string"},
+                {"name":"iv","type":"int64"}
             ]
         },
         {

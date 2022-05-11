@@ -315,9 +315,8 @@ const uploadMySpace = async function (ctx) {
     const { useraccount, userid } = ctx.state
     //获取文件
     const files = ctx.request.files.files
-    //获取文件字段组成的列表(filename,classification,hash，size)
+    //获取文件字段组成的列表(filename,classification,hash，size, filekey)
     const filelist_string = ctx.request.body.filelist
-
     //将string字段的文件列表转为json
     let filelist_json = JSON.parse(filelist_string)
     //length为上传的文件个数
@@ -327,7 +326,7 @@ const uploadMySpace = async function (ctx) {
     for (let i = 0; i < length; i++) {
         f = filelist_json.filelist[i]
         console.log('上传的文件名',f.filename)
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, "232",1)
     }
 
     const config = getYamlConfig()

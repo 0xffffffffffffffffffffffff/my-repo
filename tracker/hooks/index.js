@@ -40,6 +40,7 @@ module.exports = (tr) => {
                     if(m.act.data.dat!="")temp.dat=m.act.data.dat;
                     if(m.act.data.roles!="")temp.roles=m.act.data.roles;
                     if(m.act.data.salt!="")temp.salt=m.act.data.salt;
+                    if(m.act.data.pubkey!="")temp.pubkey=m.act.data.pubkey;
                     temp.saveSync(temp);
                 });
                 console.info("updateuser")
@@ -121,6 +122,8 @@ module.exports = (tr) => {
                     if(m.act.data.filefrom!="")temp.filefrom=m.act.data.filefrom;
                     if(m.act.data.elements!="")temp.elements=m.act.data.elements;
                     if(m.act.data.count!=-1)temp.count=m.act.data.count;
+                    if(m.act.data.filekey!="")temp.count=m.act.data.filekey;
+                    if(m.act.data.iv!=-1)temp.iv=m.act.data.iv;
                     temp.saveSync(temp);
                 });
                 console.info("updatefile");

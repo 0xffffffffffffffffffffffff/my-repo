@@ -58,8 +58,9 @@ const getContract = async function (name) {
     return code
 }
 
-const insertUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt) {
+const insertUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey) {
     const text = 'test of user'
+    if(pubkey===undefined)pubkey=""
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplaceuser(
@@ -85,6 +86,7 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
                     dat: dat,
                     roles: roles,
                     salt: salt,
+                    pubkey: pubkey
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -97,7 +99,7 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
     })
 }
 
-const updateUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt) {
+const updateUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey) {
     const text = 'test of user'
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -124,6 +126,7 @@ const updateUserData = async function (id, uuid, username, useraccount, userpass
                     dat: dat,
                     roles: roles,
                     salt: salt,
+                    pubkey: pubkey
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -202,7 +205,7 @@ const updateDeptData = async function (id, fatherid, departlevel, departname, de
 }
 
 
-const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count) {
+const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count,filekey,iv) {
     const text = 'test of file'
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -225,6 +228,8 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
                     filefrom: filefrom,
                     elements: elements,
                     count: count,
+                    filekey: filekey,
+                    iv: iv
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -237,7 +242,7 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
     })
 }
 
-const updateFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count) {
+const updateFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count,filekey,iv) {
     const text = 'test of file'
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -260,6 +265,8 @@ const updateFileData = async function (id, cat, uat, dat, ipfshash, userid, file
                     filefrom: filefrom,
                     elements: elements,
                     count: count,
+                    filekey:filekey,
+                    iv: iv
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -752,8 +759,8 @@ const initData = async function () {
     await insertDeptData(2, 0, 2, "submain2", "node:ceshi", 3, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department",)
     //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department",)
 
-    await insertFileData(1, Date.now().toString(), Date.now().toString(), "", "QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc", 1, "icudtl.dat", "1024", "ez", "uploaddate", "核心商密", 1, "sendrecords", "publishrecords", "filefrom", "elements", 1,)
-    await insertFileData(2, Date.now().toString(), Date.now().toString(), "", "QmQwZA2x9gV4kKLet6hSPcLbjFLAWafGXYqNBwhLguCANH", 2, "libEGL.dll", "1024", "ez", "uploaddate", "核心商密", 1, "sendrecords", "publishrecords", "filefrom", "elements", 1,)
+    //await insertFileData(1, Date.now().toString(), Date.now().toString(), "", "QmQDh8gdgEVy5iaaZz6P35RxgJ9U3Ni2hRexXiTGXiyifc", 1, "icudtl.dat", "1024", "ez", "uploaddate", "核心商密", 1, "sendrecords", "publishrecords", "filefrom", "elements", 1,)
+    //await insertFileData(2, Date.now().toString(), Date.now().toString(), "", "QmQwZA2x9gV4kKLet6hSPcLbjFLAWafGXYqNBwhLguCANH", 2, "libEGL.dll", "1024", "ez", "uploaddate", "核心商密", 1, "sendrecords", "publishrecords", "filefrom", "elements", 1,)
     //await updateFileData(1,"createdat","updatedat","deletedat","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
     //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
     //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
