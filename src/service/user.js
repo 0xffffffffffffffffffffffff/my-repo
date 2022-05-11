@@ -492,7 +492,7 @@ const deleteDepartAdminOrLeader = async function (useraccount, departmentid, use
 
     // 如果是管理员，删除发布等级；不是管理员。发布等级不变
     if (user_type == "管理员") {
-        publishlevel = -1
+        publishlevel = 0
     } else {
         publishlevel = user.publishlevel
     }
