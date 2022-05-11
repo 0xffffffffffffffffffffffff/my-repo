@@ -34,7 +34,8 @@ const getFileByFileNameAndUserID = async function (userid, filename, index, size
     const res = await File.findAndCountAll({
         where: {
             filename: { [Op.like]: like },
-            userid
+            userid,
+            dat: ''
         },
         offset: (index - 1) * size,
         limit: size,
@@ -65,7 +66,10 @@ const getFileSizeByFileid = async function (id) {
 const getFilesPageByUserID = async function (userid, index, size) {
     // todo 分页查询
     const res = await File.findAndCountAll({ 
-        where: { userid } ,
+        where: { 
+            userid,
+            dat:'' 
+        } ,
         offset: (index - 1) * size,
         limit: size,
         raw: true // 不使用嵌套

@@ -13,7 +13,8 @@ const bcrypt = require('bcryptjs')
 const {
     getFileIdByFileName,
     getFilesPageByFileName,
-    getFileSizeByFileid
+    getFileSizeByFileid,
+    deleteFile
 } = require('../service/file')
 const {
     getUserByAccount,
@@ -217,6 +218,8 @@ const userLogin = async function (ctx) {
     ctx.body = {
         data: {
             token,
+            useraccount,
+            roles: u.roles,
         },
         statusCode: 200,
     }
@@ -391,10 +394,14 @@ const fileList = async function (ctx) {
 
 const deleteMySpaceFile = async function (ctx) {
     const { userid } = ctx.state
-    const { fileid } = ctx.request.body
+    const { fileid } = ctx.request.query
     let file_size = await getFileSizeByFileid(fileid)
     let user = await getUserByID(userid)
     await deleteFile(fileid, userid, user.userspace, file_size)
+    ctx.body = {
+        data: '删除文件成功',
+        statusCode: 200,
+    }
 }
 
 
