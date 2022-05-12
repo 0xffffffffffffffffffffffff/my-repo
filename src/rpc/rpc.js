@@ -827,7 +827,6 @@ module.exports = {
     updateCasbData,
     insertPubmap,
     fetchData,
-    findUserData,
     init,
     main,
 }
