@@ -7,8 +7,7 @@ module.exports = (tr) => {
             try {
                 messages.forEach((m) => {
                     if (`testnetbppa1/recvuser` !== `${m.act.account}/${m.act.name}`) return;
-                    //user.createSync(m.act.data);
-                    console.info(m.act);
+                    user.createSync(m.act.data);
                 });
                 console.info("recvuser");
                 
