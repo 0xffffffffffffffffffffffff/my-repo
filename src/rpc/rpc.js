@@ -702,6 +702,27 @@ const deleteCasbData = async function (v5) {
     })
 }
 
+const insertPubmap = async function (id,pubid,userid,abstract) {
+    return new Promise((resolve, reject) => {
+        rpc.contract(contract.name).then((ctx) => {
+            ctx.emplacepbmap(
+                {
+                    id: id,
+                    pubid: pubid,
+                    userid: userid,
+                    abstract: abstract,
+                },
+                { authorization: [contract.sender] },
+            ).then((res) => {
+                info('Pubmap插入成功', id,pubid,userid,abstract)
+                resolve(res)
+            }).catch((err) => {
+                reject('Pubmap插入失败 ' + err)
+            })
+        })
+    })
+}
+
 const fetchData = async function (table) {
     return new Promise((resolve, reject) => {
         rpc.getTableRows(true, contract.sender, contract.name, table).then((data) => {
@@ -804,7 +825,9 @@ module.exports = {
     insertCasbData,
     deleteCasbData,
     updateCasbData,
+    insertPubmap,
     fetchData,
+    findUserData,
     init,
     main,
 }
