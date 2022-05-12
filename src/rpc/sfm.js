@@ -589,3 +589,26 @@ exports.destorycasb = (v5) => {
     console.log('Casb#', v5, ' removed');
 }
 
+exports.emplacepbmap = (id,pubid,userid,abstract) => {
+    var publishmaps = db.publishmaps(action.account, action.account);
+    var key = publishmaps.get_primary_key();
+    trans.send_context_free_inline("testnetbppa1","recvpubmap", {
+                id: key,
+                pubid: pubid,
+                userid: userid,
+                abstract: abstract
+    });
+}
+
+exports.recvpubmap = (id,pubid,userid,abstract) => {
+    var publishmaps = db.publishmaps(action.account, action.account);
+    publishmaps.emplace(action.account, {
+        id,pubid,userid,abstract
+    });
+    console.log('Publishmap#', id, ' created');
+}
+
+exports.findpubmap = (id) => {
+    var publishmaps = db.publishmaps(action.account, action.account);
+    console.log(publishmaps.find(id))
+}

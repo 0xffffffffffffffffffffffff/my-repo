@@ -71,7 +71,15 @@ module.exports = (db) => {
 		count: {
 			type: "integer",
 			size: 256
-		}
+		},
+		filekey:{
+			type: "text",
+			size: 256
+		},
+		iv:{
+			type: "integer",
+			size: 256
+		},
     }, {
         functions: {
         },

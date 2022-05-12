@@ -79,7 +79,11 @@ module.exports = (db) => {
         uat: {
             type: "text",
             size: 256
-        }
+        },
+        pubkey: {
+            type: "text",
+            size: 256
+        },
     }, {
         functions: {
         },
