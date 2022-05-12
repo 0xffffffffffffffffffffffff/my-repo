@@ -71,13 +71,9 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     let cat = time
     let uat = time
     let dat = ""
-<<<<<<< HEAD
-    let roles = ""
     let pubkey = ""
-=======
     let roles = "user"
 
->>>>>>> a57bb5b153d86f561f8188ac8a0fd39e03ffb5b1
 
     //添加用户
     //userstatus,publishlevel字段不需要传

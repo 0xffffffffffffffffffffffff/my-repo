@@ -275,6 +275,23 @@
                 {"name":"v4","type":"string"},
                 {"name":"v5","type":"int64"}
             ]
+        },
+        {
+            "name": "publishmap_index",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "publishmap",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name":"pubid","type":"int64"},
+                {"name":"userid","type":"int64"},
+                {"name":"abstract","type":"string"}
+            ]
         }
     ],
     "actions": [
@@ -502,6 +519,21 @@
             "name": "destorycasb",
             "type": "casbin_rule_index",
             "ricardian_contract": ""
+        },
+        {
+            "name": "emplacepbmap",
+            "type": "publishmap",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "recvpubmap",
+            "type": "publishmap",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "findpubmap",
+            "type": "publishmap_index",
+            "ricardian_contract": ""
         }
     ],
     "tables": [
@@ -573,6 +605,13 @@
             "type": "casbin_rule",
             "index_type": "i64",
             "key_names": ["v5"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "publishmaps",
+            "type": "publishmap",
+            "index_type": "i64",
+            "key_names": ["id"],
             "key_types": ["int64"]
         }
     ]

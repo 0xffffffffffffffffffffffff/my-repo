@@ -7,9 +7,11 @@ module.exports = (tr) => {
             try {
                 messages.forEach((m) => {
                     if (`testnetbppa1/recvuser` !== `${m.act.account}/${m.act.name}`) return;
-                    user.createSync(m.act.data);
+                    //user.createSync(m.act.data);
+                    console.info(m.act);
                 });
                 console.info("recvuser");
+                
             } catch (e) {
                 console.error("user emplace Error:", e);
             }
@@ -393,6 +395,19 @@ module.exports = (tr) => {
                 console.info("destorycasb");
             } catch (e) {
                 console.error("casb delete Error:", e);
+            }
+        },
+        
+        "testnetbppa1/recvpubmap": (db, messages) => {
+            let recvpubmap = db.models.publishmap;
+            try {
+                messages.forEach((m) => {
+                    if (`testnetbppa1/recvpubmap` !== `${m.act.account}/${m.act.name}`) return;
+                    recvpubmap.createSync(m.act.data);
+                });
+                console.info("insertpubmap");
+            } catch (e) {
+                console.error("pubmap insert Error:", e);
             }
         }
         
