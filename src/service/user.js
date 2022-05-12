@@ -611,6 +611,14 @@ const deleteUser = async function (userid) {
     
 }
 
+const updateKey = async function (useraccount, key) {
+    let user = await User.findOne({ where: { useraccount } })
+    
+
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", "", "", "", "", key)
+    return true
+}
+
 
 module.exports = {
     getUsernameByAccount,
@@ -641,5 +649,6 @@ module.exports = {
     updateUserIP,
     updateUserStatus,
     updateUserLoginFailure,
-    deleteUser
+    deleteUser,
+    updateKey
 }
