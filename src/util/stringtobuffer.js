@@ -7,12 +7,15 @@ const stringToBuffer = async function (str) {
     console.log(strs)
     
     var buffer = Buffer.from(strs)
-
     console.log(buffer)
-
     return buffer
+    // let encoder = new TextEncoder();
+    // let uint8Array = encoder.encode(strs)
+    // return uint8Array
 
 }
+
+
 
 module.exports = {
     stringToBuffer

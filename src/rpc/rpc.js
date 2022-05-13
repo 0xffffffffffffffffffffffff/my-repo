@@ -791,7 +791,7 @@ const initData = async function () {
     //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
     //await updatePerData(1,"update","bb","11","22","33","44","55","66","77","88",)
     //await insertPubData(1,1,1,Date.now().toString(),1,"","","1","","","","","","","2","",Date.now().toString(),Date.now().toString(),"")
-    await insertSendData(1, 1, 1, Date.now().toString(), "", "", "zhangsan02", "1", "", "", "", "", "", "1", "1", Date.now().toString(), Date.now().toString(), "", 1)
+    
     //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
     await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)

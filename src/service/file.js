@@ -5,7 +5,7 @@ const { Sequelize, DataTypes, DATE } = require('sequelize')
 const rpc = require('../rpc/rpc')
 const util = require('../util/time')
 
-const ipfs = ipfsAPI({ host: '10.161.152.55', port: '5001', protocol: 'http' })
+const ipfs = ipfsAPI({ host: '192.168.43.105', port: '5001', protocol: 'http' })
 const fs = require('fs')
 const File = require('../models/file')
 const User = require('../models/user')
