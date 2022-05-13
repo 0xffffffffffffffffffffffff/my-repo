@@ -196,7 +196,7 @@ exports.updatefile = (id,cat,uat,dat,ipfshash,userid,filename,size,type,uploadda
     if(elements!="")itr.data.elements=elements;
     if(count!=-1)itr.data.count=count;
     if(filekey!="")itr.data.filekey=filekey;
-    if(iv!=-1)itr.data.iv=iv;
+    if(iv!="")itr.data.iv=iv;
     itr.update(action.account);
     console.log('File#', id, ' updated');
     
@@ -406,7 +406,7 @@ exports.updatesend = (id,fileid,userid,senddate,validtime,enddate,receiver,statu
     if(dat!="")itr.data.dat=dat;
     if(senddeptid!=-1)itr.data.senddeptid=senddeptid;
     if(filekey!="")itr.data.filekey=filekey;
-    if(iv!=-1)itr.data.iv=iv;
+    if(iv!="")itr.data.iv=iv;
     itr.update(action.account);
     console.log('Send#', id, ' updated');
 }

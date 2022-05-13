@@ -92,7 +92,7 @@
                 {"name":"elements","type":"string"},
                 {"name":"count","type":"int64"},
                 {"name":"filekey","type":"string"},
-                {"name":"iv","type":"int64"}
+                {"name":"iv","type":"string"}
             ]
         },
         {
@@ -182,7 +182,7 @@
                 {"name":"dat","type":"string"},
                 {"name":"senddeptid","type":"int64"},
                 {"name":"filekey","type":"string"},
-                {"name":"iv","type":"int64"}
+                {"name":"iv","type":"string"}
             ]
         },
         {
@@ -293,7 +293,7 @@
                 {"name":"pubid","type":"int64"},
                 {"name":"userid","type":"int64"},
                 {"name":"abstract","type":"string"},
-                {"name": "iv","type": "int64"}
+                {"name": "iv","type": "string"}
             ]
         }
     ],

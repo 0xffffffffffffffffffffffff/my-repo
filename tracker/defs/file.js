@@ -77,7 +77,7 @@ module.exports = (db) => {
 			size: 256
 		},
 		iv:{
-			type: "integer",
+			type: "text",
 			size: 256
 		},
     }, {
