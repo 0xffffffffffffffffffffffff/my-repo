@@ -89,6 +89,10 @@ const User = sequelize.define('user', {
     type: DataTypes.TEXT,
     allowNull: true
   },
+  pubkey: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
   id: {
     autoIncrement: true,
     type: DataTypes.INTEGER,
