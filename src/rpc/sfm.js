@@ -343,7 +343,7 @@ exports.destorypub = (id) => {
 }
 
 
-exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => {
+exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid,filekey,iv) => {
     var sends = db.sends(action.account, action.account);
     var key = sends.get_primary_key();
     trans.send_context_free_inline("testnetbppa1","recvsend", {
@@ -366,13 +366,15 @@ exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,stat
                 uat: uat,
                 dat: dat,
                 senddeptid: senddeptid,
+                filekey: filekey,
+                iv: iv
     });
 }
 
-exports.recvsend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => {
+exports.recvsend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid,filekey,iv) => {
     var sends = db.sends(action.account, action.account);
     sends.emplace(action.account, {
-        id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid
+        id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid,filekey,iv
     });
     console.log('Send#', id, ' created');
 }
@@ -382,7 +384,7 @@ exports.findsend = (id) => {
     console.log(sends.find(id))
 }
 
-exports.updatesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid) => { 
+exports.updatesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid,filekey,iv) => { 
     var sends = db.sends(action.account, action.account);
     var itr = sends.find(id);
     if(fileid!=-1)itr.data.fileid=fileid;
@@ -403,6 +405,8 @@ exports.updatesend = (id,fileid,userid,senddate,validtime,enddate,receiver,statu
     if(uat!="")itr.data.uat=uat;
     if(dat!="")itr.data.dat=dat;
     if(senddeptid!=-1)itr.data.senddeptid=senddeptid;
+    if(filekey!="")itr.data.filekey=filekey;
+    if(iv!=-1)itr.data.iv=iv;
     itr.update(action.account);
     console.log('Send#', id, ' updated');
 }
@@ -589,21 +593,22 @@ exports.destorycasb = (v5) => {
     console.log('Casb#', v5, ' removed');
 }
 
-exports.emplacepbmap = (id,pubid,userid,abstract) => {
+exports.emplacepbmap = (id,pubid,userid,abstract,iv) => {
     var publishmaps = db.publishmaps(action.account, action.account);
     var key = publishmaps.get_primary_key();
     trans.send_context_free_inline("testnetbppa1","recvpubmap", {
                 id: key,
                 pubid: pubid,
                 userid: userid,
-                abstract: abstract
+                abstract: abstract,
+                iv: iv
     });
 }
 
-exports.recvpubmap = (id,pubid,userid,abstract) => {
+exports.recvpubmap = (id,pubid,userid,abstract,iv) => {
     var publishmaps = db.publishmaps(action.account, action.account);
     publishmaps.emplace(action.account, {
-        id,pubid,userid,abstract
+        id,pubid,userid,abstract,iv
     });
     console.log('Publishmap#', id, ' created');
 }

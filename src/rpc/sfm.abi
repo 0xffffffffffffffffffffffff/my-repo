@@ -180,7 +180,9 @@
                 {"name":"cat","type":"string"},
                 {"name":"uat","type":"string"},
                 {"name":"dat","type":"string"},
-                {"name":"senddeptid","type":"int64"}
+                {"name":"senddeptid","type":"int64"},
+                {"name":"filekey","type":"string"},
+                {"name":"iv","type":"int64"}
             ]
         },
         {
@@ -290,7 +292,8 @@
                 {"name": "id","type": "int64"},
                 {"name":"pubid","type":"int64"},
                 {"name":"userid","type":"int64"},
-                {"name":"abstract","type":"string"}
+                {"name":"abstract","type":"string"},
+                {"name": "iv","type": "int64"}
             ]
         }
     ],

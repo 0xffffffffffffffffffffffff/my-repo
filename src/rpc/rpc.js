@@ -411,7 +411,7 @@ const updatePubData = async function (id, fileid, userid, publishdate, pubdeptid
     })
 }
 
-const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid) {
+const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv) {
     const text = 'test of Pub'
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -436,6 +436,8 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
                     uat: uat,
                     dat: dat,
                     senddeptid: senddeptid,
+                    filekey: filekey,
+                    iv: iv
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -448,7 +450,7 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
     })
 }
 
-const updateSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid) {
+const updateSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv) {
     const text = 'test of Pub'
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -473,6 +475,8 @@ const updateSendData = async function (id, fileid, userid, senddate, validtime, 
                     uat: uat,
                     dat: dat,
                     senddeptid: senddeptid,
+                    filekey: filekey,
+                    iv: iv
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -702,7 +706,7 @@ const deleteCasbData = async function (v5) {
     })
 }
 
-const insertPubmap = async function (id,pubid,userid,abstract) {
+const insertPubmap = async function (id,pubid,userid,abstract,iv) {
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacepbmap(
@@ -711,6 +715,7 @@ const insertPubmap = async function (id,pubid,userid,abstract) {
                     pubid: pubid,
                     userid: userid,
                     abstract: abstract,
+                    iv: iv 
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
