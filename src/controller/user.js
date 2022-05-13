@@ -26,7 +26,8 @@ const {
     updateUserIP,
     updateUserStatus,
     updateUserLoginFailure,
-    getUserByID
+    getUserByID,
+    updateKey
 } = require('../service/user')
 
 const {
@@ -176,7 +177,6 @@ const userLogin = async function (ctx) {
     //更新用户状态为在线
     let userstatus = '在线'
     const result = await updateUserStatus(u.useraccount, userstatus)
-    console.log('aaaaaa', result)
     if (result != true) {
         ctx.body = {
             message: '更新用户状态为在线失败',
@@ -209,10 +209,17 @@ const userLogin = async function (ctx) {
 
     }
 
+    
+
     const config = getYamlConfig()
 
     if (config.log.needLog && config.log.userLogin) {
         insertSysLog(useraccount, "", ctx.state.userIP, 'userLogin', 'user login success', 'success')
+    }
+
+    var needkey
+    if (u.pubkey == ''||u.pubkey == null){
+        needkey = true
     }
 
     ctx.body = {
@@ -220,6 +227,7 @@ const userLogin = async function (ctx) {
             token,
             useraccount,
             roles: u.roles,
+            needkey
         },
         statusCode: 200,
     }
@@ -893,6 +901,26 @@ const approvalPublishFile = async function (ctx) {
     }
 }
 
+const updatePublicKey = async function (ctx) {
+    const { useraccount } = ctx.state
+    const { publickey } = ctx.params
+    console.log('用户账号',useraccount)
+    console.log('公钥',publickey)
+   
+    updateKey(useraccount,publickey)
+    
+
+    ctx.body = {
+        data: '更新密钥成功',
+        statusCode: 200
+    }
+    
+
+}
+
+
+
+
 module.exports = {
     userLogin,
     userLogOut,
@@ -919,5 +947,6 @@ module.exports = {
     getAllDepartment,
     approvalSendFile,
     approvalPublishFile,
-    deleteMySpaceFile
+    deleteMySpaceFile,
+    updatePublicKey
 }
