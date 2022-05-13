@@ -638,11 +638,11 @@ const mySpaceDownFile = async function (ctx) {
     let file = await downIpfs(record.ipfshash, record.filename)
     console.log('文件记录',record)
 
-    // console.log('暂时未加密的aeskey',record.filekey) 
-    // console.log('偏移量',record.iv)
-    // aeskey = await stringToBuffer(record.filekey)
-    // iv = await stringToBuffer(record.iv)
-    // console.log('buffer类型的aeskey:',aeskey)
+    console.log('暂时未加密的aeskey',record.filekey) 
+    console.log('偏移量',record.iv)
+    aeskey = await stringToBuffer(record.filekey)
+    iv = await stringToBuffer(record.iv)
+    console.log('buffer类型的aeskey:',aeskey)
 
     //读取配置文件，获取needBackUp字段
     const config = getYamlConfig()
@@ -664,7 +664,16 @@ const mySpaceDownFile = async function (ctx) {
         insertSysLog(useraccount, "", ctx.state.userIP, 'userDownload', 'user download success', 'success')
     }
 
-    ctx.body = file
+    //ctx.body = file
+
+    ctx.body = {
+        data: {
+            file,
+            aeskey,
+            iv
+        },
+        statusCode: 200,
+    }
 
     //encodeURIComponent将文件名中的中文进行转码
     ctx.set({
