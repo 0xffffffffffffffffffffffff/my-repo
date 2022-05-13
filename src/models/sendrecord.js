@@ -83,6 +83,14 @@ const SendRecord = sequelize.define('send', {
     type: DataTypes.INTEGER,
     allowNull: true
   },
+  filekey: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  iv: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
   id: {
     autoIncrement: true,
     type: DataTypes.INTEGER,
