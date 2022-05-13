@@ -73,6 +73,11 @@ const {
     fileExist
 } = require('../util/path')
 
+const{
+    stringToBuffer
+} = require('../util/stringtobuffer')
+
+
 const {
     getIPAdress
 } = require('../util/ip');
@@ -334,7 +339,8 @@ const uploadMySpace = async function (ctx) {
     for (let i = 0; i < length; i++) {
         f = filelist_json.filelist[i]
         console.log('上传的文件名',f.filename)
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, "232",1)
+
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, f.aeskey, f.iv)
     }
 
     const config = getYamlConfig()
@@ -630,8 +636,13 @@ const mySpaceDownFile = async function (ctx) {
     console.log(record.getDataValue('ipfshash'))
     //连接ipfs进行下载
     let file = await downIpfs(record.ipfshash, record.filename)
+    console.log('文件记录',record)
 
-    //console.log("打印出buffer：",file) 
+    // console.log('暂时未加密的aeskey',record.filekey) 
+    // console.log('偏移量',record.iv)
+    // aeskey = await stringToBuffer(record.filekey)
+    // iv = await stringToBuffer(record.iv)
+    // console.log('buffer类型的aeskey:',aeskey)
 
     //读取配置文件，获取needBackUp字段
     const config = getYamlConfig()
