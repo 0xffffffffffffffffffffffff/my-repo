@@ -124,7 +124,7 @@ module.exports = (tr) => {
                     if(m.act.data.elements!="")temp.elements=m.act.data.elements;
                     if(m.act.data.count!=-1)temp.count=m.act.data.count;
                     if(m.act.data.filekey!="")temp.count=m.act.data.filekey;
-                    if(m.act.data.iv!=-1)temp.iv=m.act.data.iv;
+                    if(m.act.data.iv!="")temp.iv=m.act.data.iv;
                     temp.saveSync(temp);
                 });
                 console.info("updatefile");
@@ -252,7 +252,7 @@ module.exports = (tr) => {
                     if(m.act.data.dat!="")temp.dat=m.act.data.dat;
                     if(m.act.data.senddeptid!=-1)temp.senddeptid=m.act.data.senddeptid;
                     if(m.act.data.filekey!="")temp.filekey=m.act.data.filekey;
-                    if(m.act.data.iv!=-1)temp.iv=m.act.data.iv;
+                    if(m.act.data.iv!="")temp.iv=m.act.data.iv;
                     temp.saveSync(temp);
                 });
                 console.info("updatesend");
