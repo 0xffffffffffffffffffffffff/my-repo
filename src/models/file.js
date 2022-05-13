@@ -72,6 +72,14 @@ const File = sequelize.define('file', {
     type: DataTypes.INTEGER,
     allowNull: true
   },
+  filekey: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  iv: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
   id: {
     autoIncrement: true,
     type: DataTypes.INTEGER,

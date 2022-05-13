@@ -9,4 +9,5 @@ module.exports = [
     require("./config.js"),
     require("./role.js"),
     require("./casbin.js"),
+    require("./publishmap.js")
 ];
