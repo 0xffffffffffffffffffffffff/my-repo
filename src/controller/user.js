@@ -340,7 +340,7 @@ const uploadMySpace = async function (ctx) {
         f = filelist_json.filelist[i]
         console.log('上传的文件名',f.filename)
 
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, f.aeskey, f.iv)
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, f.aeskey, 'iv')
     }
 
     const config = getYamlConfig()
@@ -639,10 +639,10 @@ const mySpaceDownFile = async function (ctx) {
     console.log('文件记录',record)
 
     console.log('暂时未加密的aeskey',record.filekey) 
-    console.log('偏移量',record.iv)
-    aeskey = await stringToBuffer(record.filekey)
-    iv = await stringToBuffer(record.iv)
-    console.log('buffer类型的aeskey:',aeskey)
+    
+    //aeskey = await stringToBuffer(record.filekey)
+    //iv = await stringToBuffer(record.iv)
+    let aeskey = record.filekey
 
     //读取配置文件，获取needBackUp字段
     const config = getYamlConfig()
@@ -670,7 +670,6 @@ const mySpaceDownFile = async function (ctx) {
         data: {
             file,
             aeskey,
-            iv
         },
         statusCode: 200,
     }
