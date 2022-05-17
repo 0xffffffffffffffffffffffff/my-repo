@@ -56,6 +56,8 @@ router.post("/approval/sendfile", authToken, user.approvalSendFile)             
 router.post("/approval/publishfile", authToken, user.approvalPublishFile)                      // 文件发布审批
 
 router.post("/updateKey/:publickey", authToken, user.updatePublicKey)
+router.get('/getAESKey', authToken, user.getAESKey)
+
 
 
 module.exports = router
