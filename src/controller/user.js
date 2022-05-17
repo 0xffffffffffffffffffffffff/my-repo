@@ -14,7 +14,8 @@ const {
     getFileIdByFileName,
     getFilesPageByFileName,
     getFileSizeByFileid,
-    deleteFile
+    deleteFile,
+    getFilekeyByFileid
 } = require('../service/file')
 const {
     getUserByAccount,
@@ -27,7 +28,8 @@ const {
     updateUserStatus,
     updateUserLoginFailure,
     getUserByID,
-    updateKey
+    updateKey,
+    getUserPubkeyById
 } = require('../service/user')
 
 const {
@@ -81,6 +83,7 @@ const{
 const {
     getIPAdress
 } = require('../util/ip');
+const User = require('../models/user');
 
 // user functions
 
@@ -926,7 +929,7 @@ const updatePublicKey = async function (ctx) {
     console.log('用户账号',useraccount)
     console.log('公钥',publickey)
    
-    updateKey(useraccount,publickey)
+    await updateKey(useraccount,publickey)
     
 
     ctx.body = {
@@ -938,8 +941,44 @@ const updatePublicKey = async function (ctx) {
 }
 
 
+const getUserPublicKey = async function (ctx) {
+    const { userid } = ctx.request.body  //前端传入待查找用户id
+    pubkey = await getUserPubkeyById(userid)
+    
 
+    ctx.body = {
+        data: pubkey,
+        statusCode: 200
+    }
+    
 
+}
+
+const getMyspaceFilekey = async function (ctx) {
+    const { fileid } = ctx.request.body  //前端传入待查文件id
+    filekey = await getFilekeyByFileid(fileid)
+    
+
+    ctx.body = {
+        data: filekey,
+        statusCode: 200
+    }
+    
+
+}
+
+const getSendFilekey = async function (ctx) {
+    const { sendrecordid } = ctx.request.body  //前端传入待查文件id
+    filekey = await getFilekeyBySendId(sendrecordid)
+    
+
+    ctx.body = {
+        data: filekey,
+        statusCode: 200
+    }
+    
+
+}
 module.exports = {
     userLogin,
     userLogOut,
@@ -967,5 +1006,8 @@ module.exports = {
     approvalSendFile,
     approvalPublishFile,
     deleteMySpaceFile,
-    updatePublicKey
+    updatePublicKey,
+    getUserPublicKey,
+    getMyspaceFilekey,
+    getSendFilekey
 }

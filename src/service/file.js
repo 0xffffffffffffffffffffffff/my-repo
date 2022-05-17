@@ -63,6 +63,10 @@ const getFileSizeByFileid = async function (id) {
     return fileres.getDataValue('size')
 }
 
+const getFilekeyByFileid = async function (id) {
+    const fileres = await File.findOne({ where: { id } })
+    return fileres.getDataValue('size')
+}
 const getFilesPageByUserID = async function (userid, index, size) {
     // todo 分页查询
     const res = await File.findAndCountAll({ 
@@ -165,5 +169,6 @@ module.exports = {
     getFilesPageByFileName,
     deleteFile,
     updateSpace,
-    getFileSizeByFileid
+    getFileSizeByFileid,
+    getFilekeyByFileid
 }

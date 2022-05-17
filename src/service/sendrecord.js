@@ -36,10 +36,9 @@ const addFileSendRecord = async function (userid, fileList, receivers) {
             status = '1'
         }
         for (let j = 0; j < receivers.length; j++) {
-            let id = Number(random(11, {letters: false}))
             let time = await util.getTimeInfo()
             confirm.push(id)
-            await rpc.insertSendData(id,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did)//rpc调用创建记录
+            await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,fileList[i].filekey,"")//rpc调用创建记录
         }
     }
     if(await checkSendRecord(confirm)){
@@ -251,6 +250,12 @@ const approveSendFile = async function (useraccount,sendrecordid, comments, resu
     }
     return "审批超时"
 }
+
+const getFilekeyBySendId = async function (id) {
+    const fileres = await SendRecord.findOne({ where: { id } })
+    return fileres.getDataValue('filekey')
+}
+
 module.exports = {
     addFileSendRecord,
     getWaitSendFileList,
@@ -259,5 +264,6 @@ module.exports = {
     getReceSendFileList,
     getApprovalSendFilelist,
     checkSendRecord,
-    approveSendFile
+    approveSendFile,
+    getFilekeyBySendId
 }

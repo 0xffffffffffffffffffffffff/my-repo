@@ -607,7 +607,7 @@ const updateIP = async function (useraccount, userip) {
 const deleteUser = async function (userid) {
     let dat = await getTimeInfo()
     let uat=dat
-    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", uat, dat ,"", "","","")
+    await rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", -1, -1, -1, "", "", uat, dat ,"", "","","")
     
 }
 
@@ -619,7 +619,11 @@ const updateKey = async function (useraccount, key) {
     return true
 }
 
-
+// user.id->user.pubkey
+const getUserPubkeyById = async function (id) {
+    const userres = await User.findOne({ where: { id } })
+    return userres.getDataValue('pubkey')
+}
 module.exports = {
     getUsernameByAccount,
     getUserIdByAccount,
@@ -650,5 +654,6 @@ module.exports = {
     updateUserStatus,
     updateUserLoginFailure,
     deleteUser,
-    updateKey
+    updateKey,
+    getUserPubkeyById
 }
