@@ -101,6 +101,9 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
 
 const updateUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey) {
     const text = 'test of user'
+    if(pubkey===undefined){
+        pubkey=""
+    }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.updateuser(
@@ -207,6 +210,12 @@ const updateDeptData = async function (id, fatherid, departlevel, departname, de
 
 const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count,filekey,iv) {
     const text = 'test of file'
+    if(filekey===undefined){
+        filekey=""
+    }
+    if(iv===undefined){
+        iv=""
+    }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacefile(
@@ -244,6 +253,12 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
 
 const updateFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count,filekey,iv) {
     const text = 'test of file'
+    if(filekey==undefined){
+        filekey=""
+    }
+    if(iv===undefined){
+        iv=""
+    }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.updatefile(
@@ -413,6 +428,12 @@ const updatePubData = async function (id, fileid, userid, publishdate, pubdeptid
 
 const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv) {
     const text = 'test of Pub'
+    if(iv===undefined){
+        iv=""
+    }
+    if(filekey===undefined){
+        filekey=""
+    }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacesend(
@@ -451,7 +472,12 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
 }
 
 const updateSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv) {
-    const text = 'test of Pub'
+    if(filekey==undefined){
+        filekey=""
+    }
+    if(iv==undefined){
+        iv=""
+    }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.updatesend(
