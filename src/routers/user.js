@@ -55,8 +55,14 @@ router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPu
 router.post("/approval/sendfile", authToken, user.approvalSendFile)                            // 文件发送审批
 router.post("/approval/publishfile", authToken, user.approvalPublishFile)                      // 文件发布审批
 
+<<<<<<< HEAD
 router.post("/updateKey/:publickey", authToken, user.updatePublicKey)   //创建文件公钥
 router.post("/getuserpublickey",authToken, user.updatePublicKey)       //获取用户公钥
+=======
+router.post("/updateKey/:publickey", authToken, user.updatePublicKey)
+router.get('/getAESKey', authToken, user.getAESKey)
+
+>>>>>>> fd0c5932e3a734ffad34e58c100f130071a2185e
 
 
 module.exports = router

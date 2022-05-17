@@ -65,7 +65,7 @@ const getFileSizeByFileid = async function (id) {
 
 const getFilekeyByFileid = async function (id) {
     const fileres = await File.findOne({ where: { id } })
-    return fileres.getDataValue('size')
+    return fileres.getDataValue('filekey')
 }
 const getFilesPageByUserID = async function (userid, index, size) {
     // todo 分页查询

@@ -639,13 +639,7 @@ const mySpaceDownFile = async function (ctx) {
     console.log(record.getDataValue('ipfshash'))
     //连接ipfs进行下载
     let file = await downIpfs(record.ipfshash, record.filename)
-    console.log('文件记录',record)
-
-    console.log('暂时未加密的aeskey',record.filekey) 
-    
-    //aeskey = await stringToBuffer(record.filekey)
-    //iv = await stringToBuffer(record.iv)
-    let aeskey = record.filekey
+    console.log('file',file)
 
     //读取配置文件，获取needBackUp字段
     const config = getYamlConfig()
@@ -667,15 +661,9 @@ const mySpaceDownFile = async function (ctx) {
         insertSysLog(useraccount, "", ctx.state.userIP, 'userDownload', 'user download success', 'success')
     }
 
-    //ctx.body = file
+    
 
-    ctx.body = {
-        data: {
-            file,
-            aeskey,
-        },
-        statusCode: 200,
-    }
+    ctx.body = file
 
     //encodeURIComponent将文件名中的中文进行转码
     ctx.set({
@@ -683,6 +671,30 @@ const mySpaceDownFile = async function (ctx) {
         'Content-Disposition': 'attachment; filename=' + encodeURIComponent(record.filename),
         'Content-Length': record.size
     });
+
+}
+
+//发送aes密钥给前端
+const getAESKey = async function (ctx) {
+
+    //获取url参数
+    const params = url.parse(ctx.request.url, true).query
+
+    // 通过文件id得到文件信息
+    const record = await getFileByFileID(params.fileid)
+    console.log(record.getDataValue('ipfshash'))
+    
+
+    console.log('暂时未加密的aeskey',record.filekey) 
+    
+    let aeskey = record.filekey
+
+    ctx.body = {
+        data: {
+            aeskey
+        },
+        statusCode: 200
+    }
 
 }
 
@@ -1007,7 +1019,11 @@ module.exports = {
     approvalPublishFile,
     deleteMySpaceFile,
     updatePublicKey,
+<<<<<<< HEAD
     getUserPublicKey,
     getMyspaceFilekey,
     getSendFilekey
+=======
+    getAESKey
+>>>>>>> fd0c5932e3a734ffad34e58c100f130071a2185e
 }
