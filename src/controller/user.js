@@ -639,7 +639,7 @@ const mySpaceDownFile = async function (ctx) {
     console.log(record.getDataValue('ipfshash'))
     //连接ipfs进行下载
     let file = await downIpfs(record.ipfshash, record.filename)
-    console.log('file',file)
+    
 
     //读取配置文件，获取needBackUp字段
     const config = getYamlConfig()
@@ -685,7 +685,7 @@ const getAESKey = async function (ctx) {
     console.log(record.getDataValue('ipfshash'))
     
 
-    console.log('暂时未加密的aeskey',record.filekey) 
+    console.log('加密后aeskey',record.filekey) 
     
     let aeskey = record.filekey
 
@@ -954,8 +954,9 @@ const updatePublicKey = async function (ctx) {
 
 
 const getUserPublicKey = async function (ctx) {
-    const { userid } = ctx.request.body  //前端传入待查找用户id
-    pubkey = await getUserPubkeyById(userid)
+    const { userid } = ctx.state  //前端传入待查找用户id
+    let pubkey = await getUserPubkeyById(userid)
+    console.log('pubkey',pubkey)
     
 
     ctx.body = {
@@ -968,7 +969,7 @@ const getUserPublicKey = async function (ctx) {
 
 const getMyspaceFilekey = async function (ctx) {
     const { fileid } = ctx.request.body  //前端传入待查文件id
-    filekey = await getFilekeyByFileid(fileid)
+    let filekey = await getFilekeyByFileid(fileid)
     
 
     ctx.body = {
@@ -981,7 +982,7 @@ const getMyspaceFilekey = async function (ctx) {
 
 const getSendFilekey = async function (ctx) {
     const { sendrecordid } = ctx.request.body  //前端传入待查文件id
-    filekey = await getFilekeyBySendId(sendrecordid)
+    let filekey = await getFilekeyBySendId(sendrecordid)
     
 
     ctx.body = {
@@ -1019,11 +1020,8 @@ module.exports = {
     approvalPublishFile,
     deleteMySpaceFile,
     updatePublicKey,
-<<<<<<< HEAD
     getUserPublicKey,
     getMyspaceFilekey,
-    getSendFilekey
-=======
+    getSendFilekey,
     getAESKey
->>>>>>> fd0c5932e3a734ffad34e58c100f130071a2185e
 }
