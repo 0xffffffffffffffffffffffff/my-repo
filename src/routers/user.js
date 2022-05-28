@@ -59,6 +59,8 @@ router.post("/approval/publishfile", authToken, user.approvalPublishFile)       
 router.get("/getuserpublickey",authToken, user.getUserPublicKey)       //获取用户公钥
 router.post("/updateKey/:publickey", authToken, user.updatePublicKey)
 router.get('/getAESKey', authToken, user.getAESKey)
+router.post('/getsendfilekey', authToken, user.getSendFilekey)
+
 
 
 

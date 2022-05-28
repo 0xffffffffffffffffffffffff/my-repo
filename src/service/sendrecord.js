@@ -20,9 +20,8 @@ const _getClassification = function (classification) {
     return 0
 }
 
-const addFileSendRecord = async function (userid, fileList, receivers) {
+const addFileSendRecord = async function (userid, fileList, receivers, sendRecordKey) {
     var did=await getUserDepartmentIdById(userid)
-    var confirm=[]//待确认数组
     for (let i = 0; i < fileList.length; i++) {
         const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
         let maxcls = 0
@@ -37,14 +36,11 @@ const addFileSendRecord = async function (userid, fileList, receivers) {
         }
         for (let j = 0; j < receivers.length; j++) {
             let time = await util.getTimeInfo()
-            confirm.push(id)
-            await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,fileList[i].filekey,"")//rpc调用创建记录
+            await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,sendRecordKey[i][j],"")//rpc调用创建记录
         }
     }
-    if(await checkSendRecord(confirm)){
-        return "添加发送记录成功"
-    }
-    return "添加发送记录失败"
+    return "添加发送记录成功"
+    
 }
 
 const getWaitSendFileList = async function (userid, index, size, filename) {
