@@ -57,6 +57,12 @@ const getFilesByUserIDAndHash = async function (userid, ipfshash) {
     const fileres = await File.findOne({ where: { userid, ipfshash } })
     return fileres.getDataValue('id')
 }
+const getFilesKeyByUserIDAndHash = async function (userid, ipfshash) {
+    const fileres = await File.findOne({ where: { userid, ipfshash } })
+    return fileres.getDataValue('filekey')
+}
+
+
 
 const getFileSizeByFileid = async function (id) {
     const fileres = await File.findOne({ where: { id } })
@@ -170,5 +176,6 @@ module.exports = {
     deleteFile,
     updateSpace,
     getFileSizeByFileid,
-    getFilekeyByFileid
+    getFilekeyByFileid,
+    getFilesKeyByUserIDAndHash
 }

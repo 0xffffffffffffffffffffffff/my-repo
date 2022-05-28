@@ -6,6 +6,7 @@ const { resolve } = require('path')
 const jwt = require('../middleware/jwt')
 const { getYamlConfig } = require('../util/config')
 const { insertSysLog } = require('../service/syslog')
+const { getFilesKeyByUserIDAndHash } = require('../service/file')
 const path = require('path')
 const moment = require('moment')
 const { Sequelize } = require('sequelize')
@@ -30,6 +31,7 @@ const {
     getUserByID,
     updateKey,
     getUserPubkeyById,
+    getPublicKeyByUserAccount,
     checkUserSpace,
     reduceUserSpace,
     recoverUserSpace,
@@ -52,7 +54,8 @@ const {
     getReceAllSendFileList,
     getReceSendFileList,
     getApprovalSendFilelist,
-    approveSendFile
+    approveSendFile,
+    getFilekeyBySendId
 } = require('../service/sendrecord')
 
 const {
@@ -450,11 +453,11 @@ const sendRecordAll = async function (ctx) {
 
 const fileSend = async function (ctx) {
     const { useraccount, userid } = ctx.state
-    const { filelist, receiver } = ctx.request.body
-    console.log(" lt is here")
+    const { filelist, receiver, sendRecordKey } = ctx.request.body
+    console.log("发送记录密钥表",sendRecordKey)
     const config = getYamlConfig()
 
-    const res = await addFileSendRecord(userid, filelist, receiver)
+    const res = await addFileSendRecord(userid, filelist, receiver, sendRecordKey)
     if (res == "添加发送记录失败") {
         if (config.log.needLog && config.log.userSend) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send fail', 'fail')
@@ -1013,6 +1016,7 @@ const getSendFilekey = async function (ctx) {
     
 
 }
+
 module.exports = {
     userLogin,
     userLogOut,

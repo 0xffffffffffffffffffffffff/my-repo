@@ -648,6 +648,12 @@ const getUserPubkeyById = async function (id) {
     const userres = await User.findOne({ where: { id } })
     return userres.getDataValue('pubkey')
 }
+const getPublicKeyByUserAccount = async function (useraccount) {
+    const userres = await User.findOne({ where: { useraccount } })
+    return userres.getDataValue('pubkey')
+}
+
+
 module.exports = {
     getUsernameByAccount,
     getUserIdByAccount,
@@ -680,6 +686,7 @@ module.exports = {
     deleteUser,
     updateKey,
     getUserPubkeyById,
+    getPublicKeyByUserAccount,
     checkUserSpace,
     reduceUserSpace,
     recoverUserSpace,
