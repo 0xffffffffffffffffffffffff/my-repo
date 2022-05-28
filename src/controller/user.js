@@ -31,7 +31,10 @@ const {
     getUserByID,
     updateKey,
     getUserPubkeyById,
-    getPublicKeyByUserAccount
+    getPublicKeyByUserAccount,
+    checkUserSpace,
+    reduceUserSpace,
+    recoverUserSpace,
 } = require('../service/user')
 
 const {
@@ -340,6 +343,23 @@ const uploadMySpace = async function (ctx) {
     let filelist_json = JSON.parse(filelist_string)
     //length为上传的文件个数
     let length = filelist_json.filelist.length
+    let totalSize = 0
+    // 判断用户空间大小是否超过限制
+    for (let i = 0; i < length; i++) {
+        const file = filelist_json.filelist[i]
+        totalSize += file.size
+    }
+    const checked = await checkUserSpace(useraccount, totalSize)
+    if (checked === false) {
+        ctx.body = {
+            message: '用户空间已满',
+            statusCode: 400,
+        }
+        return
+    }
+
+    // 减少用户空间
+    await reduceUserSpace(useraccount, totalSize)
 
     //文件信息入库
     for (let i = 0; i < length; i++) {
@@ -415,9 +435,10 @@ const fileList = async function (ctx) {
 const deleteMySpaceFile = async function (ctx) {
     const { userid } = ctx.state
     const { fileid } = ctx.request.query
-    let file_size = await getFileSizeByFileid(fileid)
+    let fileSize = await getFileSizeByFileid(fileid)
     let user = await getUserByID(userid)
-    await deleteFile(fileid, userid, user.userspace, file_size)
+    await deleteFile(fileid, userid, user.userspace, fileSize)
+    await recoverUserSpace(useraccount, fileSize)
     ctx.body = {
         data: '删除文件成功',
         statusCode: 200,

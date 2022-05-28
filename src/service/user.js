@@ -393,6 +393,30 @@ const updateUserSpace = async function (useraccount, usertotalspace) {
     return true
 }
 
+const checkUserSpace = async function (useraccount, fileSize) {
+    let user = await User.findOne({ where: { useraccount } })
+    let userSpace = user.userspace
+    let userTotalspace = user.usertotalspace
+    if (userTotalspace < fileSize + userSpace) {
+        return false
+    }
+    return true
+}
+
+const reduceUserSpace = async function (useraccount, fileSize) {
+    let user = await User.findOne({ where: { useraccount } })
+    let newUserSpace = user.userspace - fileSize
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", newUserSpace, -1, -1, "", "", "", "", "", "","")
+    return true
+}
+
+const recoverUserSpace = async function (useraccount, fileSize) {
+    let user = await User.findOne({ where: { useraccount } })
+    let newUserSpace = user.userspace + fileSize
+    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", newUserSpace, -1, -1, "", "", "", "", "", "","")
+    return true
+}
+
 const updateUserIP = async function (useraccount, userip) {
     const { Op } = Sequelize
 
@@ -662,5 +686,8 @@ module.exports = {
     deleteUser,
     updateKey,
     getUserPubkeyById,
-    getPublicKeyByUserAccount
+    getPublicKeyByUserAccount,
+    checkUserSpace,
+    reduceUserSpace,
+    recoverUserSpace,
 }

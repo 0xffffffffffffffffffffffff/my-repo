@@ -13,6 +13,7 @@
   },
   "license": "ISC",
   "dependencies": {
+    "@koa/cors": "3.3.0",
     "bcryptjs": "2.4.3",
     "casbin": "5.14.0",
     "eccrypto": "^1.1.6",

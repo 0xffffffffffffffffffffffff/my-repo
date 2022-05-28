@@ -150,6 +150,32 @@
                 {"name":"uat","type":"string"},
                 {"name":"dat","type":"string"}
             ]
+        },{
+            "name": "pubandmap",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "fileid","type": "int64"},
+                {"name":"userid","type":"int64"},
+                {"name":"publishdate","type":"string"},
+                {"name": "pubdeptid","type": "string"},
+                {"name": "validtime","type": "string"},
+                {"name":"enddate","type":"string"},
+                {"name":"status","type":"string"},
+                {"name":"detail","type":"string"},
+                {"name":"approveresult","type":"string"},
+                {"name":"comments","type":"string"},
+                {"name":"approvehis","type":"string"},
+                {"name":"approver","type":"string"},
+                {"name":"subapprover","type":"string"},
+                {"name":"fileapproval","type":"string"},
+                {"name":"maxclass","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
+                {"name":"pubuserid","type":"int64[]"},
+                {"name":"abstract","type":"string[]"}
+            ]
         },
         {
             "name": "send_index",
@@ -400,7 +426,7 @@
         },
         {
             "name": "emplacepub",
-            "type": "pub",
+            "type": "pubandmap",
             "ricardian_contract": ""
         },
         {

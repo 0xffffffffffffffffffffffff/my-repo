@@ -266,7 +266,7 @@ exports.destoryper = (id) => {
 }
 
 
-exports.emplacepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => {
+exports.emplacepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat,pubuserid,abstract) => {
     var pubs = db.pubs(action.account, action.account);
     var key = pubs.get_primary_key();
     trans.send_context_free_inline("testnetbppa1","recvpub", {
@@ -290,6 +290,15 @@ exports.emplacepub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,s
                 uat: uat,
                 dat: dat,
     });
+    for(let i in pubuserid){
+        trans.send_context_free_inline("testnetbppa1","emplacepbmap", {
+            id: 1,
+            pubid:key,
+            userid:pubuserid[i],
+            abstract:abstract[i],
+            iv:""    
+        });
+    }
 }
 
 exports.recvpub = (id,fileid,userid,publishdate,pubdeptid,validtime,enddate,status,detail,approveresult,comments,approvehis,approver,subapprover,fileapproval,maxclass,cat,uat,dat) => {
