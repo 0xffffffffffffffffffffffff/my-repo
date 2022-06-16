@@ -33,7 +33,7 @@ const Publishmap = sequelize.define('publishmap', {
     }
 }, {
   sequelize,
-  tableName: 'casbin_rule',
+  tableName: 'publishmap',
   timestamps: true
 })
 

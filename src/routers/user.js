@@ -59,7 +59,8 @@ router.post("/approval/publishfile", authToken, user.approvalPublishFile)       
 router.get("/getuserpublickey",authToken, user.getUserPublicKey)       //获取用户公钥
 router.post("/updateKey/:publickey", authToken, user.updatePublicKey)
 router.get('/getAESKey', authToken, user.getAESKey)
-router.post('/getsendfilekey', authToken, user.getSendFilekey)
+router.post('/getreceiverkey', authToken, user.getReceiverKey) //发布文件时,获取部门下所有用户的userkey
+router.get('/getpublishkey', authToken, user.getPublishKey) //下载发布的文件时，获取publishmap表中的filekey
 
 
 
