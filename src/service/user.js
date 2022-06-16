@@ -52,6 +52,7 @@ const getPublishPermission = async function (useraccount, id) {
     const userres = await User.findOne({ where: { useraccount } })
     const publishlevel = userres.getDataValue('publishlevel')
     const departres = await Department.findOne({ where: { id } })
+    
     const departmentlevel = departres.getDataValue('departlevel')
     if (publishlevel <= departmentlevel) return 1// 值较小者为更高权限
     return 0
@@ -654,6 +655,18 @@ const getPublicKeyByUserAccount = async function (useraccount) {
 }
 
 
+
+const getUserKeyByDepartmentID = async function (id) {
+    const { Op } = Sequelize
+    const result = await User.findAll({
+        where: {
+            departmentid: {[Op.or]: id}
+        }
+    })
+    
+    return result
+}
+
 module.exports = {
     getUsernameByAccount,
     getUserIdByAccount,
@@ -690,4 +703,5 @@ module.exports = {
     checkUserSpace,
     reduceUserSpace,
     recoverUserSpace,
+    getUserKeyByDepartmentID
 }

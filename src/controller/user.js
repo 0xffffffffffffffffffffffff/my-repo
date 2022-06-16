@@ -35,6 +35,7 @@ const {
     checkUserSpace,
     reduceUserSpace,
     recoverUserSpace,
+    getUserKeyByDepartmentID
 } = require('../service/user')
 
 const {
@@ -44,7 +45,8 @@ const {
     getReceAllPublishFileList,
     getRecePublishFileList,
     getApprovalPublishFilelist,
-    approvePublishFile
+    approvePublishFile,
+    getFileKeyByMapID
 } = require('../service/publishrecord')
 
 const {
@@ -529,7 +531,8 @@ const receSendFileList = async function (ctx) {
 // publish functions
 const filePublish = async function (ctx) {
     const { useraccount } = ctx.state
-    const { departmentid, filelist } = ctx.request.body// 绑定参数
+    const { departmentid, filelist, publishRecordKey} = ctx.request.body// 绑定参数
+    console.log('publishrecordkey',publishRecordKey)
     const config = getYamlConfig()
     // 判断发布权限
     for (let i = 0; i < departmentid.length; i++) {
@@ -554,7 +557,7 @@ const filePublish = async function (ctx) {
 
 
     //插入记录
-    const res = await addFilePublishRecord(useraccount, filelist, departmentid)
+    const res = await addFilePublishRecord(useraccount, filelist, departmentid,publishRecordKey)
 
     //日志信息
     let description2 = ''
@@ -1004,10 +1007,26 @@ const getMyspaceFilekey = async function (ctx) {
 
 }
 
-const getSendFilekey = async function (ctx) {
-    const { sendrecordid } = ctx.request.body  //前端传入待查文件id
-    let filekey = await getFilekeyBySendId(sendrecordid)
-    
+const getReceiverKey = async function (ctx) {
+    const { departmentid } = ctx.request.body
+
+    let result = await getUserKeyByDepartmentID(departmentid)
+
+    ctx.body = {
+        data: result,
+        statusCode: 200
+    }
+
+}
+
+
+const getPublishKey = async function (ctx) {
+    const { userid } = ctx.state 
+    const { publishid } = ctx.request.query
+    console.log('mapid',publishid) 
+
+    let filekey = await getFileKeyByMapID(publishid, userid)
+        
 
     ctx.body = {
         data: filekey,
@@ -1047,6 +1066,7 @@ module.exports = {
     updatePublicKey,
     getUserPublicKey,
     getMyspaceFilekey,
-    getSendFilekey,
-    getAESKey
+    getReceiverKey,
+    getAESKey,
+    getPublishKey
 }

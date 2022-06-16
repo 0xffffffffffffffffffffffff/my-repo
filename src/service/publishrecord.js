@@ -3,6 +3,7 @@ const { Sequelize, DataTypes } = require('sequelize')
 const { getFileIdByFileName } = require('./file')
 const { getUserIdByAccount, getUserDepartmentIdByAccount } = require('./user')
 const PublishRecord = require('../models/publishrecord')
+const Publishmap = require('../models/publishmap')
 const File = require('../models/file')
 const Department = require('../models/department')
 const { query } = require('koa/lib/request')
@@ -25,7 +26,7 @@ const _getClassification = function (classification) {
     return 0
 }
 
-const addFilePublishRecord = async function (useraccount, fileList, departmentId) {
+const addFilePublishRecord = async function (useraccount, fileList, departmentId, publishRecordKey) {
     
 
     const userid = await getUserIdByAccount(useraccount)
@@ -43,10 +44,20 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
             status = '1'
         }
         for (let j = 0; j < departmentId.length; j++) {
+            let pubuserid = []
+            let filekey = []
+            for (let k=0; k< publishRecordKey.length; k++){
+                if (publishRecordKey[k].departmentid == departmentId[j] && publishRecordKey[k].fileid == fileList[i].fileid){
+                    pubuserid.push(publishRecordKey[k].userid)
+                    filekey.push(publishRecordKey[k].filekey)
+                }
+            }
+            console.log('userid',pubuserid)
+            console.log('filekey',filekey)
             let id = Number(random(11, {letters: false}))
             confirm.push(id)
             let time= await util.getTimeInfo()
-            await rpc.insertPubData(id,fileid,userid,time,departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,time,time,"")
+            await rpc.insertPubData(id,fileid,userid,time,departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,time,time,"",pubuserid,filekey)
         }
     }
     //console.log(Date.now()+"rpc")
@@ -318,6 +329,13 @@ const approvePublishFile = async function (useraccount,publishrecordid, comments
     }
     return "审批超时"
 }
+
+const getFileKeyByMapID = async function (pubid, userid) {
+    const recordres = await Publishmap.findOne({ where: { pubid, userid } })
+    return recordres.getDataValue('abstract')
+
+}
+
 module.exports = {
     getPublishRecordAll,
     addFilePublishRecord,
@@ -327,7 +345,8 @@ module.exports = {
     getRecePublishFileList,
     getApprovalPublishFilelist,
     checkPublishRecord,
-    approvePublishFile
+    approvePublishFile,
+    getFileKeyByMapID
 }
 
 
