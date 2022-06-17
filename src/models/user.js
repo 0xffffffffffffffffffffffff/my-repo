@@ -93,6 +93,14 @@ const User = sequelize.define('user', {
     type: DataTypes.TEXT,
     allowNull: true
   },
+  backkey: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  valid: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
   id: {
     autoIncrement: true,
     type: DataTypes.INTEGER,

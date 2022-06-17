@@ -1,4 +1,4 @@
-exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey) => {
+exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey,backkey,valid) => {
     var users = db.users(action.account, action.account);
     var key = users.get_primary_key();
     trans.send_context_free_inline("testnetbppa1","recvuser", {
@@ -23,14 +23,16 @@ exports.emplaceuser = (id, uuid,username,useraccount,userpassword,departmentid,u
                 dat: dat,
                 roles: roles,
                 salt: salt,
-                pubkey: pubkey
+                pubkey: pubkey,
+                backkey: backkey,
+                valid: valid
     });
 }
 
-exports.recvuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey) => {
+exports.recvuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey,backkey,valid) => {
     var users = db.users(action.account, action.account);
     users.emplace(action.account, {
-        id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey
+        id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey,backkey,valid
     });
     console.log('User#', id, ' created');
 }
@@ -40,7 +42,7 @@ exports.finduser = (id) => {
     console.log(users.find(id))
 }
 //更新所有非空字段
-exports.updateuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey) => {
+exports.updateuser = (id, uuid,username,useraccount,userpassword,departmentid,usertype,userstatus,userconfidentiality,publishlevel,userorder,userip,userspace,usertotalspace,loginfailures,uppasstime,cat,uat,dat,roles,salt,pubkey,backkey,valid) => {
     var users = db.users(action.account, action.account);
     var itr = users.find(id);
     if(uuid!="")itr.data.uuid = uuid;
@@ -64,6 +66,8 @@ exports.updateuser = (id, uuid,username,useraccount,userpassword,departmentid,us
     if(roles!="")itr.data.roles=roles;
     if(salt!="")itr.data.salt=salt;
     if(pubkey!="")itr.data.pubkey=pubkey;
+    if(backkey!="")itr.data.backkey=backkey;
+    if(valid!="")itr.data.valid=valid;
     itr.update(action.account);
     console.log('User#', id, ' updated');
 }

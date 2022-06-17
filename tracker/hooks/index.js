@@ -42,6 +42,8 @@ module.exports = (tr) => {
                     if(m.act.data.roles!="")temp.roles=m.act.data.roles;
                     if(m.act.data.salt!="")temp.salt=m.act.data.salt;
                     if(m.act.data.pubkey!="")temp.pubkey=m.act.data.pubkey;
+                    if(m.act.data.backkey!="")temp.backkey=m.act.data.backkey;
+                    if(m.act.data.valid!="")temp.pubkey=m.act.data.valid;
                     temp.saveSync(temp);
                 });
                 console.info("updateuser")

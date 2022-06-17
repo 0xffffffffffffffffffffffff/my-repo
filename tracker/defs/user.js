@@ -84,6 +84,14 @@ module.exports = (db) => {
             type: "text",
             size: 256
         },
+        backkey: {
+            type: "text",
+            size: 256
+        },
+        valid: {
+            type: "text",
+            size: 256
+        },
     }, {
         functions: {
         },
