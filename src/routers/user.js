@@ -16,8 +16,7 @@ router.get('/info', authToken, user.userInfo)
 // router.get('/alldepart', depertall)
 // router.get('/allfile', fileall)
 
-// TODO
-//router.put("/updatepassword", updatePassword) // 更改密码
+router.put("/updatepassword", authToken, user.updatePassword)  //用户更新密码
 // router.get("/addlog", addMenuLog)             // 用户菜单日志
 
 router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
