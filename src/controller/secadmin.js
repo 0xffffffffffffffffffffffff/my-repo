@@ -584,8 +584,8 @@ const getPartPermissionPage = async function (ctx) {
         [Op.or]: [{ dat: "" }, { dat: null }]
     })
     //查询到user
-    const user = await getUserInfoByConditionPage(index, size, query, departname)
-
+    const d = await getUserInfoByConditionPage(index, size, query, departname)
+    const user = d.rows
     //定义json对象
     let json = {}
     //定义最后传给前端的ctx.body中的data
@@ -659,7 +659,10 @@ const getPartPermissionPage = async function (ctx) {
 
     ctx.body = {
         count: user.length,
-        data,
+        data: {
+            rows: data,
+            total: data.length
+        },
         statusCode: 200,
     }
 
