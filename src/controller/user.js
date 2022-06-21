@@ -35,7 +35,8 @@ const {
     checkUserSpace,
     reduceUserSpace,
     recoverUserSpace,
-    getUserKeyByDepartmentID
+    getUserKeyByDepartmentID,
+    updateUserPassword
 } = require('../service/user')
 
 const {
@@ -287,6 +288,34 @@ const userLogOut = async function (ctx) {
         statusCode: 200,
     }
 
+}
+
+// 更新用户密码
+const updatePassword = async function (ctx) {
+
+   
+    const {
+        useraccount, userpassword, new_password
+    } = ctx.request.body
+
+     
+    const result = await updateUserPassword(useraccount, userpassword, new_password)
+    if (result == true){
+        ctx.body = {
+            data: "更新用户密码成功",
+            statusCode: 200,
+        }
+    }else{
+        ctx.body = {
+            message: result,
+            statusCode: 403,
+        }
+    }
+
+    
+
+
+    
 }
 
 const userInfo = async function (ctx) {
@@ -1068,5 +1097,6 @@ module.exports = {
     getMyspaceFilekey,
     getReceiverKey,
     getAESKey,
-    getPublishKey
+    getPublishKey,
+    updatePassword
 }
