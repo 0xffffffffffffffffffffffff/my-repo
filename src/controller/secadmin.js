@@ -81,10 +81,10 @@ const resetUserPassword = async function (ctx) {
 
 
     const {
-        useraccount
+        useraccount, mnemonicword
     } = ctx.request.body
 
-    const u = await resetPassword(useraccount)
+    const u = await resetPassword(useraccount, mnemonicword)
 
     if (u == true) {
         ctx.body = {
