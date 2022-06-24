@@ -295,11 +295,11 @@ const updatePassword = async function (ctx) {
 
    
     const {
-        useraccount, userpassword, new_password
+        useraccount, userpassword, new_password, mnemonicword
     } = ctx.request.body
 
      
-    const result = await updateUserPassword(useraccount, userpassword, new_password)
+    const result = await updateUserPassword(useraccount, userpassword, new_password, mnemonicword)
     if (result == true){
         ctx.body = {
             data: "更新用户密码成功",
@@ -1065,6 +1065,21 @@ const getPublishKey = async function (ctx) {
 
 }
 
+const getAdminKey = async function (ctx) {
+    
+    let pubkey = await getPublicKeyByUserAccount('secadmin')
+    console.log('pubkey',pubkey)
+    
+
+    ctx.body = {
+        data: pubkey,
+        statusCode: 200
+    }
+    
+
+}
+
+
 module.exports = {
     userLogin,
     userLogOut,
@@ -1098,5 +1113,6 @@ module.exports = {
     getReceiverKey,
     getAESKey,
     getPublishKey,
-    updatePassword
+    updatePassword,
+    getAdminKey
 }
