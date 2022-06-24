@@ -60,6 +60,8 @@ router.post("/updateKey/:publickey", authToken, user.updatePublicKey)
 router.get('/getAESKey', authToken, user.getAESKey)
 router.post('/getreceiverkey', authToken, user.getReceiverKey) //发布文件时,获取部门下所有用户的userkey
 router.get('/getpublishkey', authToken, user.getPublishKey) //下载发布的文件时，获取publishmap表中的filekey
+router.get('/getsecadminkey', authToken, user.getAdminKey) // 获取安全员的公钥
+
 
 
 

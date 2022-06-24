@@ -311,7 +311,7 @@ const exportExcel = async function (user, date, filePath) {
 
 }
 
-const updateUserPassword = async function (useraccount, userpassword, newpassword) {
+const updateUserPassword = async function (useraccount, userpassword, newpassword, backkey) {
 
     //1.获取全局配置(只有一条数据，所以id是1)
     let config = await Config.findOne({ where: { id: 0 } })
@@ -334,7 +334,7 @@ const updateUserPassword = async function (useraccount, userpassword, newpasswor
     let loginfailures = 1
     const salt = bcrypt.genSaltSync(10)
     const password = bcrypt.hashSync(newpassword, salt)
-    await rpc.updateUserData(user.id, "", "", "", password, -1, "", "", "", -1, -1, "", -1, -1, loginfailures, uppasstime, "", "", "", "", "","")
+    await rpc.updateUserData(user.id, "", "", "", password, -1, "", "", "", -1, -1, "", -1, -1, loginfailures, uppasstime, "", "", "", "", "", "", backkey, "")
     return true
 }
 
