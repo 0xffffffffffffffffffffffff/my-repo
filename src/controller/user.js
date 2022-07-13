@@ -397,7 +397,7 @@ const uploadMySpace = async function (ctx) {
         f = filelist_json.filelist[i]
         console.log('上传的文件名',f.filename)
 
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, f.aeskey, 'iv')
+        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, f.key, 'iv')
     }
 
     const config = getYamlConfig()
@@ -731,7 +731,7 @@ const mySpaceDownFile = async function (ctx) {
 }
 
 //发送aes密钥给前端
-const getAESKey = async function (ctx) {
+const getKey = async function (ctx) {
 
     //获取url参数
     const params = url.parse(ctx.request.url, true).query
@@ -741,13 +741,13 @@ const getAESKey = async function (ctx) {
     console.log(record.getDataValue('ipfshash'))
     
 
-    console.log('加密后aeskey',record.filekey) 
+    console.log('加密后key',record.filekey) 
     
-    let aeskey = record.filekey
+    let key = record.filekey
 
     ctx.body = {
         data: {
-            aeskey
+            key
         },
         statusCode: 200
     }
@@ -993,19 +993,14 @@ const approvalPublishFile = async function (ctx) {
 
 const updatePublicKey = async function (ctx) {
     const { useraccount } = ctx.state
-    const { publickey } = ctx.params
-    console.log('用户账号',useraccount)
-    console.log('公钥',publickey)
-   
-    await updateKey(useraccount,publickey)
+    const { publicKey, backkey } = ctx.request.body
+ 
+    await updateKey(useraccount, publicKey, backkey)
     
-
     ctx.body = {
         data: '更新密钥成功',
         statusCode: 200
     }
-    
-
 }
 
 
@@ -1055,14 +1050,22 @@ const getPublishKey = async function (ctx) {
     console.log('mapid',publishid) 
 
     let filekey = await getFileKeyByMapID(publishid, userid)
-        
-
     ctx.body = {
         data: filekey,
         statusCode: 200
     }
-    
+}
 
+
+const getUserPublishKeyByUseraccount = async function (ctx) {
+    const { useraccount } = ctx.params
+    let pubkey = await getPublicKeyByUserAccount(useraccount)
+    console.log('pubkey',pubkey)
+
+    ctx.body = {
+        data: pubkey,
+        statusCode: 200
+    }
 }
 
 const getAdminKey = async function (ctx) {
@@ -1111,8 +1114,10 @@ module.exports = {
     getUserPublicKey,
     getMyspaceFilekey,
     getReceiverKey,
-    getAESKey,
     getPublishKey,
     updatePassword,
-    getAdminKey
+    getAdminKey,
+    getKey,
+    getPublishKey,
+    getUserPublishKeyByUseraccount,
 }
