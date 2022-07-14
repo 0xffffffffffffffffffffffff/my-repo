@@ -16,8 +16,7 @@ router.get('/info', authToken, user.userInfo)
 // router.get('/alldepart', depertall)
 // router.get('/allfile', fileall)
 
-// TODO
-//router.put("/updatepassword", updatePassword) // 更改密码
+router.put("/updatepassword", authToken, user.updatePassword)  //用户更新密码
 // router.get("/addlog", addMenuLog)             // 用户菜单日志
 
 router.get('/currentuser', authToken, user.getCurrentUser) // 获取登录用户信息
@@ -57,10 +56,13 @@ router.post("/approval/publishfile", authToken, user.approvalPublishFile)       
 
 //router.post("/updateKey/:publickey", authToken, user.getMyspaceFilekey)   //创建文件公钥
 router.get("/getuserpublickey",authToken, user.getUserPublicKey)       //获取用户公钥
-router.post("/updateKey/:publickey", authToken, user.updatePublicKey)
-router.get('/getAESKey', authToken, user.getAESKey)
+router.post("/updateKey", authToken, user.updatePublicKey)
+router.get('/getKey', authToken, user.getKey)
 router.post('/getreceiverkey', authToken, user.getReceiverKey) //发布文件时,获取部门下所有用户的userkey
 router.get('/getpublishkey', authToken, user.getPublishKey) //下载发布的文件时，获取publishmap表中的filekey
+router.get('/getsecadminkey', user.getAdminKey) // 获取安全员的公钥
+
+router.get('/getuserpublickey/:useraccount', user.getUserPublishKeyByUseraccount) //下载发布的文件时，获取publishmap表中的filekey
 
 
 
