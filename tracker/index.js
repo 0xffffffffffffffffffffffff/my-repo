@@ -17,7 +17,7 @@ fibos.load("http", {
 });
 
 fibos.load("net", {
-	"p2p-peer-address": ["127.0.0.1:9870"],
+	"p2p-peer-address": ["127.0.0.1:9801"],
 	"p2p-listen-endpoint": "0.0.0.0:9876"
 });
 
@@ -25,7 +25,7 @@ fibos.load("producer");
 fibos.load("chain", {
 	"contracts-console": true,
 	"delete-all-blocks": true,
-	//'genesis-json':'genesis.json'
+	'genesis-json':'genesis.json'
 });
 
 fibos.load("chain_api");
