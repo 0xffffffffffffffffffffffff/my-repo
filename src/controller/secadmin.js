@@ -305,7 +305,7 @@ const getDepartmentFileSetting = async function (ctx) {
     const { department_id } = ctx.params
 
 
-    if (department_id == 0 || department_id == null) {
+    if (department_id == null) {
         ctx.body = {
             message: "获取前端参数失败",
             statusCode: 401
