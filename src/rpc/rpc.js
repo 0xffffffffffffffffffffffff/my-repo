@@ -780,7 +780,13 @@ const main = async function (params) {
         info('rpc 连接成功')
         try {
             const contract = await getContract('testnetbppa1')
-            info(`${contract.account_name} 合约已部署`)
+            if(contract.wasm==""){
+                await init()
+            }
+            else{
+                info(`${contract.account_name} 合约已部署`)
+                //console.log(contract)
+            } 
         } catch (e) {
             info('rpc 初始化...')
             await init()
