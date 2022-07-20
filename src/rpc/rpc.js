@@ -778,13 +778,13 @@ const main = async function (params) {
     try {
         const block1 = await rpc.getBlock(1)
         info('rpc 连接成功')
-        //try {
-        //    const contract = await getContract('testnetbppa1')
-        //    info(`${contract.account_name} 合约已部署`)
-        //} catch (e) {
+        try {
+            const contract = await getContract('testnetbppa1')
+            info(`${contract.account_name} 合约已部署`)
+        } catch (e) {
             info('rpc 初始化...')
             await init()
-        //}
+        }
     } catch (e) {
         error('rpc 连接失败', e)
     }
