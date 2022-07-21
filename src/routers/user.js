@@ -54,6 +54,7 @@ router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPu
 router.post("/approval/sendfile", authToken, user.approvalSendFile)                            // 文件发送审批
 router.post("/approval/publishfile", authToken, user.approvalPublishFile)                      // 文件发布审批
 
+// //------------------文件加密------------------
 //router.post("/updateKey/:publickey", authToken, user.getMyspaceFilekey)   //创建文件公钥
 router.get("/getuserpublickey",authToken, user.getUserPublicKey)       //获取用户公钥
 router.post("/updateKey", authToken, user.updatePublicKey)
@@ -61,9 +62,7 @@ router.get('/getKey', authToken, user.getKey)
 router.post('/getreceiverkey', authToken, user.getReceiverKey) //发布文件时,获取部门下所有用户的userkey
 router.get('/getpublishkey', authToken, user.getPublishKey) //下载发布的文件时，获取publishmap表中的filekey
 router.get('/getsecadminkey', user.getAdminKey) // 获取安全员的公钥
-
 router.get('/getuserpublickey/:useraccount', user.getUserPublishKeyByUseraccount) //下载发布的文件时，获取publishmap表中的filekey
-
 
 
 

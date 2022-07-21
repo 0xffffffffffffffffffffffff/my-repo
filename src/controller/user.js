@@ -6,7 +6,7 @@ const { resolve } = require('path')
 const jwt = require('../middleware/jwt')
 const { getYamlConfig } = require('../util/config')
 const { insertSysLog } = require('../service/syslog')
-const { getFilesKeyByUserIDAndHash } = require('../service/file')
+const { getFilesKeyByUserIDAndHash, insertEncryptedFileByUserID, judgeFileEncryptedOrNot, getFilesByUserIDAndHash } = require('../service/file')
 const path = require('path')
 const moment = require('moment')
 const { Sequelize } = require('sequelize')
@@ -396,8 +396,11 @@ const uploadMySpace = async function (ctx) {
     for (let i = 0; i < length; i++) {
         f = filelist_json.filelist[i]
         console.log('上传的文件名',f.filename)
-
-        const info = await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size, f.key, 'iv')
+        if(f.key!=""){
+            await insertEncryptedFileByUserID(userid, f.filename, f.classification, f.hash, f.size, f.key, 'true')
+        }else{
+            await insertFileByUserID(userid, f.filename, f.classification, f.hash, f.size)
+        }    
     }
 
     const config = getYamlConfig()

@@ -48,8 +48,8 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
             let filekey = []
             for (let k=0; k< publishRecordKey.length; k++){
                 if (publishRecordKey[k].departmentid == departmentId[j] && publishRecordKey[k].fileid == fileList[i].fileid){
-                    pubuserid.push(publishRecordKey[k].userid)
-                    filekey.push(publishRecordKey[k].filekey)
+                    pubuserid.push(publishRecordKey[k].userid) //如果是不需要加密的文件publishRecordKey[k].userid传入[]即可
+                    filekey.push(publishRecordKey[k].filekey)   //如果是不需要加密的文件publishRecordKey[k].filekey传入[]即可
                 }
             }
             console.log('userid',pubuserid)
