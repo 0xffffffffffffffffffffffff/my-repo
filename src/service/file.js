@@ -97,7 +97,7 @@ const getFilesPageByFileName = async function (filename) {
 const insertFileByUserID = async function (userid, filename, classification, ipfshash, size) {
     let id = Number(random(11, { letters: false }))
     let time = await util.getTimeInfo()
-    await rpc.insertFileData(id, time, time, "", ipfshash, userid, filename, size, "", time, classification, -1, "", "", "", "", -1)
+    await rpc.insertFileData(id, time, time, "", ipfshash, userid, filename, size, "", time, classification, -1, "", "", "", "", -1,"","false")
 }
 
 const insertEncryptedFileByUserID = async function (userid, filename, classification, ipfshash, size, filekey, iv) {
@@ -185,5 +185,4 @@ module.exports = {
     getFileSizeByFileid,
     getFilekeyByFileid,
     getFilesKeyByUserIDAndHash,
-    judgeFileEncryptedOrNot
 }
