@@ -83,7 +83,10 @@ async function addPublishRecord(s6, userid, fileid, departid){
         let uat = `${publishrecord[i].updated_at}`
         let dat = `${publishrecord[i].deleted_at}`
 
-        await insertPubData(id, file_id, user_id, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat)
+        let pubuserid = []
+        let abstract = []
+
+        await insertPubData(id, file_id, user_id, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat, pubuserid, abstract)
 
         //sendrecordid.push(file[i].id)
         

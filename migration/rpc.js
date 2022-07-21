@@ -25,8 +25,11 @@ const contract = {
     abi: JSON.parse(fs.readFileSync(`../src/rpc/sfm.abi`, 'utf-8')),
 }
 
-const insertUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt) {
+const insertUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey,backkey,valid) {
     const text = 'test of user'
+    if(pubkey===undefined)pubkey=""
+    if(backkey===undefined)backkey=""
+    if(valid===undefined)valid=""
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplaceuser(
@@ -52,10 +55,13 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
                     dat: dat,
                     roles: roles,
                     salt: salt,
+                    pubkey: pubkey,
+                    backkey: backkey,
+                    valid: valid
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
-                info('User插入成功', uuid, username)
+                info('User插入成功', useraccount)
                 resolve(res)
             }).catch((err) => {
                 reject('User插入失败 ' + err)
@@ -96,7 +102,8 @@ const insertDeptData = async function (id, fatherid, departlevel, departname, de
     })
 }
 
-const updateDeptData = async function (id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department) { 
+
+const updateDeptData = async function (id, fatherid, departlevel, departname, departdesc, departorder, orgid, cat, uat, dat, usersendfile, userviewfile, usersww, department) {
     const text = 'test of dept'
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -119,7 +126,7 @@ const updateDeptData = async function (id, fatherid, departlevel, departname, de
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
-                info('Dept更新成功',id, departname)
+                info('Dept更新成功', departname)
                 resolve(res)
             }).catch((err) => {
                 reject('Dept更新失败 ' + err)
@@ -128,8 +135,14 @@ const updateDeptData = async function (id, fatherid, departlevel, departname, de
     })
 }
 
-const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count) {
+const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count,filekey,iv) {
     const text = 'test of file'
+    if(filekey===undefined){
+        filekey=""
+    }
+    if(iv===undefined){
+        iv=""
+    }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacefile(
@@ -151,10 +164,12 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
                     filefrom: filefrom,
                     elements: elements,
                     count: count,
+                    filekey: filekey,
+                    iv: iv
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
-                info('File插入成功', filename)
+                info('File插入成功', filename, ipfshash)
                 resolve(res)
             }).catch((err) => {
                 reject('File插入失败 ' + err)
@@ -163,8 +178,14 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
     })
 }
 
-const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid) {
+const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv) {
     const text = 'test of Pub'
+    if(iv===undefined){
+        iv=""
+    }
+    if(filekey===undefined){
+        filekey=""
+    }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacesend(
@@ -188,6 +209,8 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
                     uat: uat,
                     dat: dat,
                     senddeptid: senddeptid,
+                    filekey: filekey,
+                    iv: iv
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -200,8 +223,9 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
     })
 }
 
-const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat) {
+const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat,pubuserid,abstract) {
     const text = 'test of Pub'
+    console.log(pubuserid,abstract)
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacepub(
@@ -225,6 +249,8 @@ const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid
                     cat: cat,
                     uat: uat,
                     dat: dat,
+                    pubuserid:pubuserid,
+                    abstract:abstract
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {

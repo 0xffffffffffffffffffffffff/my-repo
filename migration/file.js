@@ -54,8 +54,10 @@ async function addFile(s4, userid){
         
         let elements = ''
         let count = -1
+        let filekey = ''
+        let iv = ''
 
-        await insertFileData(id, cat, uat, dat, ipfshash, user_id, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count)
+        await insertFileData(id, cat, uat, dat, ipfshash, user_id, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count, filekey, iv)
 
         fileid.push(file[i].id)
         

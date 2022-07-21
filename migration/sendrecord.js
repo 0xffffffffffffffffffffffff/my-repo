@@ -91,10 +91,13 @@ async function addSendRecord(s5, userid, fileid, departid){
         let sql = `select department_id from user where id = '${sendrecord[i].user_id}'`
         let deptid = await runSQL(sql)
         let senddeptid = await findDepartID(deptid[0].department_id,departid)
+
+        let filekey = ''
+        let pubkey = ''
         
         
 
-        await insertSendData(id, file_id, user_id, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid)
+        await insertSendData(id, file_id, user_id, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid, filekey, pubkey)
 
         //sendrecordid.push(file[i].id)
         
