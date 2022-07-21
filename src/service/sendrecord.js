@@ -34,9 +34,16 @@ const addFileSendRecord = async function (userid, fileList, receivers, sendRecor
             fileapproval = '1'
             status = '1'
         }
-        for (let j = 0; j < receivers.length; j++) {
-            let time = await util.getTimeInfo()
-            await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,sendRecordKey[i][j],"")//rpc调用创建记录
+        if(sendRecordKey[i].length==0){ //无需加密的文件没有对应的recordkey
+            for (let j = 0; j < receivers.length; j++) {
+                let time = await util.getTimeInfo()
+                await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did)//rpc调用创建记录，无秘钥信息
+            }
+        }else{
+            for (let j = 0; j < receivers.length; j++) {
+                let time = await util.getTimeInfo()
+                await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,sendRecordKey[i][j],"")//rpc调用创建记录
+            }
         }
     }
     return "添加发送记录成功"
