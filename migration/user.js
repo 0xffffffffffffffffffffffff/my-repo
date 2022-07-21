@@ -50,8 +50,11 @@ async function addAdmin(admin, departid){
         let dat = `${admin[i].deleted_at}`
         let roles = ''
         let salt = ''
+        let pubkey = ''
+        let backkey = ''
+        let valid = ''
 
-        await insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
+        await insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey, backkey, valid)
 
         userid.push(admin[i].id)
     }
@@ -86,8 +89,11 @@ async function addOrdinaryUser(user, departid){
         let dat = `${user[i].deleted_at}`
         let roles = ''
         let salt = ''
+        let pubkey = ''
+        let backkey = ''
+        let valid = ''
 
-        await insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt)
+        await insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey, backkey, valid)
 
         userid.push(user[i].id)
     }
@@ -97,7 +103,7 @@ async function addOrdinaryUser(user, departid){
 async function addUser(s2, s3, departid){
     let user = await runSQL(s2)
     let admin = await runSQL(s3)
-    //先添加三员,因为三员id必须是1，2，3
+    //先添加三员,因为三员id必须是0,1,2
     await addAdmin(admin, departid)
     //添加普通用户
     await addOrdinaryUser(user, departid)
