@@ -4,10 +4,10 @@ const fs = require('fs')
 const { info, error } = require('../util/log4js')
 // fibos信息
 const testInfo = {
-    chainId: '68cee14f598d88d340b50940b6ddfba28c444b46cd5f33201ace82c78896793a',
-    keyProvider: '5JEFkqRWBsNhnmwijHdi4FTnAUgbnPy3Acfo81tkFTcinJQCqv1',
+    chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',
+    keyProvider: '5KQwrPbwdL6PhXujxW37FSSQZ1JiwsST4cqQzDeyXtP79zkvFD3',
     //httpEndpoint: 'http://192.168.57.128:8000',
-    httpEndpoint: 'http://127.0.0.1:8801',
+    httpEndpoint: 'http://127.0.0.1:8888',
 }
 
 // 创建 fibos rpc
@@ -778,13 +778,19 @@ const main = async function (params) {
     try {
         const block1 = await rpc.getBlock(1)
         info('rpc 连接成功')
-        //try {
-        //    const contract = await getContract('testnetbppa1')
-        //    info(`${contract.account_name} 合约已部署`)
-        //} catch (e) {
+        try {
+            const contract = await getContract('testnetbppa1')
+            if(contract.wasm==""){
+                await init()
+            }
+            else{
+                info(`${contract.account_name} 合约已部署`)
+                //console.log(contract)
+            } 
+        } catch (e) {
             info('rpc 初始化...')
             await init()
-        //}
+        }
     } catch (e) {
         error('rpc 连接失败', e)
     }
