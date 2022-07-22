@@ -6,6 +6,9 @@ const {
     runSQL
 } = require('./readmysql')
 
+const bcrypt = require('bcryptjs')
+
+
 let userid = []
 
 async function findDepartID(user,i,departid) {
@@ -33,7 +36,10 @@ async function addAdmin(admin, departid){
         let uuid = i //todo
         let username = admin[i].user_name
         let useraccount = admin[i].user_account
-        let userpassword = admin[i].user_password
+        //let userpassword = admin[i].user_password
+        let userpassword = '1234567890'
+        let salt = bcrypt.genSaltSync(10)
+        let password = bcrypt.hashSync(userpassword, salt)
         let departmentid = await findDepartID(admin,i,departid)
         let usertype = admin[i].user_type
         let userstatus = admin[i].user_status
@@ -48,13 +54,15 @@ async function addAdmin(admin, departid){
         let cat = `${admin[i].created_at}`
         let uat = `${admin[i].updated_at}`
         let dat = `${admin[i].deleted_at}`
-        let roles = ''
-        let salt = ''
+        if (dat == 'NULL'){
+            dat == ''
+        }
+        let roles = `${admin[i].user_account}`
         let pubkey = ''
         let backkey = ''
         let valid = ''
 
-        await insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey, backkey, valid)
+        await insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey, backkey, valid)
 
         userid.push(admin[i].id)
     }
@@ -72,7 +80,10 @@ async function addOrdinaryUser(user, departid){
         let uuid = i //todo
         let username = user[i].user_name
         let useraccount = user[i].user_account
-        let userpassword = user[i].user_password
+        //let userpassword = user[i].user_password
+        let userpassword = '1234567890'
+        let salt = bcrypt.genSaltSync(10)
+        let password = bcrypt.hashSync(userpassword, salt)
         let departmentid = await findDepartID(user,i,departid)
         let usertype = user[i].user_type
         let userstatus = user[i].user_status
@@ -87,13 +98,15 @@ async function addOrdinaryUser(user, departid){
         let cat = `${user[i].created_at}`
         let uat = `${user[i].updated_at}`
         let dat = `${user[i].deleted_at}`
-        let roles = ''
-        let salt = ''
+        if (dat == 'NULL'){
+            dat == ''
+        }
+        let roles = 'user'
         let pubkey = ''
         let backkey = ''
         let valid = ''
 
-        await insertUserData(id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey, backkey, valid)
+        await insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey, backkey, valid)
 
         userid.push(user[i].id)
     }
