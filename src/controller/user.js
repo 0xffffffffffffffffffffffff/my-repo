@@ -111,7 +111,7 @@ const userLogin = async function (ctx) {
     const u = await getUserByAccount(useraccount)
     if (u == null) {
         ctx.body = {
-            message: '用户账号密码错误',
+            message: '用户账号不存在',
             statusCode: 400,
         }
         return
