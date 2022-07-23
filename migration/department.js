@@ -25,8 +25,9 @@ async function addDepart1(depart){
             let fatherid = -1
 
 
-            //let fatherid = depart[i].father_id //todo
-            let departlevel = depart[i].depart_level
+            //departlevel与原golang项目无关
+            //1级部门departlevel为1, 2级部门departlevel为2,以此类推
+            let departlevel = 1
             let departname = depart[i].depart_name
             let departdesc = depart[i].depart_desc
             let departorder = depart[i].depart_order
@@ -34,6 +35,9 @@ async function addDepart1(depart){
             let cat = `${depart[i].created_at}`
             let uat = `${depart[i].updated_at}`
             let dat = `${depart[i].deleted_at}`
+            if (dat == 'NULL'||dat == 'null'){
+                dat = ''
+            }
             let usersendfile = depart[i].user_send_file
             let userviewfile = depart[i].user_view_file
             let usersww = ''
@@ -52,6 +56,7 @@ async function addDepart1(depart){
 
 }
 
+
 async function addDepart2(depart){
     //非一级部门信息上链 (除fatherid均上链)
     for (let i = 0; i < depart.length; i++) {
@@ -60,12 +65,18 @@ async function addDepart2(depart){
             //id链上自增
             let id = 0 //todo
 
-            //随便定义fatherid
+            //先随便定义fatherid,生成数据后再更新fatherid
             let fatherid = -2
-
-
-            //let fatherid = depart[i].father_id //todo
-            let departlevel = depart[i].depart_level
+            //项目中最多存在3级部门,判断mysql中的fatherid是否为1级部门
+            //如果是，则departlevel为2，否则为3
+            let oldfatherid = depart[i].father_id
+            let departlevel
+            if (oldfatherid == '1'){
+                departlevel = 2
+            }else{
+                departlevel = 3
+            }
+           
             let departname = depart[i].depart_name
             let departdesc = depart[i].depart_desc
             let departorder = depart[i].depart_order
@@ -73,6 +84,9 @@ async function addDepart2(depart){
             let cat = `${depart[i].created_at}`
             let uat = `${depart[i].updated_at}`
             let dat = `${depart[i].deleted_at}`
+            if (dat == 'NULL'){
+                dat = ''
+            }
             let usersendfile = depart[i].user_send_file
             let userviewfile = depart[i].user_view_file
             let usersww = ''

@@ -82,6 +82,9 @@ async function addPublishRecord(s6, userid, fileid, departid){
         let cat = `${publishrecord[i].created_at}`
         let uat = `${publishrecord[i].updated_at}`
         let dat = `${publishrecord[i].deleted_at}`
+        if (dat == 'NULL'||dat == 'null'){
+            dat = ''
+        }
 
         let pubuserid = []
         let abstract = []

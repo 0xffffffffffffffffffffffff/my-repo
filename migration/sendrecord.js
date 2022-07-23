@@ -87,6 +87,9 @@ async function addSendRecord(s5, userid, fileid, departid){
         let cat = `${sendrecord[i].created_at}`
         let uat = `${sendrecord[i].updated_at}`
         let dat = `${sendrecord[i].deleted_at}`
+        if (dat == 'NULL'||dat == 'null'){
+            dat = ''
+        }
 
         let sql = `select department_id from user where id = '${sendrecord[i].user_id}'`
         let deptid = await runSQL(sql)
