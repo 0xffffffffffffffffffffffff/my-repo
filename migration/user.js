@@ -54,8 +54,8 @@ async function addAdmin(admin, departid){
         let cat = `${admin[i].created_at}`
         let uat = `${admin[i].updated_at}`
         let dat = `${admin[i].deleted_at}`
-        if (dat == 'NULL'){
-            dat == ''
+        if (dat == 'NULL'||dat == 'null'){
+            dat = ''
         }
         let roles = `${admin[i].user_account}`
         let pubkey = ''
@@ -99,7 +99,7 @@ async function addOrdinaryUser(user, departid){
         let uat = `${user[i].updated_at}`
         let dat = `${user[i].deleted_at}`
         if (dat == 'NULL'){
-            dat == ''
+            dat = ''
         }
         let roles = 'user'
         let pubkey = ''

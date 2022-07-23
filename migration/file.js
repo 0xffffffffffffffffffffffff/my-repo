@@ -35,6 +35,9 @@ async function addFile(s4, userid){
         let cat = `${file[i].created_at}`
         let uat = `${file[i].updated_at}`
         let dat = `${file[i].deleted_at}`
+        if (dat == 'NULL'||dat == 'null'){
+            dat = ''
+        }
         let ipfshash = file[i].ip_fs_hash
         let user_id = await findUserID(file,i,userid)
         let filename = file[i].file_name
