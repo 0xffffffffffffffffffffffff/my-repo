@@ -1,5 +1,5 @@
 //该文件用于数据库迁移
-//将myql里的数据迁移至链上
+//将myql里的数据迁移至链上(除syslog表)
 //运行方式: node migration.js
 
 const {
