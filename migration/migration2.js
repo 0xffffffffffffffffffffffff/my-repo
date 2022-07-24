@@ -45,9 +45,9 @@ async function main(){
         let act = syslog[i].action
         let description = syslog[i].description
         let result = syslog[i].result
-        let cat = syslog[i].created_at
-        let uat = syslog[i].updated_at
-        let dat = syslog[i].deleted_at
+        let cat = `${syslog[i].created_at}`
+        let uat = `${syslog[i].updated_at}`
+        let dat = `${syslog[i].deleted_at}`
         if (dat == 'NULL'||dat == 'null'){
             dat = ''
         }
@@ -55,9 +55,14 @@ async function main(){
 
         await insertLogData(id, useraccount, username, loginip, acttime, act, description, result, cat, uat, dat)
 
+
     }
+
+    //终止数据库连接
+    await connectionEnd()
     
 }
 
 
 main()
+
