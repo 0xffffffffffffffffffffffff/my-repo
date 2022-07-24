@@ -51,13 +51,13 @@ async function main(){
     
     //部门数据迁移
     let departid = await addDepartment(s1)
-    console.log('部门id数组',departid)
+    //console.log('部门id数组',departid)
     //用户数据迁移
     let userid = await addUser(s2, s3, departid)
-    console.log('用户id数组',userid)
+    //console.log('用户id数组',userid)
     //文件数据迁移
     let fileid = await addFile(s4, userid)
-    console.log('文件id数组', fileid)
+    //console.log('文件id数组', fileid)
     //发送记录迁移
     await addSendRecord(s5, userid, fileid, departid)
     //发布记录迁移

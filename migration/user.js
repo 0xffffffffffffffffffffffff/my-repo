@@ -31,8 +31,7 @@ async function aesDecrypt(data) {
     var wordArray = CryptoJS.enc.Hex.parse(data)
     //WordArray对象 转 Base64字符串
     var ciphertext = CryptoJS.enc.Base64.stringify(wordArray)
-    console.log(ciphertext)
-        
+      
     let key = 'ba372f02c3921f7d7a3d5f06419b3f2dba372f02c3921f7d7a3d5f06419b3f2d'
     let iv = 'ba372f02c3921f7d7a3d5f06419b3f2d'
     key = CryptoJS.enc.Hex.parse(key)
@@ -61,7 +60,7 @@ async function addAdmin(admin, departid){
         let username = admin[i].user_name
         let useraccount = admin[i].user_account
         //let userpassword = admin[i].user_password
-        let userpassword = aesDecrypt(admin[i].user_password)
+        let userpassword = await aesDecrypt(admin[i].user_password)
         let salt = bcrypt.genSaltSync(10)
         let password = bcrypt.hashSync(userpassword, salt)
         let departmentid = await findDepartID(admin,i,departid)
