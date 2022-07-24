@@ -320,6 +320,35 @@ const insertCasbData = async function (ptype, v0, v1, v2, v3, v4, v5) {
     })
 }
 
+const insertLogData = async function (id, useraccount, username, loginip, acttime, act, description, result, cat, uat, dat) {
+    return new Promise((resolve, reject) => {
+        rpc.contract(contract.name).then((ctx) => {
+            ctx.emplacewelog(
+                {
+                    id: id,
+                    useraccount: useraccount,
+                    username: username,
+                    loginip: loginip,
+                    acttime: acttime,
+                    act: act,
+                    description: description,
+                    result: result,
+                    cat: cat,
+                    uat: uat,
+                    dat: dat,
+                },
+                { authorization: [contract.sender] },
+            ).then((res) => {
+                info('welog插入成功', useraccount, act, result)
+                resolve(res)
+            }).catch((err) => {
+                reject('welog插入失败 ' + err)
+            })
+        })
+    })
+
+}
+
 module.exports = {
     insertUserData,
     insertDeptData,
@@ -328,5 +357,6 @@ module.exports = {
     insertSendData,
     insertPubData,
     insertConfigData,
-    insertCasbData
+    insertCasbData,
+    insertLogData
 }
