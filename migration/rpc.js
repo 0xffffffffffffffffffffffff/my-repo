@@ -225,7 +225,7 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
 
 const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat,pubuserid,abstract) {
     const text = 'test of Pub'
-    console.log(pubuserid,abstract)
+    //console.log(pubuserid,abstract)
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacepub(
