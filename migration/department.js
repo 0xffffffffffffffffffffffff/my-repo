@@ -84,7 +84,7 @@ async function addDepart2(depart){
             let cat = `${depart[i].created_at}`
             let uat = `${depart[i].updated_at}`
             let dat = `${depart[i].deleted_at}`
-            if (dat == 'NULL'){
+            if (dat == 'NULL'||dat == 'null'){
                 dat = ''
             }
             let usersendfile = depart[i].user_send_file

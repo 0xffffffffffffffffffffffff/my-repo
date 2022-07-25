@@ -1,3 +1,5 @@
+var CryptoJS = require("crypto-js");
+
 const {
     insertUserData,
 } = require('./rpc')
@@ -121,7 +123,7 @@ async function addOrdinaryUser(user, departid){
         let cat = `${user[i].created_at}`
         let uat = `${user[i].updated_at}`
         let dat = `${user[i].deleted_at}`
-        if (dat == 'NULL'){
+        if (dat == 'NULL'||dat == 'null'){
             dat = ''
         }
         let roles = 'user'
