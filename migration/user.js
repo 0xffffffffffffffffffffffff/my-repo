@@ -51,6 +51,7 @@ async function aesDecrypt(data) {
 
 }
 
+//先迁移三员数据
 async function addAdmin(admin, departid){
     //let user = await runSQL(s2)
 
@@ -61,12 +62,16 @@ async function addAdmin(admin, departid){
         let uuid = i //todo
         let username = admin[i].user_name
         let useraccount = admin[i].user_account
-        //let userpassword = admin[i].user_password
         let userpassword = await aesDecrypt(admin[i].user_password)
         let salt = bcrypt.genSaltSync(10)
         let password = bcrypt.hashSync(userpassword, salt)
-        let departmentid = await findDepartID(admin,i,departid)
+        //let departmentid = await findDepartID(admin,i,departid)
+        //三员没有部门id
+        let departmentid = -1       
         let usertype = admin[i].user_type
+        if (usertype = '领导,管理员'){
+            usertype = '管理员,领导'
+        }
         let userstatus = admin[i].user_status
         let userconfidentiality = admin[i].user_confidentiality
         let publishlevel = admin[i].publish_level
