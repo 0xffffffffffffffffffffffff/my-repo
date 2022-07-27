@@ -666,6 +666,20 @@ const getUserKeyByDepartmentID = async function (id) {
     return result
 }
 
+const judgeAdmin = async function (useraccount) {
+    const { Op } = Sequelize
+    const result = await User.findAll({
+        where: {
+            useraccount: useraccount,
+            usertype:{[Op.like]: '%' +"管理员" + '%'}
+        }
+    })
+    if (result == null) {
+        return false
+    }else{
+        return true
+    }
+}
 module.exports = {
     getUsernameByAccount,
     getUserIdByAccount,
@@ -702,5 +716,6 @@ module.exports = {
     checkUserSpace,
     reduceUserSpace,
     recoverUserSpace,
-    getUserKeyByDepartmentID
+    getUserKeyByDepartmentID,
+    judgeAdmin
 }

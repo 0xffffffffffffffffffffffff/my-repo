@@ -622,11 +622,12 @@ const checkPublishPermission = async function (ctx) {
     const { departmentid } = ctx.request.query
 
     const result = await getPublishPermission(useraccount, departmentid)
+    const isadmin = await judgeAdmin(useraccount)
     const config = getYamlConfig()
 
     let depname = await getDepartmentNameByDepartmentId(departmentid)
     let description = 'get department publishpermission:' + depname //日志具体描述
-    if (result === 0) {
+    if (result === 0 || !isadmin) {
         if (config.log.needLog && config.log.userPublish) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'getPublishPermission', description, 'fail')
         }
