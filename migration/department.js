@@ -24,14 +24,11 @@ async function addDepart1(depart){
             //1级部门fatherid为-1
             let fatherid = -1
 
-
-            //departlevel与原golang项目无关
-            //1级部门departlevel为1, 2级部门departlevel为2,以此类推
-            let departlevel = 1
+            let departlevel = depart[i].depart_level
             let departname = depart[i].depart_name
             let departdesc = depart[i].depart_desc
             let departorder = depart[i].depart_order
-            let orgid = depart[i].org_id //todo
+            let orgid = depart[i].org_id //org_id字段，是无用字段
             let cat = `${depart[i].created_at}`
             let uat = `${depart[i].updated_at}`
             let dat = `${depart[i].deleted_at}`
@@ -40,8 +37,8 @@ async function addDepart1(depart){
             }
             let usersendfile = depart[i].user_send_file
             let userviewfile = depart[i].user_view_file
-            let usersww = ''
-            let department = ''
+            let usersww = '' //无用字段
+            let department = ''  //无用字段
 
 
             
@@ -67,15 +64,7 @@ async function addDepart2(depart){
 
             //先随便定义fatherid,生成数据后再更新fatherid
             let fatherid = -2
-            //项目中最多存在3级部门,判断mysql中的fatherid是否为1级部门
-            //如果是，则departlevel为2，否则为3
-            let oldfatherid = depart[i].father_id
-            let departlevel
-            if (oldfatherid == '1'){
-                departlevel = 2
-            }else{
-                departlevel = 3
-            }
+            let departlevel = depart[i].depart_level
            
             let departname = depart[i].depart_name
             let departdesc = depart[i].depart_desc

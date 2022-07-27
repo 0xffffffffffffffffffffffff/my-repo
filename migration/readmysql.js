@@ -2,9 +2,9 @@ var mysql = require('mysql');
 
 // 1. 创建连接
 var connection = mysql.createConnection({
-    host: '192.168.101.16',
+    host: '127.0.0.1',
     user: 'root',//连接数据库账号
-    password: '123',//连接数据库密码
+    password: 'you@xuan123.',//连接数据库密码
     port: '3306',//端口
     database: 'sfm' // 数据名称
 });
