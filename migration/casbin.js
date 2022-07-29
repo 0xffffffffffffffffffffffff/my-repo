@@ -23,11 +23,11 @@ async function addCabinRule(s8){
             v1 = '/sfm/user/filesend'
             v2 = 'POST'
 
-        }else if(path = '/sfm/file/upload2'){
+        }else if(path == '/sfm/file/upload2'){
             v1 = '/sfm/user/filepublish'
             v2 = 'POST'
 
-        }else if(path = '/sfm/file/download'){
+        }else if(path == '/sfm/file/download'){
             v1 = '/sfm/user/downloadfile'
             v2 = 'GET'
 

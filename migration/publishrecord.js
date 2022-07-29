@@ -53,6 +53,11 @@ async function addPublishRecord(s6, userid, fileid, departid){
     let cnt =0 
     
     for (let i=0; i < publishrecord.length; i++){
+
+        //如果发送记录表的file_id,publish_department_id,user_id字段为空，则不迁移这条数据
+        if (publishrecord[i].file_id == ''||publishrecord[i].publish_department_id == ''||publishrecord[i].user_id == ''){
+            continue
+        }
         
         //id链上自增，可以随便赋值
         //id不能赋固定值,如果两条靠近的数据一摸一样会报重复交易的错误

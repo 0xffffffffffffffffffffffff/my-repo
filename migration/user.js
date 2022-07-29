@@ -104,6 +104,10 @@ async function addOrdinaryUser(user, departid){
     //let user = await runSQL(s2)
 
     for (let i=0; i < user.length; i++){
+        //如果用户表里的部门id字段为空，则不迁移这条数据
+        if (user[i].department_id == ''){
+            continue
+        }
 
         //id可能要重新生成
         let id = -1 //todo

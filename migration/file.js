@@ -27,7 +27,10 @@ async function addFile(s4, userid){
     let file = await runSQL(s4)
     let cnt = 0
     for (let i=0; i < file.length; i++){
-        
+        //如果文件表里的user_id字段为空，则不迁移这条数据
+        if (file[i].user_id == ''){
+            continue
+        }
         let id = cnt++
         if(cnt == 10000){
             cnt = 0 
