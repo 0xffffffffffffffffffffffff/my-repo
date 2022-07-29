@@ -64,6 +64,11 @@ async function addSendRecord(s5, userid, fileid, departid){
     let cnt =0 
     
     for (let i=0; i < sendrecord.length; i++){
+        //如果发送记录表的file_id,receiver_account,user_id字段为空，则不迁移这条数据
+        if (sendrecord[i].file_id == ''||sendrecord[i].receiver_account == ''||sendrecord[i].user_id == ''){
+            continue
+        }
+        
         
         //id链上自增,随便赋值
         let id = cnt++
