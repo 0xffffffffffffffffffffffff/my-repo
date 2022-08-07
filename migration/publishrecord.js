@@ -48,16 +48,39 @@ async function findDepartID(department_id,departid) {
 
 }
 
+async function getStatusAndFileapproval(oldstatus,fileapproval) {
+    let status = ''
+    let  file_approval = ''
+
+    if(oldstatus == '已发送'){
+        status = '0'
+        file_approval = '0'
+    }else if(oldstatus == '等待审核'){
+        status = '1'
+        file_approval = '1'
+    }else if(oldstatus == '已过期'|| status == '审核未通过'){
+        status = '3'
+        file_approval = '1'
+    }else{
+        status = oldstatus
+        file_approval = fileapproval
+    }
+
+    return [status,file_approval]
+
+
+}
+
 async function addPublishRecord(s6, userid, fileid, departid){
     let publishrecord = await runSQL(s6)
     let cnt =0 
     
     for (let i=0; i < publishrecord.length; i++){
 
-        //如果发送记录表的file_id,publish_department_id,user_id字段为空，则不迁移这条数据
-        if (publishrecord[i].file_id == ''||publishrecord[i].publish_department_id == ''||publishrecord[i].user_id == ''){
-            continue
-        }
+        // //如果发送记录表的file_id,publish_department_id,user_id字段为空，则不迁移这条数据
+        // if (publishrecord[i].file_id == ''||publishrecord[i].publish_department_id == ''||publishrecord[i].user_id == ''){
+        //     continue
+        // }
         
         //id链上自增，可以随便赋值
         //id不能赋固定值,如果两条靠近的数据一摸一样会报重复交易的错误
@@ -72,14 +95,17 @@ async function addPublishRecord(s6, userid, fileid, departid){
         let pubdeptid = `${pub_dep_tid}`
         let validtime = publishrecord[i].validity_period
         let enddate = publishrecord[i].end_date
-        let status = publishrecord[i].status
+        let arr = await getStatusAndFileapproval(sendrecord[i].status,sendrecord[i].file_approval)
+        let status = arr[0]
+        let fileapproval = arr[1]
+        //let status = publishrecord[i].status
+        //let fileapproval = publishrecord[i].file_approval
         let detail = publishrecord[i].detail
         let approveresult = publishrecord[i].approve_result
         let comments = publishrecord[i].comments
         let approvehis = publishrecord[i].approve_his
         let approver = publishrecord[i].approver
-        let subapprover = publishrecord[i].sub_approver
-        let fileapproval = publishrecord[i].file_approval
+        let subapprover = publishrecord[i].sub_approver  
         let maxclass = publishrecord[i].max_classification 
         if (maxclass == null){
             maxclass = ''
