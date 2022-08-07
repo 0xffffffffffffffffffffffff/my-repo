@@ -59,15 +59,82 @@ async function findDepartID(department_id,departid) {
 
 }
 
+async function getStatusAndFileapproval(oldstatus,fileapproval) {
+    let status = ''
+    let  file_approval = ''
+
+    if(oldstatus == '已发送'){
+        status = '0'
+        file_approval = '0'
+    }else if(oldstatus == '等待审核'){
+        status = '1'
+        file_approval = '1'
+    }else if(oldstatus == '已过期'|| status == '审核未通过'){
+        status = '3'
+        file_approval = '1'
+    }else{
+        status = oldstatus
+        file_approval = fileapproval
+    }
+
+    return [status,file_approval]
+
+
+}
+
+async function insertData(sendrecord,account,fileid,userid,deptid) {
+    
+
+    var array = account.split(";")
+    for(let j = 0;j <= array.length;j++){
+        let id = cnt++
+        if(cnt == 10000){
+            cnt = 0 
+        }
+        let file_id = fileid
+        let user_id = userid
+        let senddate = sendrecord.send_date
+        let validtime = sendrecord.validity_period
+        let enddate = sendrecord.end_date
+        let receiver = array[j]
+        let arr = await getStatusAndFileapproval(sendrecord.status,sendrecord.file_approval)
+        let status = arr[0]
+        let fileapproval = arr[1]
+        //let status = sendrecord[i].status
+        //let fileapproval = sendrecord[i].file_approval    
+        let detail = sendrecord.detail
+        let approvehis = sendrecord.approve_his
+        let comments = sendrecord.comments
+        let approver = sendrecord.approver
+        let subapprover = sendrecord.sub_approver        
+        let maxclass = sendrecord.max_classification 
+        let cat = `${sendrecord.created_at}`
+        let uat = `${sendrecord.updated_at}`
+        let dat = `${sendrecord.deleted_at}`
+        if (dat == 'NULL'||dat == 'null'){
+            dat = ''
+        }
+       
+        let senddeptid = deptid
+
+        let filekey = ''
+        let pubkey = ''
+        await insertSendData(id, file_id, user_id, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid, filekey, pubkey)
+
+    }
+
+
+}
+
 async function addSendRecord(s5, userid, fileid, departid){
     let sendrecord = await runSQL(s5)
     let cnt =0 
     
     for (let i=0; i < sendrecord.length; i++){
-        //如果发送记录表的file_id,receiver_account,user_id字段为空，则不迁移这条数据
-        if (sendrecord[i].file_id == ''||sendrecord[i].receiver_account == ''||sendrecord[i].user_id == ''){
-            continue
-        }
+        // //如果发送记录表的file_id,receiver_account,user_id字段为空，则不迁移这条数据
+        // if (sendrecord[i].file_id == ''||sendrecord[i].receiver_account == ''||sendrecord[i].user_id == ''){
+        //     continue
+        // }
         
         
         //id链上自增,随便赋值
@@ -80,14 +147,17 @@ async function addSendRecord(s5, userid, fileid, departid){
         let senddate = sendrecord[i].send_date
         let validtime = sendrecord[i].validity_period
         let enddate = sendrecord[i].end_date
-        let receiver = sendrecord[i].receiver_account
-        let status = sendrecord[i].status
+        
+        let arr = await getStatusAndFileapproval(sendrecord[i].status,sendrecord[i].file_approval)
+        let status = arr[0]
+        let fileapproval = arr[1]
+        //let status = sendrecord[i].status
+        //let fileapproval = sendrecord[i].file_approval    
         let detail = sendrecord[i].detail
         let approvehis = sendrecord[i].approve_his
         let comments = sendrecord[i].comments
         let approver = sendrecord[i].approver
-        let subapprover = sendrecord[i].sub_approver
-        let fileapproval = sendrecord[i].file_approval
+        let subapprover = sendrecord[i].sub_approver        
         let maxclass = sendrecord[i].max_classification 
         let cat = `${sendrecord[i].created_at}`
         let uat = `${sendrecord[i].updated_at}`
@@ -102,8 +172,13 @@ async function addSendRecord(s5, userid, fileid, departid){
 
         let filekey = ''
         let pubkey = ''
-        
-        
+        let receiver = sendrecord[i].receiver_account
+        // if(receiver.indexOf(';')==-1){
+        //     await insertData(sendrecord[i],receiver,file_id,user_id,senddeptid)
+        //     continue
+        // }
+
+               
 
         await insertSendData(id, file_id, user_id, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid, filekey, pubkey)
 

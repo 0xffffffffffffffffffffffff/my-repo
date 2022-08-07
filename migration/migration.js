@@ -39,6 +39,7 @@ const {
 //查询数据库的语句
 let s1 = 'select * from department'
 let s2 = `select * from user where user_account != 'sysadmin'and user_account != 'secadmin' and user_account != 'auditor'`
+//let s2 = = `select * from user where user_account != 'sysadmin'and user_account != 'secadmin' and user_account != 'auditor' and department_id != ''`
 let s3 = `select * from user where user_account = 'sysadmin' or user_account = 'secadmin' or user_account = 'auditor'`
 let s4 = 'select * from file'
 let s5 = 'select * from send_record'
