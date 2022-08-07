@@ -52,7 +52,7 @@ async function getStatusAndFileapproval(oldstatus,fileapproval) {
     let status = ''
     let  file_approval = ''
 
-    if(oldstatus == '已发送'){
+    if(oldstatus == '已发布'){
         status = '0'
         file_approval = '0'
     }else if(oldstatus == '等待审核'){
@@ -95,7 +95,7 @@ async function addPublishRecord(s6, userid, fileid, departid){
         let pubdeptid = `${pub_dep_tid}`
         let validtime = publishrecord[i].validity_period
         let enddate = publishrecord[i].end_date
-        let arr = await getStatusAndFileapproval(sendrecord[i].status,sendrecord[i].file_approval)
+        let arr = await getStatusAndFileapproval(publishrecord[i].status,publishrecord[i].file_approval)
         let status = arr[0]
         let fileapproval = arr[1]
         //let status = publishrecord[i].status
