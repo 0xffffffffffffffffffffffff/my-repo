@@ -9,7 +9,8 @@
     "lint:fix": "eslint --fix src",
     "start": "node src/index.js",
     "tracker": "cd db/ && fibos ../tracker/index.js",
-    "tracker:clear": "rm -rf logs/ && cd db/ && rm -rf data/ SFM.db* "
+    "tracker:clear": "rm -rf logs/ && cd db/ && rm -rf data/ SFM.db* ",
+    "network": "node src/index.js & cd db/ && fibos ../tracker/index.js"
   },
   "license": "ISC",
   "dependencies": {
