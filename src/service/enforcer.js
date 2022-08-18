@@ -22,6 +22,7 @@ class Enforcer {
     }
     async getEnforcer() {
         this.enforcer = await this.setAdapter()
+        this.enforcer.loadPolicy()
         return this.enforcer
     }
 }

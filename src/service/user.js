@@ -395,9 +395,11 @@ const updateUserSpace = async function (useraccount, usertotalspace) {
 }
 
 const checkUserSpace = async function (useraccount, fileSize) {
+    fileSize = Number(fileSize)
     let user = await User.findOne({ where: { useraccount } })
-    let userSpace = user.userspace
-    let userTotalspace = user.usertotalspace
+    let userSpace = Number(user.userspace) 
+    let userTotalspace = Number(user.usertotalspace)
+    console.log('检查用户空间', useraccount, fileSize, userSpace, userTotalspace)
     if (userTotalspace < fileSize + userSpace) {
         return false
     }
@@ -406,14 +408,15 @@ const checkUserSpace = async function (useraccount, fileSize) {
 
 const reduceUserSpace = async function (useraccount, fileSize) {
     let user = await User.findOne({ where: { useraccount } })
-    let newUserSpace = user.userspace - fileSize
+    let newUserSpace = Number(user.userspace) - Number(fileSize)
     await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", newUserSpace, -1, -1, "", "", "", "", "", "","")
     return true
 }
 
 const recoverUserSpace = async function (useraccount, fileSize) {
     let user = await User.findOne({ where: { useraccount } })
-    let newUserSpace = user.userspace + fileSize
+    let newUserSpace = Number(user.userspace) + Number(fileSize)
+    console.log('恢复空间', useraccount, fileSize, user.userspace, newUserSpace)
     await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", newUserSpace, -1, -1, "", "", "", "", "", "","")
     return true
 }

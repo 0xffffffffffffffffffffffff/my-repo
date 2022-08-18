@@ -94,7 +94,7 @@ const getWaitPublishFileList = async function (userid, index, size, filename) {
         include: [{
             model: File,
             required: true,
-            attributes: ['filename', 'size', 'classification'],
+            attributes: ['filename', 'size', 'classification', 'filekey'],
             where: filewhere
         }, {
             model: Department,
@@ -135,7 +135,7 @@ const getPublishFileList = async function (userid, index, size, filename) {
         include: [{
             model: File,
             required: true,
-            attributes: ['filename', 'size', 'classification'],
+            attributes: ['filename', 'size', 'classification', 'filekey'],
             where: filewhere
         }, {
             model: Department,
@@ -177,7 +177,7 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
         include: [{
             model: File,
             required: true,
-            attributes: ['filename', 'size', 'classification'],
+            attributes: ['filename', 'size', 'classification', 'filekey'],
             'where': filewhere
         }, {
             model: Department,
@@ -225,7 +225,7 @@ const getRecePublishFileList = async function (useraccount, index, size, filenam
         include: [{
             model: File,
             required: true,
-            attributes: ['filename', 'size', 'classification'],
+            attributes: ['filename', 'size', 'classification', 'filekey'],
             where: filewhere
         }, {
             model: Department,
@@ -271,7 +271,7 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, fil
         include: [{
             model: File,
             required: true,
-            attributes: ['filename', 'size', 'classification'],
+            attributes: ['filename', 'size', 'classification', 'filekey'],
             where: filewhere
         }, {
             model: Department,
