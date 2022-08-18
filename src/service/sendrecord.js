@@ -192,7 +192,7 @@ const getApprovalSendFilelist = async function (useraccount, index, size, query,
             {
                 model: File,
                 required: true,
-                attributes: ['filename', 'size', 'classification'],
+                attributes: ['filename', 'size', 'classification', 'filekey'],
                 where: filewhere
             },
             {

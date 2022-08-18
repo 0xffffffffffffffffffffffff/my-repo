@@ -36,7 +36,8 @@ const {
     reduceUserSpace,
     recoverUserSpace,
     getUserKeyByDepartmentID,
-    updateUserPassword
+    updateUserPassword,
+    judgeAdmin
 } = require('../service/user')
 
 const {
@@ -467,7 +468,7 @@ const fileList = async function (ctx) {
 }
 
 const deleteMySpaceFile = async function (ctx) {
-    const { userid } = ctx.state
+    const { useraccount, userid } = ctx.state
     const { fileid } = ctx.request.query
     let fileSize = await getFileSizeByFileid(fileid)
     let user = await getUserByID(userid)
