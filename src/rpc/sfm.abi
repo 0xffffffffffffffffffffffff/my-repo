@@ -214,6 +214,35 @@
             ]
         },
         {
+            "name": "sendandmap",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name": "fileid","type": "int64"},
+                {"name":"userid","type":"int64"},
+                {"name":"senddate","type":"string"},
+                {"name": "validtime","type": "string"},
+                {"name": "enddate","type": "string"},
+                {"name":"receiver","type":"string"},
+                {"name":"status","type":"string"},
+                {"name":"detail","type":"string"},
+                {"name":"approvehis","type":"string"},
+                {"name":"comments","type":"string"},
+                {"name":"approver","type":"string"},
+                {"name":"subapprover","type":"string"},
+                {"name":"fileapproval","type":"string"},
+                {"name":"maxclass","type":"string"},
+                {"name":"cat","type":"string"},
+                {"name":"uat","type":"string"},
+                {"name":"dat","type":"string"},
+                {"name":"senddeptid","type":"int64"},
+                {"name":"filekey","type":"string"},
+                {"name":"iv","type":"string"},
+                {"name":"approvers","type":"int64[]"},
+                {"name":"abstract","type":"string[]"}
+            ]
+        },
+        {
             "name": "welog_index",
             "base": "",
             "fields": [
@@ -319,6 +348,24 @@
             "fields": [
                 {"name": "id","type": "int64"},
                 {"name":"pubid","type":"int64"},
+                {"name":"userid","type":"int64"},
+                {"name":"abstract","type":"string"},
+                {"name": "iv","type": "string"}
+            ]
+        },
+        {
+            "name": "sendmap_index",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"}
+            ]
+        },
+        {
+            "name": "sendmap",
+            "base" : "",
+            "fields": [
+                {"name": "id","type": "int64"},
+                {"name":"sendid","type":"int64"},
                 {"name":"userid","type":"int64"},
                 {"name":"abstract","type":"string"},
                 {"name": "iv","type": "string"}
@@ -453,7 +500,7 @@
         },
         {
             "name": "emplacesend",
-            "type": "send",
+            "type": "sendandmap",
             "ricardian_contract": ""
         },
         {
@@ -565,6 +612,16 @@
             "name": "findpubmap",
             "type": "publishmap_index",
             "ricardian_contract": ""
+        },
+        {
+            "name": "emplacesdmap",
+            "type": "sendmap",
+            "ricardian_contract": ""
+        },
+        {
+            "name": "recvsendmap",
+            "type": "sendmap",
+            "ricardian_contract": ""
         }
     ],
     "tables": [
@@ -641,6 +698,13 @@
         {
             "name": "publishmaps",
             "type": "publishmap",
+            "index_type": "i64",
+            "key_names": ["id"],
+            "key_types": ["int64"]
+        },
+        {
+            "name": "sendmaps",
+            "type": "sendmap",
             "index_type": "i64",
             "key_names": ["id"],
             "key_types": ["int64"]
