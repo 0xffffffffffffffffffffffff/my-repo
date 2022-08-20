@@ -435,7 +435,7 @@ const updatePubData = async function (id, fileid, userid, publishdate, pubdeptid
     })
 }
 
-const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv) {
+const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv,approvers,abstract) {
     const text = 'test of Pub'
     if(iv===undefined){
         iv=""
@@ -443,6 +443,13 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
     if(filekey===undefined){
         filekey=""
     }
+    if(approvers===undefined){
+        approvers=""
+    }
+    if(abstract===undefined){
+        abstract=""
+    }
+    console.log(approvers,abstract)
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacesend(
@@ -467,7 +474,9 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
                     dat: dat,
                     senddeptid: senddeptid,
                     filekey: filekey,
-                    iv: iv
+                    iv: iv,
+                    approvers: approvers,
+                    abstract: abstract
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -812,20 +821,20 @@ const init = async function (params) {
 
 const initData = async function () {
     //await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
-    await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(4, "0000004", "zhangsan04", "0000004", "$2a$10$nO9WfVZiec5PXyOzA.66ceNWZsq9U3JeUWwkm5rpEMRzQTZaYT/gK", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 0, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(5, "0000005", "zhangsan05", "0000005", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 3, "系统管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "sysadmin", "salt1","")
-    await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 3, "安全保密管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "secadmin", "salt1","")
-    await insertUserData(6, "0000008", "auditor", "auditor", "$2a$10$ge60NVRXoK/VXsXsk8q48u3mLBuKIQSGFO1Q/fxYDxGe1z5Hy3f82", 3, "审计员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "auditor", "salt1","")
+    // await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
+    // await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
+    // await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
+    // await insertUserData(4, "0000004", "zhangsan04", "0000004", "$2a$10$nO9WfVZiec5PXyOzA.66ceNWZsq9U3JeUWwkm5rpEMRzQTZaYT/gK", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 0, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
+    // await insertUserData(5, "0000005", "zhangsan05", "0000005", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
+    // await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 3, "系统管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "sysadmin", "salt1","")
+    // await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 3, "安全保密管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "secadmin", "salt1","")
+    // await insertUserData(6, "0000008", "auditor", "auditor", "$2a$10$ge60NVRXoK/VXsXsk8q48u3mLBuKIQSGFO1Q/fxYDxGe1z5Hy3f82", 3, "审计员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "auditor", "salt1","")
     
-    await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users","department")
-    await insertDeptData(1, 0, 2, "submain", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
-    await insertDeptData(1, 0, 2, "submain1", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
-    await insertDeptData(2, 0, 2, "submain2", "node:ceshi", 3, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
-    //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department")
+    // await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users","department")
+    // await insertDeptData(1, 0, 2, "submain", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
+    // await insertDeptData(1, 0, 2, "submain1", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
+    // await insertDeptData(2, 0, 2, "submain2", "node:ceshi", 3, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
+    // //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department")
 
     var pubuserid=[]
     pubuserid.push(123)
@@ -834,21 +843,21 @@ const initData = async function () {
     abstract.push("2131")
     abstract.push("123123")
     await insertPubData(1,1,1,Date.now().toString(),1,"","","1","","","","","","","2","",Date.now().toString(),Date.now().toString(),"",pubuserid,abstract)
-    
+    await insertSendData(1,1,1,Date.now().toString(),"","",1,"status","","","","","","fileapproval",1,Date.now().toString(),Date.now().toString(),"",1,"","",pubuserid,abstract)
     //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
-    await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
+    // await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
 
-    await insertCasbData("p", "普通用户", "/sfm/user/*", "GET", "allow", "", 1)
-    await insertCasbData("p", "普通用户", "/sfm/user/*", "POST", "allow", "", 1)
-    await insertCasbData("p", "领导", "/sfm/user/*", "GET", "allow", "", 1)
-    await insertCasbData("p", "领导", "/sfm/user/*", "POST", "allow", "", 1)
-    await insertCasbData("p", "0000002", "/sfm/user/filesend", "POST", "deny", "", 1)
-    await insertCasbData("g", "0000001", "领导", "", "", "", 1)
-    await insertCasbData("g", "0000002", "普通用户", "", "", "", 1)
-    await insertCasbData("g", "0000003", "普通用户", "", "", "", 1)
-    await insertCasbData("g", "0000004", "普通用户", "", "", "", 1)
-    await insertCasbData("g", "0000005", "普通用户", "", "", "", 1)
+    // await insertCasbData("p", "普通用户", "/sfm/user/*", "GET", "allow", "", 1)
+    // await insertCasbData("p", "普通用户", "/sfm/user/*", "POST", "allow", "", 1)
+    // await insertCasbData("p", "领导", "/sfm/user/*", "GET", "allow", "", 1)
+    // await insertCasbData("p", "领导", "/sfm/user/*", "POST", "allow", "", 1)
+    // await insertCasbData("p", "0000002", "/sfm/user/filesend", "POST", "deny", "", 1)
+    // await insertCasbData("g", "0000001", "领导", "", "", "", 1)
+    // await insertCasbData("g", "0000002", "普通用户", "", "", "", 1)
+    // await insertCasbData("g", "0000003", "普通用户", "", "", "", 1)
+    // await insertCasbData("g", "0000004", "普通用户", "", "", "", 1)
+    // await insertCasbData("g", "0000005", "普通用户", "", "", "", 1)
 
 }
 
