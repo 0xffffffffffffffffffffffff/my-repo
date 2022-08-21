@@ -819,7 +819,7 @@ const init = async function (params) {
 }
 
 const initData = async function () {
-    await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
+    // await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
     await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
     await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
     await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
@@ -835,17 +835,17 @@ const initData = async function () {
     await insertDeptData(2, 0, 2, "submain2", "node:ceshi", 3, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
     // //await updateDeptData(1,11,1,"update","node：ceshi",1,"org01","","update","send","view","users","department")
 
-    var pubuserid=[]
-    pubuserid.push(123)
-    pubuserid.push(2324)
-    var abstract=[]
-    abstract.push("2131")
-    abstract.push("123123")
+    // var pubuserid=[]
+    // pubuserid.push(123)
+    // pubuserid.push(2324)
+    // var abstract=[]
+    // abstract.push("2131")
+    // abstract.push("123123")
     //await insertPubData(1,1,1,Date.now().toString(),1,"","","1","","","","","","","2","",Date.now().toString(),Date.now().toString(),"",pubuserid,abstract)
     //await insertSendData(1,1,1,Date.now().toString(),"","",1,"status","","","","","","fileapproval",1,Date.now().toString(),Date.now().toString(),"",1,"","",pubuserid,abstract)
     //await updateSendData(1,1,1,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
     //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
-    // await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
+    await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
 
     await insertCasbData("p", "普通用户", "/sfm/user/*", "GET", "allow", "", 1)
     await insertCasbData("p", "普通用户", "/sfm/user/*", "POST", "allow", "", 1)

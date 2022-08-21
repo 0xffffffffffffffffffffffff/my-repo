@@ -467,40 +467,12 @@ const updateUserLoginFailure = async function (useraccount, loginfailures) {
 }
 
 
-const updateDepartAdmin = async function (useraccount, departmentid, user_type) {
+const updateType = async function (useraccount, departmentid, usertype, publishlevel) {
 
     //查询用户
     let user = await User.findOne({ where: { useraccount } })
     if (user == null) {
         return "未查询到用户"
-    }
-
-    // 如果是管理员，设置默认发布等级3；不是管理员。发布等级不变
-    if (user_type == "管理员") {
-        publishlevel = 3
-    } else {
-        publishlevel = user.publishlevel
-    }
-
-    //分割用户类型（管理员和领导）
-    let str = user.usertype
-    var arr = str.toString().split(",")
-
-    // 查看使用户是此职位已经被赋予
-    for (let i = 0; i < arr.length; i++) {
-        if (arr[i] == user_type) {
-            return `此用户已经是${user_type}不可重复设置`
-        }
-    }
-    let usertype = ""
-    // 原来为普通用户，分配职位
-    if (arr.length == 1 && arr[0] == "普通用户") {
-        usertype = user_type
-    }
-
-    // 有职位，且不是普通用户，拼接此职位,
-    if (arr[0] != "普通用户") {
-        usertype = "管理员,领导"
     }
 
     let uat = await getTimeInfo()
@@ -509,72 +481,6 @@ const updateDepartAdmin = async function (useraccount, departmentid, user_type) 
 
 
 }
-
-
-
-const deleteDepartAdminOrLeader = async function (useraccount, departmentid, user_type) {
-
-    //查询用户
-    let user = await User.findOne({ where: { useraccount } })
-    if (user == null) {
-        return "未查询到用户"
-    }
-
-    // 如果是管理员，删除发布等级；不是管理员。发布等级不变
-    if (user_type == "管理员") {
-        publishlevel = 0
-    } else {
-        publishlevel = user.publishlevel
-    }
-
-    let adminorleader = user.usertype.indexOf(`${user_type}`) != -1
-    if (adminorleader == false) {
-        return `用户不是${user_type}`
-    }
-
-    //分割用户类型（管理员和领导）
-    let str = user.usertype
-    var arr = str.toString().split(",")
-
-    let usertype = ""
-    // 此用户只有一个职位，赋值为普通用户
-    if (arr.length == 1) {
-        usertype = "普通用户"
-    } else {
-        //职位不止一个，usertype = "管理员,领导"
-        if (user_type == "管理员") {
-            usertype = "领导"
-        } else {
-            usertype = "管理员"
-        }
-    }
-
-    let uat = await getTimeInfo()
-    await rpc.updateUserData(user.id, "", "", "", "", -1, usertype, "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "","")
-    return "成功"
-}
-
-
-const publicLevelSetting = async function (useraccount, publishlevel) {
-
-    //查询用户是否存在
-    let user = await User.findOne({ where: { useraccount } })
-    if (user == null) {
-        return "用户不存在"
-    }
-
-    let admin = user.usertype.indexOf(`${user.usertype}`) != -1
-    if (admin == false) {
-        return "此用户不是管理员"
-    }
-
-    let uat = await getTimeInfo()
-    //更新用户
-    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", publishlevel, -1, "", -1, -1, -1, "", "", uat, "", "", "","")
-    return "成功"
-
-}
-
 
 const getAdminIP = async function () {
 
@@ -716,9 +622,7 @@ module.exports = {
     getExceptionUsers,
     removeException,
     updateUserSpace,
-    updateDepartAdmin,
-    deleteDepartAdminOrLeader,
-    publicLevelSetting,
+    updateType,
     getAdminIP,
     updateIP,
     getUserByAccount,
