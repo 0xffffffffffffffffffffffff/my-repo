@@ -386,8 +386,8 @@ exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,stat
         trans.send_context_free_inline("testnetbppa1","emplacesdmap", {
             id: 1,
             sendid:key,
-            userid:approvers[0],
-            abstract:abstract[0],
+            userid:approvers[i],
+            abstract:abstract[i],
             iv:""    
         });
     }

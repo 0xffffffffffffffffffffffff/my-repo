@@ -61,6 +61,7 @@ router.post("/updateKey", authToken, user.updatePublicKey)
 router.get('/getKey', authToken, user.getKey)
 router.post('/getreceiverkey', authToken, user.getReceiverKey) //发布文件时,获取部门下所有用户的userkey
 router.get('/getpublishkey', authToken, user.getPublishKey) //下载发布的文件时，获取publishmap表中的filekey
+router.get('/getsendkey', authToken, user.getSendKey) //下载发布的文件时，获取sendmap表中的filekey
 router.get('/getsecadminkey', user.getAdminKey) // 获取安全员的公钥
 router.get('/getuserpublickey/:useraccount', user.getUserPublishKeyByUseraccount) //下载发布的文件时，获取publishmap表中的filekey
 router.get('/getcurrentleader', authToken, user.getCurrentLeader) //获取当前用户的部门领导信息(用于文件审批用领导公钥加密文件)

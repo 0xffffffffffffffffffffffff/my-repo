@@ -10,6 +10,7 @@ const util = require('../util/time')
 const { getUserIdByAccount, getUserDepartmentIdByAccount, getUserDepartmentIdById, getUserAccountById } = require('./user')
 const rpc = require('../rpc/rpc')
 const { updatefile } = require('../rpc/sfm')
+const Sendmap = require('../models/sendmap')
 
 const _getClassification = function (classification) {
     if (classification === '普通商密') {
@@ -20,7 +21,7 @@ const _getClassification = function (classification) {
     return 0
 }
 
-const addFileSendRecord = async function (userid, fileList, receivers, sendRecordKey) {
+const addFileSendRecord = async function (userid, fileList, receivers, sendRecordKey,approvers,approverskey) {
     var did=await getUserDepartmentIdById(userid)
     for (let i = 0; i < fileList.length; i++) {
         const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
@@ -42,7 +43,7 @@ const addFileSendRecord = async function (userid, fileList, receivers, sendRecor
         }else{
             for (let j = 0; j < receivers.length; j++) {
                 let time = await util.getTimeInfo()
-                await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,sendRecordKey[i][j],"")//rpc调用创建记录
+                await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,sendRecordKey[i][j],"",approvers[i],approverskey[i])//rpc调用创建记录
             }
         }
     }
@@ -254,9 +255,10 @@ const approveSendFile = async function (useraccount,sendrecordid, comments, resu
     return "审批超时"
 }
 
-const getFilekeyBySendId = async function (id) {
-    const fileres = await SendRecord.findOne({ where: { id } })
-    return fileres.getDataValue('filekey')
+
+const getFileKeyBySendMapID = async function (sendid, userid) {
+    const recordres = await Sendmap.findOne({ where: { sendid, userid } })
+    return recordres.getDataValue('abstract')
 }
 
 module.exports = {
@@ -268,5 +270,5 @@ module.exports = {
     getApprovalSendFilelist,
     checkSendRecord,
     approveSendFile,
-    getFilekeyBySendId
+    getFileKeyBySendMapID
 }
