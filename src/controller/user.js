@@ -49,7 +49,7 @@ const {
     getRecePublishFileList,
     getApprovalPublishFilelist,
     approvePublishFile,
-    getFileKeyByMapID
+    getFileKeyByMapID,
 } = require('../service/publishrecord')
 
 const {
@@ -60,7 +60,7 @@ const {
     getReceSendFileList,
     getApprovalSendFilelist,
     approveSendFile,
-    getFilekeyBySendId
+    getFileKeyBySendMapID,
 } = require('../service/sendrecord')
 
 const {
@@ -1066,7 +1066,7 @@ const getSendKey = async function (ctx) {
     const { userid } = ctx.state 
     const { sendid } = ctx.request.query
 
-    let filekey = await getFilekeyBySendId(sendid, userid)
+    let filekey = await getFileKeyBySendMapID(sendid, userid)
     ctx.body = {
         data: filekey,
         statusCode: 200

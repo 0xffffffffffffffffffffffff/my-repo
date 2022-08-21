@@ -255,10 +255,6 @@ const approveSendFile = async function (useraccount,sendrecordid, comments, resu
     return "审批超时"
 }
 
-const getFilekeyBySendId = async function (id) {
-    const fileres = await SendRecord.findOne({ where: { id } })
-    return fileres.getDataValue('filekey')
-}
 
 const getFileKeyBySendMapID = async function (sendid, userid) {
     const recordres = await Sendmap.findOne({ where: { sendid, userid } })
@@ -274,5 +270,5 @@ module.exports = {
     getApprovalSendFilelist,
     checkSendRecord,
     approveSendFile,
-    getFilekeyBySendId
+    getFileKeyBySendMapID
 }
