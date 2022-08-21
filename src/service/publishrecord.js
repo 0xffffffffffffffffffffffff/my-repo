@@ -1,6 +1,6 @@
 const random = require('string-random')
 const { Sequelize, DataTypes } = require('sequelize')
-const { getFileIdByFileName } = require('./file')
+const { getFilesByUserIDAndHash } = require('./file')
 const { getUserIdByAccount, getUserDepartmentIdByAccount } = require('./user')
 const PublishRecord = require('../models/publishrecord')
 const Publishmap = require('../models/publishmap')
@@ -32,7 +32,8 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
     const userid = await getUserIdByAccount(useraccount)
     var confirm =[]
     for (let i = 0; i < fileList.length; i++) {
-        const fileid = await getFileIdByFileName(fileList[i].filename)
+        //const fileid = await getFileIdByFileName(fileList[i].filename)
+        const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
         // 密级填充
         let maxcls = 0
         let status = '0'
@@ -43,21 +44,51 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
             fileapproval = '1'
             status = '1'
         }
+        
+    
+        
         for (let j = 0; j < departmentId.length; j++) {
+
             let pubuserid = []
             let filekey = []
+            if (fileList[i].classification != '公开') {
+                for (let m = 0; m < publishRecordKey.length; m++) {
+                    let usertype = publishRecordKey[m].usertype
+                    //判断字符串usertype中是否存在领导
+                    //如果不存在则为-1，存在该字符串返回的是首次出现的位置
+                    let result = usertype.indexOf('领导')
+                    //获取当前用户的部门id
+                    console.log('useraccount', useraccount)
+                    let user = await User.findOne({ where: { useraccount } })
+                    console.log('user', user)
+                    let deptid = user.getDataValue('departmentid')
+                    console.log('当前登录用户的部门id:', deptid)
+                    //(if括号里查询publishRecordKey里面有几个自己的领导)
+                    //如果publishRecordKey里的departmentid等于当前登录用户的部门id,且数组里的usertype等于领导,且publishRecordKey[k].fileid == fileList[i].fileid
+                    if (publishRecordKey[m].departmentid == deptid && result != -1 && publishRecordKey[m].fileid == fileList[i].fileid) {
+                        pubuserid.push(publishRecordKey[m].userid)
+                        filekey.push(publishRecordKey[m].filekey)
+                    }
+    
+                }
+            }
+
             for (let k=0; k< publishRecordKey.length; k++){
                 if (publishRecordKey[k].departmentid == departmentId[j] && publishRecordKey[k].fileid == fileList[i].fileid){
                     pubuserid.push(publishRecordKey[k].userid) //如果是不需要加密的文件publishRecordKey[k].userid传入[]即可
                     filekey.push(publishRecordKey[k].filekey)   //如果是不需要加密的文件publishRecordKey[k].filekey传入[]即可
                 }
+    
             }
+            
             console.log('userid',pubuserid)
             console.log('filekey',filekey)
             let id = Number(random(11, {letters: false}))
             confirm.push(id)
             let time= await util.getTimeInfo()
             await rpc.insertPubData(id,fileid,userid,time,departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,time,time,"",pubuserid,filekey)
+            pubuserid = []
+            filekey = []
         }
     }
     //console.log(Date.now()+"rpc")
