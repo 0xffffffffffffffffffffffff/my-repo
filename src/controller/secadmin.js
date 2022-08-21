@@ -11,6 +11,7 @@ const {
     publicLevelSetting,
     getAdminIP,
     updateIP,
+    updateType,
 } = require('../service/user')
 
 const {
@@ -345,13 +346,13 @@ const userFileSendSetting = async function (ctx) {
 }
 
 
-const allocateDepartAdmin = async function (ctx) {
+const updateUserType = async function (ctx) {
 
     const {
-        useraccount, departmentid, usertype
+        useraccount, departmentid, usertype, publishlevel
     } = ctx.request.body
 
-    if (useraccount == null || departmentid == null || usertype == null) {
+    if (useraccount == null || departmentid == null || usertype == null || publishlevel == null) {
         ctx.body = {
             message: "未获取到前端参数",
             statusCode: 401,
@@ -360,11 +361,11 @@ const allocateDepartAdmin = async function (ctx) {
     }
 
 
-    const result = await updateDepartAdmin(useraccount, departmentid, usertype)
+    const result = await updateType(useraccount, departmentid, usertype, publishlevel)
 
     if (result == "成功") {
         ctx.body = {
-            data: "分配管理员成功",
+            data: "设置用户类型成功",
             statusCode: 200,
         }
     } else {
@@ -376,92 +377,6 @@ const allocateDepartAdmin = async function (ctx) {
 
 
 }
-
-
-const deleteDepartAdmin = async function (ctx) {
-
-    const {
-        useraccount, departmentid
-    } = ctx.request.body
-
-    let url = ctx.request.url
-
-    if (useraccount == null || departmentid == null) {
-        ctx.body = {
-            message: "未获取到前端参数",
-            statusCode: 401
-        }
-        return
-    }
-    let usertype = ""
-    let leader = url.indexOf("departleader") != -1
-    let admin = url.indexOf("departadmin") != -1
-    if (leader == true) {
-        usertype = "领导"
-    }
-    if (admin == true) {
-        usertype = "管理员"
-    }
-
-    if (usertype == "") {
-        ctx.body = {
-            message: "url路径错误",
-            statusCode: 403
-        }
-        return
-    }
-
-    const result = await deleteDepartAdminOrLeader(useraccount, departmentid, usertype)
-
-    if (result == "成功") {
-        ctx.body = {
-            data: "删除管理员成功",
-            statusCode: 200,
-        }
-    } else {
-        ctx.body = {
-            data: result,
-            statusCode: 200,
-        }
-    }
-
-}
-
-
-
-const adminPublishLevelSetting = async function (ctx) {
-
-    const {
-        useraccount, publishlevel
-    } = ctx.request.body
-
-    if (useraccount == null || publishlevel == null) {
-        ctx.body = {
-            message: "未获取到前端参数",
-            statusCode: 401
-        }
-        return
-    }
-
-
-    const result = await publicLevelSetting(useraccount, publishlevel)
-
-    if (result == "成功") {
-        ctx.body = {
-            data: "更改管理发布等级成功",
-            statusCode: 200,
-        }
-    } else {
-        ctx.body = {
-            data: result,
-            statusCode: 200,
-        }
-    }
-
-
-
-}
-
 
 const adminIPList = async function (ctx) {
 
@@ -769,13 +684,11 @@ module.exports = {
     exportSysLog,
     getDepartmentFileSetting,
     userFileSendSetting,
-    allocateDepartAdmin,
-    deleteDepartAdmin,
-    adminPublishLevelSetting,
     adminIPList,
     updateAdminIP,
     departmentFileSetting,
     getPartPermissionPage,
     forbiddenOnePermission,
-    permitOnePermission
+    permitOnePermission,
+    updateUserType,
 }

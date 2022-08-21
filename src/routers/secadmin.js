@@ -21,16 +21,8 @@ router.put("/updateuser", authToken, secadmin.updateUsersInfo)
 router.put("/resetpassword", authToken, secadmin.resetUserPassword)
 
 
-//用户管理-权限设置（设置用户类型-是否为管理员-是）
-router.put("/allocatedepartadmin", authToken, secadmin.allocateDepartAdmin)
-//用户管理-权限设置（设置用户类型-是否为管理员-否）
-router.put("/deletedepartadmin", authToken, secadmin.deleteDepartAdmin)
-//用户管理-权限设置（设置用户类型-是否为领导-是）
-router.put("/allocatedepartleader", authToken, secadmin.allocateDepartAdmin)
-//用户管理-权限设置（设置用户类型-是否为领导-否）
-router.put("/deletedepartleader", authToken, secadmin.deleteDepartAdmin)
-//用户管理-权限设置（设置用户类型-发布权限）                   
-router.post("/adminpublishlevel", authToken, secadmin.adminPublishLevelSetting)
+//用户管理-权限设置
+router.post("/updateusertype", authToken, secadmin.updateUserType)
 
 
 //用户管理-系统策略（查看：发送文件设置）
