@@ -356,7 +356,7 @@ exports.destorypub = (id) => {
 }
 
 
-exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid,filekey,iv) => {
+exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid,filekey,iv,approvers,abstract) => {
     var sends = db.sends(action.account, action.account);
     var key = sends.get_primary_key();
     trans.send_context_free_inline("testnetbppa1","recvsend", {
@@ -382,6 +382,15 @@ exports.emplacesend = (id,fileid,userid,senddate,validtime,enddate,receiver,stat
                 filekey: filekey,
                 iv: iv
     });
+    for(let i in approvers){
+        trans.send_context_free_inline("testnetbppa1","emplacesdmap", {
+            id: 1,
+            sendid:key,
+            userid:approvers[0],
+            abstract:abstract[0],
+            iv:""    
+        });
+    }
 }
 
 exports.recvsend = (id,fileid,userid,senddate,validtime,enddate,receiver,status,detail,approvehis,comments,approver,subapprover,fileapproval,maxclass,cat,uat,dat,senddeptid,filekey,iv) => {
@@ -629,4 +638,24 @@ exports.recvpubmap = (id,pubid,userid,abstract,iv) => {
 exports.findpubmap = (id) => {
     var publishmaps = db.publishmaps(action.account, action.account);
     console.log(publishmaps.find(id))
+}
+
+exports.emplacesdmap = (id,sendid,userid,abstract,iv) => {
+    var sendmaps = db.sendmaps(action.account, action.account);
+    var key = sendmaps.get_primary_key();
+    trans.send_context_free_inline("testnetbppa1","recvsendmap", {
+                id: key,
+                sendid: sendid,
+                userid: userid,
+                abstract: abstract,
+                iv: iv
+    });
+}
+
+exports.recvsendmap = (id,sendid,userid,abstract,iv) => {
+    var sendmaps = db.sendmaps(action.account, action.account);
+    sendmaps.emplace(action.account, {
+        id,sendid,userid,abstract,iv
+    });
+    console.log('Sendmap#', id, ' created');
 }

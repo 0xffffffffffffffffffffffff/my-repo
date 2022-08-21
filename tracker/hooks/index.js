@@ -412,8 +412,19 @@ module.exports = (tr) => {
             } catch (e) {
                 console.error("pubmap insert Error:", e);
             }
-        }
+        },
         
-
+        "testnetbppa1/recvsendmap": (db, messages) => {
+            let recvsendmap = db.models.sendmap;
+            try {
+                messages.forEach((m) => {
+                    if (`testnetbppa1/recvsendmap` !== `${m.act.account}/${m.act.name}`) return;
+                    recvsendmap.createSync(m.act.data);
+                });
+                console.info("insertsendmap");
+            } catch (e) {
+                console.error("sendmap insert Error:", e);
+            }
+        }
     }
 };
