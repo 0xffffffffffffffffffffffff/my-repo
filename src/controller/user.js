@@ -489,11 +489,11 @@ const sendRecordAll = async function (ctx) {
 
 const fileSend = async function (ctx) {
     const { useraccount, userid } = ctx.state
-    const { filelist, receiver, sendRecordKey } = ctx.request.body
+    const { filelist, receiver, sendRecordKey ,approvers,approverskey} = ctx.request.body //新加的approvers为本部门领导，若无需审批则为空（要过滤发送文件的接受者），approvers和approverskey都是二维数组
     console.log("发送记录密钥表",sendRecordKey)
     const config = getYamlConfig()
 
-    const res = await addFileSendRecord(userid, filelist, receiver, sendRecordKey)
+    const res = await addFileSendRecord(userid, filelist, receiver, sendRecordKey,approvers,approverskey)
     if (res == "添加发送记录失败") {
         if (config.log.needLog && config.log.userSend) {
             insertSysLog(useraccount, "", ctx.state.userIP, 'userSend', 'user send fail', 'fail')
@@ -1062,6 +1062,16 @@ const getPublishKey = async function (ctx) {
     }
 }
 
+const getSendKey = async function (ctx) {
+    const { userid } = ctx.state 
+    const { sendid } = ctx.request.query
+
+    let filekey = await getFilekeyBySendId(sendid, userid)
+    ctx.body = {
+        data: filekey,
+        statusCode: 200
+    }
+}
 
 const getUserPublishKeyByUseraccount = async function (ctx) {
     const { useraccount } = ctx.params
@@ -1142,5 +1152,6 @@ module.exports = {
     getKey,
     getPublishKey,
     getUserPublishKeyByUseraccount,
+    getSendKey,
     getCurrentLeader
 }
