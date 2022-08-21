@@ -28,6 +28,8 @@ const getUserInfo = async function (query) {
     return await User.findOne({ where: query })
 }
 
+
+
 // const getUserInfoByCondition = async function (index, size, query) {
 //     const result = await User.findAll({
 //         where: query,
@@ -683,6 +685,18 @@ const judgeAdmin = async function (useraccount) {
         return true
     }
 }
+
+const getLeaderInfo = async function (departmentid, usertype) {
+    const { Op } = Sequelize
+    const result = await User.findAll({
+        where: {
+            departmentid,
+            usertype:{[Op.like]: '%' +"领导" + '%'}
+        }
+    })
+    return result
+}
+
 module.exports = {
     getUsernameByAccount,
     getUserIdByAccount,
@@ -720,5 +734,6 @@ module.exports = {
     reduceUserSpace,
     recoverUserSpace,
     getUserKeyByDepartmentID,
-    judgeAdmin
+    judgeAdmin,
+    getLeaderInfo
 }
