@@ -37,7 +37,8 @@ const {
     recoverUserSpace,
     getUserKeyByDepartmentID,
     updateUserPassword,
-    judgeAdmin
+    judgeAdmin,
+    getLeaderInfo
 } = require('../service/user')
 
 const {
@@ -1087,6 +1088,22 @@ const getAdminKey = async function (ctx) {
 
 }
 
+// getCurrentLeader 获取当前登录的用户所在部门的所有领导信息
+const getCurrentLeader = async function (ctx) {
+    const { useraccount } = ctx.state
+    console.log('useraccount',useraccount)
+    
+    const res = await getUserInfo({ useraccount })
+    console.log('deptid:',res.departmentid)
+    let deptid = res.departmentid
+    const leader = await getLeaderInfo(deptid)
+    console.log('leader',leader)
+    ctx.body = {
+        data: leader,
+        statusCode: 200,
+    }
+}
+
 
 module.exports = {
     userLogin,
@@ -1125,4 +1142,5 @@ module.exports = {
     getKey,
     getPublishKey,
     getUserPublishKeyByUseraccount,
+    getCurrentLeader
 }
