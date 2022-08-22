@@ -1041,11 +1041,19 @@ const getReceiverKey = async function (ctx) {
     const { departmentid } = ctx.request.body
 
     let result = await getUserKeyByDepartmentID(departmentid)
-
-    ctx.body = {
-        data: result,
-        statusCode: 200
+    if (result.length > 0){
+        ctx.body = {
+            data: result,
+            statusCode: 200
+        }
+    }else{
+        ctx.body = {
+            message: "该部门下没有用户",
+            statusCode: 403
+        }
     }
+
+    
 
 }
 
