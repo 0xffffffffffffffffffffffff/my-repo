@@ -48,7 +48,7 @@ const addFileSendRecord = async function (userid, fileList, receivers, sendRecor
         }
     }
     return "添加发送记录成功"
-    
+
 }
 
 const getWaitSendFileList = async function (userid, index, size, filename) {
@@ -62,6 +62,9 @@ const getWaitSendFileList = async function (userid, index, size, filename) {
     SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
     const result = await SendRecord.findAndCountAll({
         where: { userid, status: '1' }, // 查询条件：status为1为待审批
+        order:[
+            ['cat','DESC']
+        ],
         include: [{
             model: File,
             required: true,
@@ -93,6 +96,9 @@ const getSendFileList = async function (userid, index, size, filename) {
         where: {
             [Op.and]: [{ userid }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
+        order:[
+            ['cat','DESC']
+        ],
         include: [{
             model: File,
             // attributes: ['filename', 'size', 'type', 'classification'],
@@ -124,6 +130,9 @@ const getReceAllSendFileList = async function (userid, index, size, filename) {
         where: {
             [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] }, // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
+        order:[
+            ['cat','DESC']
+        ],
         include: [{
             model: File,
             required: true,
@@ -155,6 +164,9 @@ const getReceSendFileList = async function (userid, index, size, filename) {
         where: {
             [Op.and]:[{[Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }]} },{receiver:useraccount}], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
+        order:[
+            ['cat','DESC']
+        ],
         include: [{
             model: File,
             required: true,
@@ -177,7 +189,7 @@ const getApprovalSendFilelist = async function (useraccount, index, size, query,
     const departmentId = await getUserDepartmentIdByAccount(useraccount)
     const myid = await getUserIdByAccount(useraccount)
     const filewhere={}
-    SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id  
+    SendRecord.hasMany(File, { foreignKey: 'id', sourceKey: 'fileid' })// 设置外键SendRecord.fileid->File.id
     //设置外键PublishRecord.userid->User.id
     const { Op } = Sequelize
     if(filename!=undefined){
@@ -189,6 +201,9 @@ const getApprovalSendFilelist = async function (useraccount, index, size, query,
         where: {
             [Op.and]: [query, { status: '1' }, { [Op.not]: { fileapproval: '0' } }, { [Op.not]: { userid: myid } }, { senddeptid: departmentId }], // 查询条件：((status==1)and(fileapproval=!0))待审批,过滤自己的请求
         },
+        order:[
+            ['cat','DESC']
+        ],
         include: [
             {
                 model: File,
