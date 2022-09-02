@@ -42,8 +42,8 @@ let s2 = `select * from user where user_account != 'sysadmin'and user_account !=
 //let s2 = = `select * from user where user_account != 'sysadmin'and user_account != 'secadmin' and user_account != 'auditor' and department_id != ''`
 let s3 = `select * from user where user_account = 'sysadmin' or user_account = 'secadmin' or user_account = 'auditor'`
 let s4 = 'select * from file'
-let s5 = 'select * from send_record'
-let s6 = 'select * from publish_record'
+let s5 = `select * from send_record where user_id != ''`
+let s6 =  `select * from publish_record where user_id != '' and publish_department_id != 'org'`
 let s7 = 'select * from global_config'
 let s8 = 'select * from casbin_rule'
 
