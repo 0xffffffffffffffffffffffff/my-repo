@@ -37,6 +37,9 @@ const getFileByFileNameAndUserID = async function (userid, filename, index, size
             userid,
             dat: ''
         },
+        order:[
+            ['cat','DESC']
+        ],
         offset: (index - 1) * size,
         limit: size,
         raw: true // 不使用嵌套
@@ -75,11 +78,14 @@ const getFilekeyByFileid = async function (id) {
 }
 const getFilesPageByUserID = async function (userid, index, size) {
     // todo 分页查询
-    const res = await File.findAndCountAll({ 
-        where: { 
+    const res = await File.findAndCountAll({
+        where: {
             userid,
-            dat:'' 
+            dat:''
         } ,
+        order:[
+            ['cat','DESC']
+        ],
         offset: (index - 1) * size,
         limit: size,
         raw: true // 不使用嵌套

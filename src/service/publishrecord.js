@@ -27,7 +27,7 @@ const _getClassification = function (classification) {
 }
 
 const addFilePublishRecord = async function (useraccount, fileList, departmentId, publishRecordKey) {
-    
+
 
     const userid = await getUserIdByAccount(useraccount)
     var confirm =[]
@@ -44,9 +44,9 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
             fileapproval = '1'
             status = '1'
         }
-        
-    
-        
+
+
+
         for (let j = 0; j < departmentId.length; j++) {
 
             let pubuserid = []
@@ -69,7 +69,7 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
                         pubuserid.push(publishRecordKey[m].userid)
                         filekey.push(publishRecordKey[m].filekey)
                     }
-    
+
                 }
             }
 
@@ -78,9 +78,9 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
                     pubuserid.push(publishRecordKey[k].userid) //如果是不需要加密的文件publishRecordKey[k].userid传入[]即可
                     filekey.push(publishRecordKey[k].filekey)   //如果是不需要加密的文件publishRecordKey[k].filekey传入[]即可
                 }
-    
+
             }
-            
+
             console.log('userid',pubuserid)
             console.log('filekey',filekey)
             let id = Number(random(11, {letters: false}))
@@ -118,7 +118,7 @@ const getWaitPublishFileList = async function (userid, index, size, filename) {
     query['status'] = '1'
 
     //判断文件名是否为空，不为空时进行多条件查询，为空时返回所有等待发布记录
-   
+
     const result = await PublishRecord.findAndCountAll({
         where: query,
         //subQuery: false,
@@ -132,6 +132,9 @@ const getWaitPublishFileList = async function (userid, index, size, filename) {
             required: true,
             attributes: ['departname']
         }],
+        order:[
+            ['cat','DESC']
+        ],
         offset: (index - 1) * size, // 设置分页
         limit: size,
         raw: true // 不使用嵌套
@@ -162,6 +165,9 @@ const getPublishFileList = async function (userid, index, size, filename) {
         where: {
             [Op.and]: [{ userid }, { [Op.not]: { [Op.and]: [{ status: '1' }, { fileapproval: '1' }] } }], // 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
+        order:[
+            ['cat','DESC']
+        ],
         //subQuery: false,
         include: [{
             model: File,
@@ -205,6 +211,9 @@ const getReceAllPublishFileList = async function (userid, index, size, query, fi
         where: {
             [Op.and]:[{[Op.not]: { [Op.and]: [{ status: '1' } , { fileapproval: '1' }]}}], // , { fileapproval: '1' }]// 查询条件：!((status=1)and(fileapproval=1))除去需审批且未审批的记录
         },
+        order:[
+            ['cat','DESC']
+        ],
         include: [{
             model: File,
             required: true,
@@ -253,6 +262,9 @@ const getRecePublishFileList = async function (useraccount, index, size, filenam
         where: {
             [Op.and]: [{ pubdeptid: { [Op.in]: deptandfartherdept } }, { [Op.not]: { [Op.or]: [{ status: '1' }, { status: '3' }] } }], // 查询条件：除去待审批和审批不通过的记录 同时为本部门的消息
         },
+        order:[
+            ['cat','DESC']
+        ],
         include: [{
             model: File,
             required: true,
@@ -272,7 +284,7 @@ const getRecePublishFileList = async function (useraccount, index, size, filenam
         raw: true
     })
     return result
- 
+
 }
 
 
@@ -299,6 +311,9 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, fil
         where: {
             [Op.and]: [{ status: '1' }, { [Op.not]: { fileapproval: '0' } }, {userid: {[Op.in]:users}}], // 查询条件：((status==1)and(fileapproval=!0))待审批
         },
+        order:[
+            ['cat','DESC']
+        ],
         include: [{
             model: File,
             required: true,
@@ -318,11 +333,11 @@ const getApprovalPublishFilelist = async function (useraccount, index, size, fil
         raw: true
     })
     return result
- 
+
 }
 
 const checkPublishRecord = async function (confirm) {
-    
+
     //console.log(Date.now()+"sql")
     for(let i=0;i<10;i++){
         var flag = 1
