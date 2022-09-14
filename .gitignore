@@ -110,3 +110,6 @@ db/SFM.*
 db/start_fibos/
 db/core
 db/CORE
+
+#ignore the file folder
+[1-9]*[1-9]/
