@@ -178,13 +178,19 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
     })
 }
 
-const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv) {
+const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv,approvers,abstract) {
     const text = 'test of Pub'
     if(iv===undefined){
         iv=""
     }
     if(filekey===undefined){
         filekey=""
+    }
+    if(approvers===undefined){
+        approvers=""
+    }
+    if(abstract===undefined){
+        abstract=""
     }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -210,7 +216,9 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
                     dat: dat,
                     senddeptid: senddeptid,
                     filekey: filekey,
-                    iv: iv
+                    iv: iv,
+                    approvers: approvers,
+                    abstract: abstract
                 },
                 { authorization: [contract.sender] },
             ).then((res) => {
@@ -225,7 +233,7 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
 
 const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat,pubuserid,abstract) {
     const text = 'test of Pub'
-    //console.log(pubuserid,abstract)
+    console.log(pubuserid,abstract)
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacepub(
