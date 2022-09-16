@@ -119,7 +119,9 @@ async function insertData(sendrecord,account,fileid,userid,deptid) {
 
         let filekey = ''
         let pubkey = ''
-        await insertSendData(id, file_id, user_id, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid, filekey, pubkey)
+        let approvers = []
+        let abstract = []
+        await insertSendData(id, file_id, user_id, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid, filekey, pubkey, approvers, abstract)
 
     }
 
