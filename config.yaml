@@ -2,6 +2,10 @@ version: 2
 needBackUp: false
 output_path: output/
 usertotalspace: 21474836480
+ipfs:
+    host: 127.0.0.1
+    port: 5001
+    protocol: http
 log:
     needLog: true
     userLogin: true
