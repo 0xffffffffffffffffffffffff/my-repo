@@ -4,8 +4,10 @@ const moment = require('moment')
 const { Sequelize, DataTypes, DATE } = require('sequelize')
 const rpc = require('../rpc/rpc')
 const util = require('../util/time')
-
-const ipfs = ipfsAPI({ host: '192.168.2.9', port: '5001', protocol: 'http' })
+// 读取配置文件，获取ipfs字段
+const { getYamlConfig} = require('../util/config')
+const ipfsConfig = getYamlConfig().ipfs
+const ipfs = ipfsAPI(ipfsConfig)
 const fs = require('fs')
 const File = require('../models/file')
 const User = require('../models/user')
@@ -128,14 +130,22 @@ const insertEncryptedFileByUserID = async function (userid, filename, classifica
 const downIpfs = async function (hashStr, getPath) {
     return new Promise((resolve, reject) => {
         ipfs.get(hashStr, async (err, result) => {
-            if (err) throw err;
+            if (err) {
+                console.log('err', err)
+                reject(err)
+            }
             console.log(result);  //注意：调用get方法时回调函数中的参数是一个数组形式 内容在content中
-
             //fs.writeFileSync(getPath,result[0].content);
             console.log('file: ' + getPath);
-            console.log('从ipfs中下载文件成功!')
             //写入文件
-            return resolve(result[0].content)
+            try {
+                if (result && result[0]) {
+                    resolve(result[0].content)
+                }
+            } catch (error) {
+                console.log('error', error)
+                reject(error)
+            }
         })
     })
 
