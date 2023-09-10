@@ -1,12 +1,13 @@
 // 引入 fibos.js
 const FIBOS = require('fibos.js')
 const fs = require('fs')
-const { info, error } = require('../util/log4js')
+const {info, error} = require('../util/log4js')
+const {getDepartmentIdByDepartmentName} = require("../service/department");
 // fibos信息
 const testInfo = {
-    //chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',  //测试链id
-    chainId: '68cee14f598d88d340b50940b6ddfba28c444b46cd5f33201ace82c78896793a',    //工具链id
-    keyProvider: '5K2SnX6jVPDVgZfSaygvCMN1N1crkvyCKG2UL8jZyycSEjt5S1q',
+    chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',  //测试链id
+    // chainId: '68cee14f598d88d340b50940b6ddfba28c444b46cd5f33201ace82c78896793a',    //工具链id
+    keyProvider: '5KQwrPbwdL6PhXujxW37FSSQZ1JiwsST4cqQzDeyXtP79zkvFD3',
     //httpEndpoint: 'http://192.168.57.128:8000',
     httpEndpoint: 'http://127.0.0.1:8888',
 }
@@ -40,11 +41,11 @@ const contract = {
 // 部署合约
 const deployContract = async function () {
     // setcode
-    const { code } = contract
+    const {code} = contract
     await rpc.setcode(contract.name, 0, 0, code)
 
     // setabi
-    const { abi } = contract
+    const {abi} = contract
     await rpc.setabi(contract.name, abi)
 }
 
@@ -59,11 +60,11 @@ const getContract = async function (name) {
     return code
 }
 
-const insertUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey,backkey,valid) {
+const insertUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey, backkey, valid) {
     const text = 'test of user'
-    if(pubkey===undefined)pubkey=""
-    if(backkey===undefined)backkey=""
-    if(valid===undefined)valid=""
+    if (pubkey === undefined) pubkey = ""
+    if (backkey === undefined) backkey = ""
+    if (valid === undefined) valid = ""
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplaceuser(
@@ -93,7 +94,7 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
                     backkey: backkey,
                     valid: valid
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('User插入成功', useraccount)
                 resolve(res)
@@ -104,11 +105,11 @@ const insertUserData = async function (id, uuid, username, useraccount, userpass
     })
 }
 
-const updateUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey,backkey,valid) {
+const updateUserData = async function (id, uuid, username, useraccount, userpassword, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey, backkey, valid) {
     const text = 'test of user'
-    if(pubkey===undefined)pubkey=""
-    if(backkey===undefined)backkey=""
-    if(valid===undefined)valid=""
+    if (pubkey === undefined) pubkey = ""
+    if (backkey === undefined) backkey = ""
+    if (valid === undefined) valid = ""
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.updateuser(
@@ -135,10 +136,10 @@ const updateUserData = async function (id, uuid, username, useraccount, userpass
                     roles: roles,
                     salt: salt,
                     pubkey: pubkey,
-                    backkey:backkey,
-                    valid:valid
+                    backkey: backkey,
+                    valid: valid
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('User更新成功', useraccount)
                 resolve(res)
@@ -170,7 +171,7 @@ const insertDeptData = async function (id, fatherid, departlevel, departname, de
                     usersww: usersww,
                     department: department,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('Dept插入成功', departname)
                 resolve(res)
@@ -203,7 +204,7 @@ const updateDeptData = async function (id, fatherid, departlevel, departname, de
                     usersww: usersww,
                     department: department,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('Dept更新成功', departname)
                 resolve(res)
@@ -215,13 +216,13 @@ const updateDeptData = async function (id, fatherid, departlevel, departname, de
 }
 
 
-const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count,filekey,iv) {
+const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count, filekey, iv) {
     const text = 'test of file'
-    if(filekey===undefined){
-        filekey=""
+    if (filekey === undefined) {
+        filekey = ""
     }
-    if(iv===undefined){
-        iv=""
+    if (iv === undefined) {
+        iv = ""
     }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -247,7 +248,7 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
                     filekey: filekey,
                     iv: iv
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('File插入成功', filename, ipfshash)
                 resolve(res)
@@ -258,13 +259,13 @@ const insertFileData = async function (id, cat, uat, dat, ipfshash, userid, file
     })
 }
 
-const updateFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count,filekey,iv) {
+const updateFileData = async function (id, cat, uat, dat, ipfshash, userid, filename, size, type, uploaddate, classification, version, sendrecords, publishrecords, filefrom, elements, count, filekey, iv) {
     const text = 'test of file'
-    if(filekey==undefined){
-        filekey=""
+    if (filekey == undefined) {
+        filekey = ""
     }
-    if(iv===undefined){
-        iv=""
+    if (iv === undefined) {
+        iv = ""
     }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -287,10 +288,10 @@ const updateFileData = async function (id, cat, uat, dat, ipfshash, userid, file
                     filefrom: filefrom,
                     elements: elements,
                     count: count,
-                    filekey:filekey,
+                    filekey: filekey,
                     iv: iv
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('File更新成功', filename, ipfshash)
                 resolve(res)
@@ -319,7 +320,7 @@ const insertPerData = async function (id, cat, uat, dat, namexx, permission, pat
                     updateby: updateby,
                     roles: roles,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('Per插入成功', namexx, permission, path, method)
                 resolve(res)
@@ -348,7 +349,7 @@ const updatePerData = async function (id, cat, uat, dat, namexx, permission, pat
                     updateby: updateby,
                     roles: roles,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('Per更新成功', namexx, permission, path, method)
                 resolve(res)
@@ -359,9 +360,9 @@ const updatePerData = async function (id, cat, uat, dat, namexx, permission, pat
     })
 }
 
-const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat,pubuserid,abstract) {
+const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid, validtime, enddate, status, detail, approveresult, comments, approvehis, approver, subapprover, fileapproval, maxclass, cat, uat, dat, pubuserid, abstract) {
     const text = 'test of Pub'
-    console.log(pubuserid,abstract)
+    console.log(pubuserid, abstract)
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacepub(
@@ -385,10 +386,10 @@ const insertPubData = async function (id, fileid, userid, publishdate, pubdeptid
                     cat: cat,
                     uat: uat,
                     dat: dat,
-                    pubuserid:pubuserid,
-                    abstract:abstract
+                    pubuserid: pubuserid,
+                    abstract: abstract
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('Pub插入成功', fileid)
                 resolve(res)
@@ -425,7 +426,7 @@ const updatePubData = async function (id, fileid, userid, publishdate, pubdeptid
                     uat: uat,
                     dat: dat,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('Pub更新成功', fileid)
                 resolve(res)
@@ -436,19 +437,19 @@ const updatePubData = async function (id, fileid, userid, publishdate, pubdeptid
     })
 }
 
-const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv,approvers,abstract) {
+const insertSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid, filekey, iv, approvers, abstract) {
     const text = 'test of Pub'
-    if(iv===undefined){
-        iv=""
+    if (iv === undefined) {
+        iv = ""
     }
-    if(filekey===undefined){
-        filekey=""
+    if (filekey === undefined) {
+        filekey = ""
     }
-    if(approvers===undefined){
-        approvers=""
+    if (approvers === undefined) {
+        approvers = ""
     }
-    if(abstract===undefined){
-        abstract=""
+    if (abstract === undefined) {
+        abstract = ""
     }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -478,7 +479,7 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
                     approvers: approvers,
                     abstract: abstract
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('Send插入成功', fileid)
                 resolve(res)
@@ -489,12 +490,12 @@ const insertSendData = async function (id, fileid, userid, senddate, validtime, 
     })
 }
 
-const updateSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid,filekey,iv) {
-    if(filekey==undefined){
-        filekey=""
+const updateSendData = async function (id, fileid, userid, senddate, validtime, enddate, receiver, status, detail, approvehis, comments, approver, subapprover, fileapproval, maxclass, cat, uat, dat, senddeptid, filekey, iv) {
+    if (filekey == undefined) {
+        filekey = ""
     }
-    if(iv==undefined){
-        iv=""
+    if (iv == undefined) {
+        iv = ""
     }
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
@@ -522,7 +523,7 @@ const updateSendData = async function (id, fileid, userid, senddate, validtime, 
                     filekey: filekey,
                     iv: iv
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('Send更新成功', fileid)
                 resolve(res)
@@ -550,7 +551,7 @@ const insertLogData = async function (id, useraccount, username, loginip, acttim
                     uat: uat,
                     dat: dat,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('welog插入成功', useraccount, act, result)
                 resolve(res)
@@ -582,7 +583,7 @@ const insertConfigData = async function (id, pwdlen, pwdnum, pwdvp, validityst, 
                     sendal: sendal,
                     publishal: publishal,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('config插入成功')
                 resolve(res)
@@ -614,7 +615,7 @@ const updateConfigData = async function (id, pwdlen, pwdnum, pwdvp, validityst, 
                     sendal: sendal,
                     publishal: publishal,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('config更新成功')
                 resolve(res)
@@ -642,7 +643,7 @@ const insertRoleData = async function (id, cat, uat, dat, name, info, creatby, u
                     permissions: permissions,
                     users: users,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('role插入成功', name, info)
                 resolve(res)
@@ -670,7 +671,7 @@ const updateRoleData = async function (id, cat, uat, dat, name, info, creatby, u
                     permissions: permissions,
                     users: users,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('role更新成功', name, info)
                 resolve(res)
@@ -695,7 +696,7 @@ const insertCasbData = async function (ptype, v0, v1, v2, v3, v4, v5) {
                     v4: v4,
                     v5: v5,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('casbin插入成功', ptype, v0, v1, v2, v3)
                 resolve(res)
@@ -720,7 +721,7 @@ const updateCasbData = async function (ptype, v0, v1, v2, v3, v4, v5) {
                     v4: v4,
                     v5: v5,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('casbin更新成功', ptype, v0, v1, v2, v3)
                 resolve(res)
@@ -739,7 +740,7 @@ const deleteCasbData = async function (v5) {
                 {
                     v5: v5,
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
                 info('casbin删除成功', v5)
                 resolve(res)
@@ -750,7 +751,7 @@ const deleteCasbData = async function (v5) {
     })
 }
 
-const insertPubmap = async function (id,pubid,userid,abstract,iv) {
+const insertPubmap = async function (id, pubid, userid, abstract, iv) {
     return new Promise((resolve, reject) => {
         rpc.contract(contract.name).then((ctx) => {
             ctx.emplacepbmap(
@@ -759,11 +760,11 @@ const insertPubmap = async function (id,pubid,userid,abstract,iv) {
                     pubid: pubid,
                     userid: userid,
                     abstract: abstract,
-                    iv: iv 
+                    iv: iv
                 },
-                { authorization: [contract.sender] },
+                {authorization: [contract.sender]},
             ).then((res) => {
-                info('Pubmap插入成功', id,pubid,userid,abstract)
+                info('Pubmap插入成功', id, pubid, userid, abstract)
                 resolve(res)
             }).catch((err) => {
                 reject('Pubmap插入失败 ' + err)
@@ -789,13 +790,12 @@ const main = async function (params) {
         info('rpc 连接成功')
         try {
             const contract = await getContract('testnetbppa1')
-            if(contract.wasm==""){
+            if (contract.wasm == "") {
                 await init()
-            }
-            else{
+            } else {
                 info(`${contract.account_name} 合约已部署`)
                 //console.log(contract)
-            } 
+            }
         } catch (e) {
             info('rpc 初始化...')
             await init()
@@ -816,21 +816,66 @@ const init = async function (params) {
     //await getContract('testnetbppa1')
 
     // 初始化一些测试数据
-    await initData()
+    // await initData()
+    await init2()
+}
+function wait(ms) {
+    return new Promise(resolve =>setTimeout(() =>resolve(), ms));
+};
+//import list data
+const init2 = async function (){
+    info(123)
+    const users = [];
+
+    for (let i = 0; i < 20; i++) {
+        const user = {
+            uuid: `user${i}`,
+            username: `user${i}`,
+            departname: `department${i}`,
+            securitylevel: i
+        };
+        users.push(user);
+    }
+    importlistapi(users)
 }
 
+const importlistapi =async function(list){
+
+    var departmentset = new Set();
+    //get all department name in list & create department first
+    for (let i of list) {
+        departmentset.add(i.departname)
+    }
+    for (let value of departmentset){
+       await insertDeptData(0,0,2,value,"",2,value,Date.now().toString(),Date.now().toString(),"","open","open","users","department");
+       await insertCasbData()
+    }
+    await wait(5000);
+    info("sleep over");
+    for (let i of list){
+        let departmentid =await getDepartmentIdByDepartmentName(i.departname)
+        let id= parseInt(departmentid,10)
+        info(id.toString(),id)
+        await insertUserData(1,i.uuid,i.username,i.uuid,"$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC",id,"普通用户","2","jimi",2,2,"192.168.168.168",200 * 1000 * 1000,200 * 1000 * 1000,2,"12",Date.now().toString(),Date.now().toString(),"","user","salt1","")
+    }
+}
+
+
 const initData = async function () {
+    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 3, "系统管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "sysadmin", "salt1", "")
+    await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 3, "安全保密管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "secadmin", "salt1", "")
+    await insertUserData(6, "0000008", "auditor", "auditor", "$2a$10$ge60NVRXoK/VXsXsk8q48u3mLBuKIQSGFO1Q/fxYDxGe1z5Hy3f82", 3, "审计员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "auditor", "salt1", "")
+
     // await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
-    await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(4, "0000004", "zhangsan04", "0000004", "$2a$10$nO9WfVZiec5PXyOzA.66ceNWZsq9U3JeUWwkm5rpEMRzQTZaYT/gK", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 0, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(5, "0000005", "zhangsan05", "0000005", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1","")
-    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 3, "系统管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "sysadmin", "salt1","")
-    await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 3, "安全保密管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "secadmin", "salt1","")
-    await insertUserData(6, "0000008", "auditor", "auditor", "$2a$10$ge60NVRXoK/VXsXsk8q48u3mLBuKIQSGFO1Q/fxYDxGe1z5Hy3f82", 3, "审计员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "auditor", "salt1","")
-    
-    await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users","department")
+    await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
+    await insertUserData(2, "0000002", "zhangsan02", "0000002", "$2a$10$mEAQC8mbaEI6olXziGWTXe/mVsKkiVu3.It0RVemp5XHbhx9ujrye", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
+    await insertUserData(3, "0000003", "zhangsan03", "0000003", "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", 1, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
+    await insertUserData(4, "0000004", "zhangsan04", "0000004", "$2a$10$nO9WfVZiec5PXyOzA.66ceNWZsq9U3JeUWwkm5rpEMRzQTZaYT/gK", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 0, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
+    await insertUserData(5, "0000005", "zhangsan05", "0000005", "$2a$10$DBaEVIBEOkqznHHhRdpDWuRUQ4nLnA..X7.MgztECPbiBBLpmdpWq", 2, "普通用户", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
+
+    await insertDeptData(0, -1, 1, "main", "ceshi", 1, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
+    //insert after this
+
     await insertDeptData(1, 0, 2, "submain", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
     await insertDeptData(1, 0, 2, "submain1", "node:ceshi", 2, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
     await insertDeptData(2, 0, 2, "submain2", "node:ceshi", 3, "org01", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
@@ -888,36 +933,36 @@ module.exports = {
     main,
 }
 
- //await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"普通用户","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
- //await insertUserData(3,"0000001","zhangsan01","0000001","1234567890",2,"普通用户","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
- //await updateUserData(1,"","update","0000001","1234567890",0,"普通用户","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
- //await insertDeptData(1,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
- //await insertDeptData(4,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
- //await updateDeptData(1,0,2,"update","node：ceshi",1,"org01","","update","send","view","users","department","ww",)
- //await insertFileData(1,"cat","uat","dat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
- //await insertFileData(3,"cat","uat","dat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
- //await updateFileData(1,"","","","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
- //await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
- //await insertPerData(3,"aa","bb","11","22","33","44","55","66","77","88",)
- //await updatePerData(1,"","update","11","22","33","44","55","66","77","88",)
- //await insertPubData(1,2,2,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
- //await insertPubData(3,2,2,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
- //await updatePubData(1,-1,3,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
- //await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
- //await insertSendData(3,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
- //await updateSendData(1,-1,2,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
- //await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
- //await insertLogData(5,"1","2","3","4","5","6","7","8","9","10",)
- //await insertConfigData(1,1,1,1,"ww","ww","ww","ww",1,"ww","ww",1,1,)
- //await insertConfigData(3,1,1,1,"ww","ww","ww","ww",1,"ww","ww",1,1,)
- //await updateConfigData(1,-1,2,3,"update","ww","ww","ww",1,"ww","ww",1,1,)
- //await insertRoleData(1,"ww","ww","ww","ww","ww","ww","ww","per","user",)
- //await insertRoleData(3,"ww","ww","ww","ww","ww","ww","ww","per","user",)
- //await insertRoleData(7,"ww","ww","ww","ww","ww","ww","ww","per","user",)
- //await updateRoleData(1,"","ff","ff","ff","ff","ff","ff","per","user",)
- //await insertCasbData("11","11","11","11","11","11",2)
- //await insertCasbData("22","22","22","22","22","22",4)
- //await insertCasbData("33","33","33","33","33","33",5)
- //await deleteCasbData(0)
- //await deleteCasbData(2)
- //await updateCasbData("88","88","88","88","88","88",0)
+//await insertUserData(1,"0000001","zhangsan01","0000001","1234567890",2,"普通用户","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
+//await insertUserData(3,"0000001","zhangsan01","0000001","1234567890",2,"普通用户","2","jimi",2,2,"192.168.168.168",200,2000,20,"12","1572237674282","2","2","2","salt1",)
+//await updateUserData(1,"","update","0000001","1234567890",0,"普通用户","1","jimi",2,2,"192.168.168.168",200,2000,20,"12","","","","","salt1",)
+//await insertDeptData(1,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
+//await insertDeptData(4,11,1,"ceshi","node：ceshi",1,"org01","cat","uat","dat","send","view","users","department",)
+//await updateDeptData(1,0,2,"update","node：ceshi",1,"org01","","update","send","view","users","department","ww",)
+//await insertFileData(1,"cat","uat","dat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
+//await insertFileData(3,"cat","uat","dat","ipfshash",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
+//await updateFileData(1,"","","","update",1,"filename","size","type","uploaddate","classification",1,"sendrecords","publishrecords","filefrom","elements",1,)
+//await insertPerData(1,"aa","bb","11","22","33","44","55","66","77","88",)
+//await insertPerData(3,"aa","bb","11","22","33","44","55","66","77","88",)
+//await updatePerData(1,"","update","11","22","33","44","55","66","77","88",)
+//await insertPubData(1,2,2,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+//await insertPubData(3,2,2,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+//await updatePubData(1,-1,3,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18",)
+//await insertSendData(1,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+//await insertSendData(3,1,1,"3","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+//await updateSendData(1,-1,2,"update","4","5","6","7","8","9","10","11","12","13","14","15","16","17",1,)
+//await insertLogData(1,"1","2","3","4","5","6","7","8","9","10",)
+//await insertLogData(5,"1","2","3","4","5","6","7","8","9","10",)
+//await insertConfigData(1,1,1,1,"ww","ww","ww","ww",1,"ww","ww",1,1,)
+//await insertConfigData(3,1,1,1,"ww","ww","ww","ww",1,"ww","ww",1,1,)
+//await updateConfigData(1,-1,2,3,"update","ww","ww","ww",1,"ww","ww",1,1,)
+//await insertRoleData(1,"ww","ww","ww","ww","ww","ww","ww","per","user",)
+//await insertRoleData(3,"ww","ww","ww","ww","ww","ww","ww","per","user",)
+//await insertRoleData(7,"ww","ww","ww","ww","ww","ww","ww","per","user",)
+//await updateRoleData(1,"","ff","ff","ff","ff","ff","ff","per","user",)
+//await insertCasbData("11","11","11","11","11","11",2)
+//await insertCasbData("22","22","22","22","22","22",4)
+//await insertCasbData("33","33","33","33","33","33",5)
+//await deleteCasbData(0)
+//await deleteCasbData(2)
+//await updateCasbData("88","88","88","88","88","88",0)

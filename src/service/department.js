@@ -4,15 +4,17 @@ const {
     getTimeInfo
 } = require('../util/time')
 const rpc = require('../rpc/rpc')
+const {info} = require("../util/log4js");
 
 
 const getDepartAll = async function () {
     const { Op } = Sequelize
     return await Department.findAll({where: { [Op.or]:[{dat : ""},{dat: null}] }})
 }
-const getDepartmentIdByDepartmentName = async function (departmentName) {
-    const department = await Department.findOne({ where: { departmentName } })
-    return department.getDataValue('id')
+const getDepartmentIdByDepartmentName = async function (departname) {
+    const department = await Department.findOne({ where: { departname:departname } })
+    info(department)
+    return department.getDataValue("id")
 }
 const getDepartmentIdAndFatherDepartmentID = async function (departmentid) {
     let res = await Department.findOne({ where: { id:departmentid } })
