@@ -3,6 +3,8 @@ const FIBOS = require('fibos.js')
 const fs = require('fs')
 const {info, error} = require('../util/log4js')
 const {getDepartmentIdByDepartmentName} = require("../service/department");
+const utils = require("../util/excel");
+const excelutils = require('../util/excel');
 // fibos信息
 const testInfo = {
     chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',  //测试链id
@@ -824,18 +826,19 @@ function wait(ms) {
 };
 //import list data
 const init2 = async function (){
-    info(123)
-    const users = [];
+    info("正在进行批量导入服务...")
 
-    for (let i = 0; i < 20; i++) {
-        const user = {
-            uuid: `user${i}`,
-            username: `user${i}`,
-            departname: `department${i}`,
-            securitylevel: i
-        };
-        users.push(user);
-    }
+
+    const users =await excelutils.exExcel();
+    // for (let i = 0; i < 20; i++) {
+    //     const user = {
+    //         uuid: `user${i}`,
+    //         username: `user${i}`,
+    //         departname: `department${i}`,
+    //         securitylevel: i
+    //     };
+    //     users.push(user);
+    // }
     importlistapi(users)
 }
 
@@ -847,17 +850,26 @@ const importlistapi =async function(list){
         departmentset.add(i.departname)
     }
     for (let value of departmentset){
-       await insertDeptData(0,0,2,value,"",2,value,Date.now().toString(),Date.now().toString(),"","open","open","users","department");
-       await insertCasbData()
+        await insertDeptData(0,0,2,value,"",2,value,Date.now().toString(),Date.now().toString(),"","open","open","users","department");
+        await insertCasbData()
     }
-    await wait(5000);
-    info("sleep over");
+    // await wait(5000);
+    // info("sleep over");
     for (let i of list){
         let departmentid =await getDepartmentIdByDepartmentName(i.departname)
         let id= parseInt(departmentid,10)
         info(id.toString(),id)
-        await insertUserData(1,i.uuid,i.username,i.uuid,"$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC",id,"普通用户","2","jimi",2,2,"192.168.168.168",200 * 1000 * 1000,200 * 1000 * 1000,2,"12",Date.now().toString(),Date.now().toString(),"","user","salt1","")
+        await insertUserData(1,i.uuid,i.username,i.useraccount,"$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC",id,"普通用户","2",i.securitylevel,2,2,"192.168.168.168",200 * 1000 * 1000,200 * 1000 * 1000,2,"12",Date.now().toString(),Date.now().toString(),"","user","salt1","")
     }
+    await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
+    await insertCasbData("p", "普通用户", "/sfm/user/*", "GET", "allow", "", 1)
+    await insertCasbData("p", "普通用户", "/sfm/user/*", "POST", "allow", "", 1)
+    await insertCasbData("p", "领导", "/sfm/user/*", "GET", "allow", "", 1)
+    await insertCasbData("p", "领导", "/sfm/user/*", "POST", "allow", "", 1)
+    for (let i of list){
+        await insertCasbData("g",i.username,"普通用户","","","",1)
+    }
+
 }
 
 
