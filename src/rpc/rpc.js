@@ -821,55 +821,47 @@ const init = async function (params) {
     // await initData()
     await init2()
 }
+
 function wait(ms) {
-    return new Promise(resolve =>setTimeout(() =>resolve(), ms));
+    return new Promise(resolve => setTimeout(() => resolve(), ms));
 };
 //import list data
-const init2 = async function (){
+const init2 = async function () {
     info("正在进行批量导入服务...")
-
-
-    const users =await excelutils.exExcel();
-    // for (let i = 0; i < 20; i++) {
-    //     const user = {
-    //         uuid: `user${i}`,
-    //         username: `user${i}`,
-    //         departname: `department${i}`,
-    //         securitylevel: i
-    //     };
-    //     users.push(user);
-    // }
-    importlistapi(users)
+    const users = await excelutils.exExcel();
+    var userlist = []
+    list = Object.entries(users)
+    for (let i of list) {
+        userlist.push(i[1]);
+    }
+    importlistapi(userlist)
 }
 
-const importlistapi =async function(list){
+const importlistapi = async function (list) {
 
     var departmentset = new Set();
     //get all department name in list & create department first
     for (let i of list) {
-        departmentset.add(i.departname)
+        departmentset.add(i.departmentname)
     }
-    for (let value of departmentset){
-        await insertDeptData(0,0,2,value,"",2,value,Date.now().toString(),Date.now().toString(),"","open","open","users","department");
-        await insertCasbData()
+    for (let value of departmentset) {
+        await insertDeptData(0, 0, 2, value, "", 2, value, Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department");
     }
     // await wait(5000);
     // info("sleep over");
-    for (let i of list){
-        let departmentid =await getDepartmentIdByDepartmentName(i.departname)
-        let id= parseInt(departmentid,10)
-        info(id.toString(),id)
-        await insertUserData(1,i.uuid,i.username,i.useraccount,"$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC",id,"普通用户","2",i.securitylevel,2,2,"192.168.168.168",200 * 1000 * 1000,200 * 1000 * 1000,2,"12",Date.now().toString(),Date.now().toString(),"","user","salt1","")
+    for (let i of list) {
+        let departmentid = await getDepartmentIdByDepartmentName(i.departmentname)
+        let id = parseInt(departmentid, 10)
+        await insertUserData(1, i.uuid, i.username, i.accountname, "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", id, "普通用户", "2", i.securitylevel, 2, 2, "192.168.168.168", 200 * 1000 * 1000, 200 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
     }
     await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
     await insertCasbData("p", "普通用户", "/sfm/user/*", "GET", "allow", "", 1)
     await insertCasbData("p", "普通用户", "/sfm/user/*", "POST", "allow", "", 1)
     await insertCasbData("p", "领导", "/sfm/user/*", "GET", "allow", "", 1)
     await insertCasbData("p", "领导", "/sfm/user/*", "POST", "allow", "", 1)
-    for (let i of list){
-        await insertCasbData("g",i.username,"普通用户","","","",1)
+    for (let i of list) {
+        await insertCasbData("g", i.username, "普通用户", "", "", "", 1)
     }
-
 }
 
 
