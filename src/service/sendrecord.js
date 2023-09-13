@@ -23,6 +23,11 @@ const _getClassification = function (classification) {
 
 const addFileSendRecord = async function (userid, fileList, receivers, sendRecordKey,approvers,approverskey) {
     var did=await getUserDepartmentIdById(userid)
+    var newappovers=[]
+
+    for(let j=0;j<approvers.length;j++){
+        newappovers.push(await getUserIdByAccount(approvers[j]));
+    }
     for (let i = 0; i < fileList.length; i++) {
         const fileid = await getFilesByUserIDAndHash(userid, fileList[i].filehash)
         let maxcls = 0
@@ -43,7 +48,9 @@ const addFileSendRecord = async function (userid, fileList, receivers, sendRecor
         }else{
             for (let j = 0; j < receivers.length; j++) {
                 let time = await util.getTimeInfo()
-                await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,sendRecordKey[i][j],"",approvers[i],approverskey[i])//rpc调用创建记录
+
+
+                await rpc.insertSendData(1,fileid,userid,time,"","",receivers[j],status,"","","","","",fileapproval,maxcls,time,time,"",did,sendRecordKey[i][j],"",newappovers,approverskey[i])//rpc调用创建记录
             }
         }
     }
