@@ -827,6 +827,11 @@ function wait(ms) {
 };
 //import list data
 const init2 = async function () {
+    //生成系统三员
+    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 3, "系统管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "sysadmin", "salt1", "")
+    await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 3, "安全保密管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "secadmin", "salt1", "")
+    await insertUserData(6, "0000008", "auditor", "auditor", "$2a$10$ge60NVRXoK/VXsXsk8q48u3mLBuKIQSGFO1Q/fxYDxGe1z5Hy3f82", 3, "审计员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "auditor", "salt1", "")
+
     info("正在进行批量导入服务...")
     const users = await excelutils.exExcel();
     var userlist = []
@@ -838,27 +843,32 @@ const init2 = async function () {
 }
 
 const importlistapi = async function (list) {
+    await insertDeptData(0, -1, 1, "航天科工南京晨光集团", "main", 1, "航天科工南京晨光集团", Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department")
 
     var departmentset = new Set();
     //get all department name in list & create department first
     for (let i of list) {
         departmentset.add(i.departmentname)
     }
+    //批量导入部门
     for (let value of departmentset) {
         await insertDeptData(0, 0, 2, value, "", 2, value, Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department");
     }
     // await wait(5000);
     // info("sleep over");
+    //批量导入员工
     for (let i of list) {
         let departmentid = await getDepartmentIdByDepartmentName(i.departmentname)
         let id = parseInt(departmentid, 10)
         await insertUserData(1, i.uuid, i.username, i.accountname, "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", id, "普通用户", "2", i.securitylevel, 2, 2, "192.168.168.168", 200 * 1000 * 1000, 200 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
     }
+    //生成基础角色策略规则
     await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)
     await insertCasbData("p", "普通用户", "/sfm/user/*", "GET", "allow", "", 1)
     await insertCasbData("p", "普通用户", "/sfm/user/*", "POST", "allow", "", 1)
     await insertCasbData("p", "领导", "/sfm/user/*", "GET", "allow", "", 1)
     await insertCasbData("p", "领导", "/sfm/user/*", "POST", "allow", "", 1)
+    //生成员工角色策略
     for (let i of list) {
         await insertCasbData("g", i.username, "普通用户", "", "", "", 1)
     }
@@ -866,9 +876,6 @@ const importlistapi = async function (list) {
 
 
 const initData = async function () {
-    await insertUserData(6, "0000006", "sysadmin", "sysadmin", "$2a$10$EZZSgQ5TpwiQCJyp0gs3SOJBVQTNY66/tc7a9hSYHlXX2vcDA/cWS", 3, "系统管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "sysadmin", "salt1", "")
-    await insertUserData(6, "0000007", "secadmin", "secadmin", "$2a$10$sdGX6fDVyGOsb4If9ZNwsuVhN9LJYd1KQtlDFTNzKJKPrHM0OyPzK", 3, "安全保密管理员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "secadmin", "salt1", "")
-    await insertUserData(6, "0000008", "auditor", "auditor", "$2a$10$ge60NVRXoK/VXsXsk8q48u3mLBuKIQSGFO1Q/fxYDxGe1z5Hy3f82", 3, "审计员", "2", "jimi", 2, 2, "", 200 * 1000 * 1000, 2000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "auditor", "salt1", "")
 
     // await updateUserData(1,"","","","",-1,"员工","","",-1,-1,"",-1,-1,-1,"","","","","","")
     await insertUserData(1, "0000001", "zhangsan01", "0000001", "$2a$10$qzDE1QozU7SjiucXFPNbqe0pClxwMKi358q5an8VN4x86aWjQGYMK", 1, "领导", "2", "jimi", 2, 2, "192.168.168.168", 200 * 1000 * 1000, 2000 * 1000 * 1000, 1, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")

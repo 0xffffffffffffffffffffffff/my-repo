@@ -392,8 +392,15 @@ const removeException = async function (useraccount) {
 
 const updateUserSpace = async function (useraccount, usertotalspace) {
     let user = await User.findOne({ where: { useraccount } })
-    await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", -1, usertotalspace, -1, "", "", "", "", "", "","")
-    return true
+    let used=user.usertotalspace-user.userspace
+    let userspace=usertotalspace-used
+    if (used<usertotalspace){
+        await rpc.updateUserData(user.id, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, usertotalspace, -1, "", "", "", "", "", "","")
+        return true
+    }else{
+        return false
+    }
+
 }
 
 const checkUserSpace = async function (useraccount, fileSize) {

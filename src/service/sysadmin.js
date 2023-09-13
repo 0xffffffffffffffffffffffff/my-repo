@@ -8,18 +8,20 @@ const User = require('../models/user')
 const Department = require('../models/department')
 const rpc = require('../rpc/rpc')
 //var sleep = require('sleep')
-const { getYamlConfig } = require('../util/config')
+const {getYamlConfig} = require('../util/config')
 const {
     getTimeInfo
 } = require('../util/time')
 const Config = require('../models/config')
-const { Sequelize } = require('sequelize')
-const { Op } = Sequelize
+const {Sequelize} = require('sequelize')
+const {getDepartmentByID} = require("./department");
+const {info} = require("../util/log4js");
+const {Op} = Sequelize
 
 
 const addUser = async function (username, useraccount, userpassword, userorder, departmentid, userconfidentiality, userip) {
     //1.判断用户是否存在
-    let user = await User.findOne({ where: { useraccount, [Op.or]: [{ dat: null }, { dat: '' }] } })
+    let user = await User.findOne({where: {useraccount, [Op.or]: [{dat: null}, {dat: ''}]}})
     if (user != null) {
         //console.log("用户账号已存在")
         return "创建用户失败，用户账号已存在"
@@ -40,7 +42,7 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     }
 
     //5.全局配置验证（新密码不小于PwdLen）
-    let globalConfig = await Config.findOne({ where: { id: 0 } })
+    let globalConfig = await Config.findOne({where: {id: 0}})
 
     if (globalConfig.pwdlen > userpassword.length) {
         console.log("密码长度过短")
@@ -81,11 +83,10 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
     const password = bcrypt.hashSync(userpassword, salt)
     await rpc.insertUserData(id, uuid, username, useraccount, password, departmentid, usertype, userstatus, userconfidentiality, publishlevel, userorder, userip, userspace, usertotalspace, loginfailures, uppasstime, cat, uat, dat, roles, salt, pubkey)
 
-    
 
     //判断是否超时
     for (let i = 0; i < 10; i++) {
-        if (User.findOne({ where: { id } }).length != 0) {
+        if (User.findOne({where: {id}}).length != 0) {
             console.log("成功创建用户")
             return true
         }
@@ -96,10 +97,10 @@ const addUser = async function (username, useraccount, userpassword, userorder, 
 
 
 const updateUser = async function (id, username, useraccount, userorder, userconfidentiality, userip, departmentid) {
-    if (username == ''){
+    if (username == '') {
         return '用户名不能为空'
     }
-    if (useraccount.length != 15 || useraccount.length != 18){
+    if (!(useraccount.length === 15 || useraccount.length === 18)) {
         return '用户账户只能是15位或18位'
     }
     let uat = await getTimeInfo()
@@ -117,14 +118,14 @@ const deleteUser = async function (id) {
 //删除部门（仅更新deletedat字段）
 const deleteDepartmentInfo = async function (id) {
     //查询子部门是否存在
-    let childdepartment = await Department.findOne({ where: { fatherid: id, [Op.or]: [{ dat: null }, { dat: '' }] } })
+    let childdepartment = await Department.findOne({where: {fatherid: id, [Op.or]: [{dat: null}, {dat: ''}]}})
     //若存在，则不可删除
     if (childdepartment != null) {
         console.log("子部门存在，不可删除")
         return false
     } else {
         //若不存在，则查询部门下是否有用户
-        let user = await User.findOne({ where: { departmentid: id, [Op.or]: [{ dat: null }, { dat: '' }] } })
+        let user = await User.findOne({where: {departmentid: id, [Op.or]: [{dat: null}, {dat: ''}]}})
         //若存在用户则不可删除
         if (user != null) {
             console.log("该部门下存在用户，不可删除")
@@ -133,7 +134,7 @@ const deleteDepartmentInfo = async function (id) {
     }
 
     //一级部门不可删除
-    let department = await Department.findOne({ where: { id, [Op.or]: [{ dat: null }, { dat: '' }] } })
+    let department = await Department.findOne({where: {id, [Op.or]: [{dat: null}, {dat: ''}]}})
     if (department.departlevel == 1) {
         console.log("1级部门不可删除")
         return false
@@ -145,33 +146,33 @@ const deleteDepartmentInfo = async function (id) {
     await rpc.updateDeptData(id, -1, -1, "", "", -1, "", "", uat, dat, "", "", "", "")
 }
 
-const findSameDepart = async function(fatherid, departname){
-    const department = await Department.findOne({ where: { fatherid, departname } })
+const findSameDepart = async function (fatherid, departname) {
+    const department = await Department.findOne({where: {fatherid, departname}})
     return department
 
 }
 
 const addDepartInfo = async function (fatherid, departname, departlevel, departorder, departdesc) {
 
-    if (fatherid == -1 ){
+    if (fatherid == -1) {
         return '未选择组织等级'
     }
 
-    if (departname == '' || departname == null){
+    if (departname == '' || departname == null) {
         return '部门名不能为空'
-        
+
     }
 
-    if (fatherid == null){
+    if (fatherid == null) {
         return '未选择2级部门'
     }
 
     //同一部门下部门名不能相同
     //查询父级id=fatherid,
     const depart = await findSameDepart(fatherid, departname)
-    
-    
-    if (depart != null){
+
+
+    if (depart != null) {
         return '该部门下部门名不能相同'
     }
 
@@ -195,7 +196,7 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
     //判断是否超时
     let i = 0
     for (i = 0; i < 10; i++) {
-        if (Department.findOne({ where: { id } }).length != 0) {
+        if (Department.findOne({where: {id}}).length != 0) {
             console.log("成功创建部门")
             return true
         }
@@ -206,10 +207,13 @@ const addDepartInfo = async function (fatherid, departname, departlevel, departo
 }
 
 const updateDepartInfo = async function (id, departname, departorder, departdesc) {
-    const depart = await findSameDepart(fatherid, departname)
-    
-    
-    if (depart != null){
+    info("1111")
+    tempdepart = await getDepartmentByID(id)
+    // info(tempdepart.fatherid)
+
+    const depart = await findSameDepart(tempdepart.fatherid, departname)
+
+    if (depart != null) {
         return '该部门下部门名不能相同'
     }
 
@@ -217,7 +221,7 @@ const updateDepartInfo = async function (id, departname, departorder, departdesc
     console.log("更新日期", uat)
     let fatherid = -1
     let departlevel = -1
-    let orgid = ""
+    let orgid = departname
     let cat = ""
     let dat = ""
     let usersendfile = ""

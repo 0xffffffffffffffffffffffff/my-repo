@@ -258,11 +258,19 @@ const updateUsersInfo = async function (ctx) {
 
     const u = await updateUserSpace(useraccount, usertotalspace)
 
-
-    ctx.body = {
-        data: "更新用户成功",
-        statusCode: 200,
+    if (u){
+        ctx.body = {
+            data: "更新用户成功",
+            statusCode: 200,
+        }
+    }else {
+        ctx.body = {
+            message: "用户空间小于已用空间",
+            statusCode: 400,
+        }
     }
+
+
 }
 
 
