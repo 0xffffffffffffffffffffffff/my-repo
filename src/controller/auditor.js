@@ -51,22 +51,22 @@ const getSyslogList = async function (ctx) {
 
     let query = []
 
-    if (useraccount != null && useraccount != "") {
+    if (useraccount !== null && useraccount !== "") {
         query.push({
             useraccount: { [Op.like]: `%${useraccount}%` }
         })
     }
-    if (username != null && username != "") {
+    if (username !== null && username !== "") {
         query.push({
             username: { [Op.like]: `%${username}%` }
         })
     }
-    if (action_des != null && action_des != "") {
+    if (action_des !== null && action_des !== "") {
         query.push({
             description: { [Op.like]: `%${action_des}%` }
         })
     }
-    if (action != null && action != "") {
+    if (action !== null && action !== "") {
         query.push({
             act: { [Op.like]: `%${action}%` }
         })

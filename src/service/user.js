@@ -409,10 +409,10 @@ const checkUserSpace = async function (useraccount, fileSize) {
     let userSpace = Number(user.userspace) 
     let userTotalspace = Number(user.usertotalspace)
     console.log('检查用户空间', useraccount, fileSize, userSpace, userTotalspace)
-    if (userTotalspace < fileSize + userSpace) {
-        return false
+    if (fileSize <= userSpace) {
+        return true
     }
-    return true
+    return false
 }
 
 const reduceUserSpace = async function (useraccount, fileSize) {

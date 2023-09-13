@@ -385,7 +385,7 @@ const uploadMySpace = async function (ctx) {
     const checked = await checkUserSpace(useraccount, totalSize)
     if (checked === false) {
         ctx.body = {
-            message: '用户空间已满',
+            message: '用户空间不足',
             statusCode: 400,
         }
         return

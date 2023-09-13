@@ -1,10 +1,11 @@
 const Router = require('koa-router')
 const router = new Router()
 const secadmin = require('../controller/secadmin')
+const auditor = require('../controller/auditor')
 const { authToken } = require('../middleware/jwt')
 
 //系统管理-日志查看
-router.get("/sysloglist", authToken, secadmin.getSyslogList)
+router.get("/sysloglist", authToken, auditor.getSyslogList)
 //系统管理-日志导出
 router.get("/exportlog", authToken, secadmin.exportSysLog)
 //系统管理-修改密码
