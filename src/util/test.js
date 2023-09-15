@@ -10,6 +10,6 @@ list=Object.entries(data)
 //     console.log(v[1].departmentname)
 // })
 for(let i of list){
-    console.log(typeof (i[1].departmentname))
+    console.log(i[1].departmentname)
 
 }
