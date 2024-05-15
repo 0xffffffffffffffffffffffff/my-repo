@@ -691,48 +691,74 @@ const publishFileList = async function (ctx) {
 
 // 我的空间下载文件
 const mySpaceDownFile = async function (ctx) {
-    const { useraccount } = ctx.state
-
+    //const { useraccount } = ctx.state
+    console.log("11111111111")
     //获取url参数
     const params = url.parse(ctx.request.url, true).query
 
-    // 通过文件id得到文件信息
-    const record = await getFileByFileID(params.fileid)
-    console.log(record.getDataValue('ipfshash'))
-    //连接ipfs进行下载
-    let file = await downIpfs(record.ipfshash, record.filename)
-    
+    try{
+        console.log("22222222222")
+        // 通过文件id得到文件信息
+        const record = await getFileByFileID(params.fileid)
+        console.log("3333333333")
+        const ipfshash = record.getDataValue('ipfshash');
+        //console.log(record.getDataValue('ipfshash'))
+        console.log("ipfshash",ipfshash)
+        // 将 ipfshash 转换为 Buffer 对象
+        const buffer = Buffer.from(JSON.stringify({ ipfshash }), 'utf-8');
 
-    //读取配置文件，获取needBackUp字段
-    const config = getYamlConfig()
-    //根据配置文件，判断是否备份文件到本地
-    if (config.needBackUp === true) {
-        //备份到本地的路径名称
-        let dir = moment(Date.now()).format('YYYYMMDD')
-        //判断文件夹是否存在，若不存在则创建
-        fileExist(dir)
-        //备份文件到本地
-        dist = path.join(dir, '/', record.filename)
-        console.log("路径", dist)
-        //fs.writeFileSync(record.filename, file)
-        fs.writeFileSync(dist, file)
+        console.log("buffer",buffer)
+
+        ctx.type = 'application/octet-stream';
+        ctx.body = buffer;
+        ctx.status = 200;
+
+        console.log("555555555555")
+
+    } catch (err) {
+        console.error('Error fetching file record:', err);
+        // 如果发生错误，返回错误信息
+        ctx.status = 500;
+        ctx.body = { error: 'Internal Server Error' };
 
     }
-
-    if (config.log.needLog && config.log.userDownload) {
-        insertSysLog(useraccount, "", ctx.state.userIP, 'userDownload', 'user download success', 'success')
-    }
-
     
 
-    ctx.body = file
+
+
+    // //连接ipfs进行下载
+    //let file = await downIpfs(record.ipfshash, record.filename)
+    
+
+    // //读取配置文件，获取needBackUp字段
+    // const config = getYamlConfig()
+    // //根据配置文件，判断是否备份文件到本地
+    // if (config.needBackUp === true) {
+    //     //备份到本地的路径名称
+    //     let dir = moment(Date.now()).format('YYYYMMDD')
+    //     //判断文件夹是否存在，若不存在则创建
+    //     fileExist(dir)
+    //     //备份文件到本地
+    //     dist = path.join(dir, '/', record.filename)
+    //     console.log("路径", dist)
+    //     //fs.writeFileSync(record.filename, file)
+    //     fs.writeFileSync(dist, file)
+
+    // }
+    // console.log("66666666666666666666")
+    // if (config.log.needLog && config.log.userDownload) {
+    //     insertSysLog(useraccount, "", ctx.state.userIP, 'userDownload', 'user download success', 'success')
+    // }
+
+
+    //ctx.body = file
 
     //encodeURIComponent将文件名中的中文进行转码
-    ctx.set({
-        'Content-Type': 'application/octet-stream',
-        'Content-Disposition': 'attachment; filename=' + encodeURIComponent(record.filename),
-        'Content-Length': record.size
-    });
+    // ctx.set({
+    //     'Content-Type': 'application/octet-stream',
+    //     'Content-Disposition': 'attachment; filename=' + encodeURIComponent(record.filename),
+    //     'Content-Length': record.size
+    // });
 
 }
 
