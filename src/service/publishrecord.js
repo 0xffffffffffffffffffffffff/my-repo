@@ -86,12 +86,13 @@ const addFilePublishRecord = async function (useraccount, fileList, departmentId
             let id = Number(random(11, {letters: false}))
             confirm.push(id)
             let time= await util.getTimeInfo()
+            console.log(id,fileid,userid,time,departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,time,time,"",pubuserid,filekey)
             await rpc.insertPubData(id,fileid,userid,time,departmentId[j],"","",status,"","","","","","",fileapproval,maxcls,time,time,"",pubuserid,filekey)
             pubuserid = []
             filekey = []
         }
     }
-    //console.log(Date.now()+"rpc")
+    console.log(Date.now()+"rpc")
     if(await checkPublishRecord(confirm)){
         return "添加发布记录成功"
     }
@@ -376,6 +377,35 @@ const approvePublishFile = async function (useraccount,publishrecordid, comments
     return "审批超时"
 }
 
+
+const checkPublishDeleteFile = async function (useraccount,publishrecordid) {
+    //const { Op } = Sequelize
+    try{
+        publishfileid=publishrecordid
+        const fresult = await PublishRecord.findAll({
+            where: { fileid:publishfileid, status: '0'} // 查询条件：status为0为已发送
+        })
+        if(fresult.length===0){
+            return "文件状态已更新，请刷新页面"
+        }
+        let time = await util.getTimeInfo()
+        publishrecordid=fresult[0].id
+        console.log("fresult.id",fresult[0].id)
+        await rpc.updatePubData(publishrecordid,-1,-1,"","","","","5","","","","",useraccount+",","","","","",time,"")
+        
+        for(let i=0;i<10;i++){
+            if(await PublishRecord.findAll({where:{id:publishrecordid,uat:time}}).length!=0){
+                return "更新完成"
+            }
+            sleep.msleep(100)
+        }
+    }catch(error){
+        console.error('更新发布文件状态错误: ', error);
+    }
+    return "更新超时"
+}
+
+
 const getFileKeyByMapID = async function (pubid, userid) {
     const recordres = await Publishmap.findOne({ where: { pubid, userid } })
     return recordres.getDataValue('abstract')
@@ -392,6 +422,7 @@ module.exports = {
     getApprovalPublishFilelist,
     checkPublishRecord,
     approvePublishFile,
+    checkPublishDeleteFile,
     getFileKeyByMapID
 }
 

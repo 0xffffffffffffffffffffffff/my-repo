@@ -9,6 +9,7 @@ const excelutils = require('../util/excel');
 const testInfo = {
     //chainId: 'cf057bbfb72640471fd910bcb67639c22df9f92470936cddc1ade0e2f2e7dc4f',  //测试链id
     chainId: '68cee14f598d88d340b50940b6ddfba28c444b46cd5f33201ace82c78896793a',    //工具链id
+    //keyProvider:'5KQwrPbwdL6PhXujxW37FSSQZ1JiwsST4cqQzDeyXtP79zkvFD3',
     keyProvider: '5K2SnX6jVPDVgZfSaygvCMN1N1crkvyCKG2UL8jZyycSEjt5S1q',
     //httpEndpoint: 'http://192.168.57.128:8000',
     httpEndpoint: 'http://127.0.0.1:8888',
@@ -860,7 +861,7 @@ const importlistapi = async function (list) {
     for (let i of list) {
         let departmentid = await getDepartmentIdByDepartmentName(i.departmentname)
         let id = parseInt(departmentid, 10)
-        await insertUserData(1, i.uuid, i.username, i.accountname, "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", id, "普通用户", "2", i.securitylevel, 2, 2, "192.168.168.168", 200 * 1000 * 1000, 200 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
+        await insertUserData(1, i.uuid, i.username, i.accountname, "$2a$10$SkBnqdzBFdDeBpfOWbZqCOxw7XM4CA4CQFKWuyVi7H9G2EAeURkpC", id, "普通用户", "2", i.securitylevel, 2, 2, "192.168.168.168", 20000 * 1000 * 1000, 20000 * 1000 * 1000, 2, "12", Date.now().toString(), Date.now().toString(), "", "user", "salt1", "")
     }
     //生成基础角色策略规则
     await insertConfigData(1, 10, 5, 16, "2022-03-07 22:01:11", "open", "open", "open", 20, "核心商密", "普通商密", 2, 1)

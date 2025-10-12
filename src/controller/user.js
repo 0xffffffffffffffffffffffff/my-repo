@@ -16,6 +16,7 @@ const {
     getFilesPageByFileName,
     getFileSizeByFileid,
     deleteFile,
+    ShallowdeleteFile,
     getFilekeyByFileid
 } = require('../service/file')
 const {
@@ -49,6 +50,7 @@ const {
     getRecePublishFileList,
     getApprovalPublishFilelist,
     approvePublishFile,
+    checkPublishDeleteFile,
     getFileKeyByMapID,
 } = require('../service/publishrecord')
 
@@ -61,6 +63,7 @@ const {
     getApprovalSendFilelist,
     approveSendFile,
     getFileKeyBySendMapID,
+    checkSendDeleteFile,
 } = require('../service/sendrecord')
 
 const {
@@ -468,16 +471,48 @@ const fileList = async function (ctx) {
     }
 }
 
+const ShallodeleteMySpaceFile = async function (ctx) {
+    try{
+        const { useraccount, userid } = ctx.state
+        const { fileid } = ctx.request.query
+        let fileSize = await getFileSizeByFileid(fileid)
+        let user = await getUserByID(userid)
+        console.log("fileSize",fileSize)
+        console.log("user.userspace",user.userspace)
+        const u = await ShallowdeleteFile(fileid, userid, user.userspace, fileSize)
+        console.log('u',u)
+        if(u=="文件已被浅删除"){
+            ctx.body = {
+                data: '文件已被浅删除',
+                statusCode: 200,
+            }
+        }
+        else if(u=='浅删除成功'){
+            ctx.body = {
+                data: '浅删除成功',
+                statusCode: 200,
+            }
+        }
+        console.log('ctx.body',ctx.body)
+    }catch(error){
+        console.error('浅删除错误: ', error);
+    }
+}
+
 const deleteMySpaceFile = async function (ctx) {
+    try{
     const { useraccount, userid } = ctx.state
     const { fileid } = ctx.request.query
     let fileSize = await getFileSizeByFileid(fileid)
     let user = await getUserByID(userid)
     await deleteFile(fileid, userid, user.userspace, fileSize)
-    await recoverUserSpace(useraccount, fileSize)
+    //await recoverUserSpace(useraccount, fileSize)
     ctx.body = {
-        data: '删除文件成功',
+        data: '深度删除成功',
         statusCode: 200,
+    }
+    }catch(error){
+        console.error('深度删除错误: ', error);
     }
 }
 
@@ -1023,6 +1058,74 @@ const approvalPublishFile = async function (ctx) {
     }
 }
 
+
+
+const changePublishFileStatus = async function (ctx) {
+    try{
+        const { useraccount } = ctx.state
+        var { publishrecord_id } = ctx.request.body// 绑定参数
+        const res = await checkPublishDeleteFile(useraccount, publishrecord_id)
+        console.log(res);
+        if (res == "文件状态已更新，请刷新页面") {
+            ctx.body = {
+                data: "文件状态已更新，请刷新页面",
+                statusCode: 200,
+            }
+        } else if (res == "更新完成") {
+            
+            ctx.body = {
+                data: "更新完成",
+                statusCode: 200,
+            }
+        } else {
+            
+            if (res == "更新超时") {
+                ctx.body = {
+                    message: "更新超时",
+                    statusCode: 403
+                }
+            }
+        }
+    }catch(error){
+        console.error('更新发布文件状态错误: ', error);
+    }
+}
+
+const changeSendFileStatus = async function (ctx) {
+    try{
+        const { useraccount } = ctx.state
+        var { publishrecord_id } = ctx.request.body// 绑定参数
+        const res = await checkSendDeleteFile(useraccount, publishrecord_id)
+        console.log(res);
+        if (res == "文件状态已更新，请刷新页面") {
+            ctx.body = {
+                data: "文件状态已更新，请刷新页面",
+                statusCode: 200,
+            }
+        } else if (res == "更新完成") {
+            
+            ctx.body = {
+                data: "更新完成",
+                statusCode: 200,
+            }
+        } else {
+            
+            if (res == "更新超时") {
+                ctx.body = {
+                    message: "更新超时",
+                    statusCode: 403
+                }
+            }
+        }
+    }catch(error){
+        console.error('更新发送文件状态错误: ', error);
+    }
+}
+
+
+
+
+
 const updatePublicKey = async function (ctx) {
     const { useraccount } = ctx.state
     const { publicKey, backkey } = ctx.request.body
@@ -1175,7 +1278,10 @@ module.exports = {
     getAllDepartment,
     approvalSendFile,
     approvalPublishFile,
+    changePublishFileStatus,
+    changeSendFileStatus,
     deleteMySpaceFile,
+    ShallodeleteMySpaceFile,
     updatePublicKey,
     getUserPublicKey,
     getMyspaceFilekey,

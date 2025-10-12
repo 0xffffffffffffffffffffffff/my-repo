@@ -31,6 +31,7 @@ router.get('/downloadfile', authToken, globCheck, checkPermission, user.mySpaceD
 router.post('/uploadmyspace', authToken, user.uploadMySpace) // 上传文件到我的空间 rpc参数待确认
 router.post('/myspacelist/:index/:size', authToken, user.fileList) // 用户空间文件列表
 router.post("/deletemyspacefile", authToken, user.deleteMySpaceFile) // 删除发送记录
+router.post("/shallodeletemyspacefile", authToken, user.ShallodeleteMySpaceFile) // 浅删除发送记录
 
 // //------------------发送文件（所有用户）------------------
 router.post('/filesend', authToken, globCheck, checkPermission, user.fileSend) // 多文件文件发送 
@@ -53,6 +54,9 @@ router.post("/approval/sendfilelist/:index/:size", authToken, user.approvalSendF
 router.post('/approval/publishfilelist/:index/:size', authToken, user.approvalPublishFilelist) // 文件发布审批列表
 router.post("/approval/sendfile", authToken, user.approvalSendFile)                            // 文件发送审批
 router.post("/approval/publishfile", authToken, user.approvalPublishFile)                      // 文件发布审批
+router.post("/approval/changepublishfilestatus", authToken, user.changePublishFileStatus)                  // (增)修改发布文件状态
+router.post("/approval/changesendfilestatus", authToken, user.changeSendFileStatus)                  // (增)修改发送文件状态
+
 
 // //------------------文件加密------------------
 //router.post("/updateKey/:publickey", authToken, user.getMyspaceFilekey)   //创建文件公钥
