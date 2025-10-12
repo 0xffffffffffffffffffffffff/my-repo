@@ -856,7 +856,7 @@ const importlistapi = async function (list) {
         await insertDeptData(0, 0, 2, value, "", 2, value, Date.now().toString(), Date.now().toString(), "", "open", "open", "users", "department");
     }
     await wait(5000);
-    // info("sleep over");
+    info("sleep over");
     //批量导入员工
     for (let i of list) {
         let departmentid = await getDepartmentIdByDepartmentName(i.departmentname)
