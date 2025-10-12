@@ -172,14 +172,51 @@ const getFilesInfoByConditionPage = async function (searchindex, searchsize, typ
 
 //删除文件（仅更新deletedat字段）
 const deleteFile = async function (fileid, userid, user_space, file_size) {
+    try{
     let dat = await getTimeInfo()
-    rpc.updateFileData(fileid, '', '', dat, '', -1, '', '', '', '', '', -1, '', '', '', '', -1)
-    await updateSpace(userid, user_space + file_size)
+    const fresult = await File.findAll({
+        where: { id:fileid} // 查询条件：fileid
+    })
+    if(fresult[0].version!=1){
+        rpc.updateFileData(fileid, '', '', dat, '', -1, '', '', '', '', '', -1, '', '', '', '', -1)
+        await updateSpace(userid, parseInt(user_space) + parseInt(file_size))
+        return "浅删除成功"
+    }
+    else{
+        rpc.updateFileData(fileid, '', '', dat, '', -1, '', '', '', '', '', -1, '', '', '', '', -1)
+        return "文件已被浅删除"
+    }
+    }catch(error){
+        console.error('深度删除错误: ', error);
+    }
+}
+
+const ShallowdeleteFile = async function (fileid, userid, user_space, file_size) {
+    try{
+        let dat = await getTimeInfo()
+        const fresult = await File.findAll({
+            where: { id:fileid} // 查询条件：fileid
+        })
+        if(fresult[0].version!=1){
+            rpc.updateFileData(fileid, '', '', '', '', -1, '', '', '', '', '', 1, '', '', '', '', -1)
+            await updateSpace(userid, parseInt(user_space) + parseInt(file_size))
+            return "浅删除成功"
+        }
+        else{
+            return "文件已被浅删除"
+        }
+    }catch(error){
+        console.error('浅删除错误: ', error);
+    }
 }
 
 const updateSpace = async function (userid, userspace) {
-    let uat = await getTimeInfo()
-    rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, "", "", "", "")
+    try{
+        let uat = await getTimeInfo()
+        rpc.updateUserData(userid, "", "", "", "", -1, "", "", "", -1, -1, "", userspace, -1, -1, "", "", uat, "", "", "", "")
+    }catch(error){
+        console.error('更新用户空间错误: ', error);
+    }
 }
 
 module.exports = {
@@ -197,6 +234,7 @@ module.exports = {
     getFilesInfoByConditionPage,
     getFilesPageByFileName,
     deleteFile,
+    ShallowdeleteFile,
     updateSpace,
     getFileSizeByFileid,
     getFilekeyByFileid,

@@ -253,28 +253,61 @@ const checkSendRecord = async function (confirm) {
     return false
 }
 const approveSendFile = async function (useraccount,sendrecordid, comments, result) {
-    const { Op } = Sequelize
-    const fresult = await SendRecord.findAll({
-        where: { id:sendrecordid, status: '1',[Op.not]: { fileapproval: '0'}} // 查询条件：status为1为待审批
-    })
-    console.log(fresult)
-    console.log(fresult.length)
-    if(fresult.length===0){
-        return "审批记录已更新，请刷新页面"
-    }
-    let time = await util.getTimeInfo()
-    if(result==="通过"){
-        await rpc.updateSendData(sendrecordid,-1,-1,"","","","","2","审批通过","",comments,useraccount+",","","","","",time,"",-1)
-    }else{
-        await rpc.updateSendData(sendrecordid,-1,-1,"","","","","3","审批不通过","",comments,useraccount+",","","","","",time,"",-1)
-    }
-    for(let i=0;i<10;i++){
-        if(await SendRecord.findOne({where:{id:sendrecordid,uat:time}}).length!=0){
-            return "审批完成"
+    try{
+        const { Op } = Sequelize
+        const fresult = await SendRecord.findAll({
+            where: { id:sendrecordid, status: '1',[Op.not]: { fileapproval: '0'}} // 查询条件：status为1为待审批
+        })
+        console.log(fresult)
+        console.log(fresult.length)
+        if(fresult.length===0){
+            return "审批记录已更新，请刷新页面"
         }
-        //sleep.msleep(100)
+        let time = await util.getTimeInfo()
+        if(result==="通过"){
+            await rpc.updateSendData(sendrecordid,-1,-1,"","","","","2","审批通过","",comments,useraccount+",","","","","",time,"",-1)
+        }else{
+            await rpc.updateSendData(sendrecordid,-1,-1,"","","","","3","审批不通过","",comments,useraccount+",","","","","",time,"",-1)
+        }
+        for(let i=0;i<10;i++){
+            if(await SendRecord.findOne({where:{id:sendrecordid,uat:time}}).length!=0){
+                return "审批完成"
+            }
+            //sleep.msleep(100)
+        }
+    }catch(error){
+        console.error('审批出现错误 ', error);
     }
     return "审批超时"
+}
+
+const checkSendDeleteFile = async function (useraccount,publishrecordid) {
+    //const { Op } = Sequelize
+    publishfileid=publishrecordid
+    try{
+        const fresult = await SendRecord.findAll({
+            where: { fileid:publishfileid, status: '0'} // 查询条件：status为0为已发送
+        })
+        console.log('fresult',fresult)
+        console.log('fresult.length',fresult.length)
+        if(fresult.length===0){
+            return "文件状态已更新，请刷新页面"
+        }
+        let time = await util.getTimeInfo()
+        publishrecordid=fresult[0].id
+        console.log("fresult.id",fresult[0].id)
+        await rpc.updateSendData(publishrecordid,-1,-1,"","","","","5","","","",useraccount+",","","","","",time,"",-1)
+        
+        for(let i=0;i<10;i++){
+            if(await SendRecord.findAll({where:{id:publishrecordid,uat:time}}).length!=0){
+                return "更新完成"
+            }
+            sleep.msleep(100)
+        }
+    }catch(error){
+        console.error('更新发送文件状态错误: ', error);
+    }
+    return "更新超时"
 }
 
 
@@ -292,5 +325,6 @@ module.exports = {
     getApprovalSendFilelist,
     checkSendRecord,
     approveSendFile,
-    getFileKeyBySendMapID
+    getFileKeyBySendMapID,
+    checkSendDeleteFile
 }
